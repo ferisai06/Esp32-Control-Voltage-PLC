@@ -1,5 +1,22 @@
 # Historial de cambios
 
+## [3.0] · 2026-11-28
+
+### Agregado
+- **Comandante de seguridad**: máquina de estados con latch `SAFE_STOP → IDLE → ARMED → RUNNING`, rearme manual, perfiles de carga (0–10 V, 0–5 V, 0.5–4.5 V, 4–20 mA con `HW_ABS = 20500 µA`) y compuerta única para todos los comandos de salida, incluido el control manual.
+- **Comandante por voz + IA**: reconocimiento de voz `es-MX` / `en-US`, Gemini 2.5 Flash con esquema JSON (`set_output`, `run_routine`, `stop`), intérprete local determinista de respaldo, conversión de unidades de ingeniería (bar, psi, kPa, MPa, °C, °F, %) a enteros mV / µA, validador con códigos `E_…`, tarjeta de confirmación y lectura por voz (TTS) con silencio.
+- **Rutinas programables**: subida lineal, ida y vuelta, 5 puntos; ciclo único o bucle; vista previa con minigráfica, progreso, pausa y SAFE STOP; creación por voz.
+- **Gráfica en vivo** de la señal, el objetivo y la banda del perfil.
+- **Bitácora de auditoría** exportable a CSV.
+- **Interfaz bilingüe ES / EN** con selector en la barra superior.
+- **ESP32 virtual** en el modo demo (firmware emulado a 5 Hz).
+- Atajos <kbd>Espacio</kbd> / <kbd>Esc</kbd> para SAFE STOP y presets de demostración.
+- En el visor 3D, la etapa activa (LM324 o transmisor) se resalta según el estado, con una etiqueta del paso de la rutina y un destello rojo al entrar en SAFE STOP.
+- Documento `docs/COMANDANTE_IA.md`.
+
+### Cambiado
+- El botón PARO, la pérdida de enlace y los errores de la ESP32 activan el latch de PARO SEGURO; hay que rearmar para volver a mover las salidas.
+
 ## [2.5] · 2026-11-28
 
 ### Agregado

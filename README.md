@@ -29,6 +29,8 @@ Con ella se puede:
 - Simular fallas típicas de un transmisor de 0.5–4.5 V (cable roto, corto a Vcc) para comprobar las alarmas del PLC.
 - Calibrar cada salida contra un multímetro y guardar la corrección en la propia ESP32.
 - Llevar las salidas a un **estado seguro** con un botón de PARO o automáticamente si se pierde la conexión.
+- Dar órdenes **por voz o texto, en español o inglés** (*«Simula 3.5 bar en un sensor de 0 a 10 bar»*, *«Set 12 milliamps»*), interpretadas por **Gemini** o por un intérprete local, siempre validadas y confirmadas por una persona.
+- Programar **rutinas escalonadas** (subida, ida y vuelta, 5 puntos) y verlas en una **gráfica en vivo**.
 
 ## Autor
 
@@ -48,11 +50,27 @@ GitHub: [ferisai06](https://github.com/ferisai06)
 | **Calibración** | Asistente pedido vs. medido con ajuste lineal, verificación y exportación a CSV |
 | **Simulación de fallas** | Cable roto (0 V) y corto a Vcc en la salida de 0.5–4.5 V |
 | **Pantalla encendida** | Screen Wake Lock API para que Android no corte el Bluetooth en pruebas largas |
-| **Modo demo** | Simulador de la ESP32 en el navegador para probar la interfaz sin la placa |
+| **Modo demo** | ESP32 virtual en el navegador (firmware emulado a 5 Hz) para presentar todo sin la placa |
+| **Comandante de seguridad** | Máquina de estados con latch `SAFE_STOP → IDLE → ARMED → RUNNING`, perfiles de carga y atajos <kbd>Espacio</kbd> / <kbd>Esc</kbd> para SAFE STOP |
+| **Voz + IA** | Reconocimiento de voz y lectura (TTS) en `es-MX` / `en-US`; Gemini 2.5 Flash con esquema JSON o intérprete local; validador determinista con códigos `E_…` |
+| **Rutinas programables** | Inicio, final, salto, tiempo entre saltos, patrón y repetición, con vista previa, progreso, pausa y SAFE STOP |
+| **Gráfica en vivo** | Señal, objetivo y banda del perfil de los últimos 60 s |
+| **Bitácora de auditoría** | Cada comando, validación y cambio de estado, exportable a CSV |
+| **Bilingüe ES / EN** | Toda la interfaz, la voz y las respuestas de la IA; se recuerda en el navegador |
 | **Visor 3D** | Modelo real de la PCB (STEP de KiCad + LM2596 + ESP32), bloques numerados, vista explotada y valores en vivo |
 | **Tema claro / oscuro** | Sigue al sistema y se recuerda en el navegador |
 
 ## Capturas
+
+<p align="center"><img src="docs/img/comandante.jpg" alt="Comandante de seguridad con una rutina en curso, el LM324 resaltado en el visor 3D y un comando bloqueado por el validador" width="900"></p>
+
+| Rutinas programables | Señal en vivo |
+|---|---|
+| <img src="docs/img/rutinas.jpg" alt="Tarjeta de rutinas programables con progreso" width="440"> | <img src="docs/img/senal_en_vivo.jpg" alt="Gráfica en vivo de la señal" width="440"> |
+
+| Comandante por voz + IA | Interfaz en inglés |
+|---|---|
+| <img src="docs/img/voz_ia.jpg" alt="Tarjeta del comandante por voz con un comando bloqueado" width="440"> | <img src="docs/img/app_ingles.jpg" alt="Interfaz completa en inglés" width="440"> |
 
 | Modo claro | Canal 4–20 mA |
 |---|---|
@@ -97,8 +115,9 @@ Más detalle en [docs/HARDWARE.md](docs/HARDWARE.md).
 2. Alimenta la placa con **24 V DC** en la bornera J5.
 3. Abre la página publicada en GitHub Pages desde **Chrome en Android** o **Chrome / Edge** en la laptop:
    `https://ferisai06.github.io/Esp32-Control-Voltage-PLC/`
-4. Toca **Conectar** y elige `ESP32-PLC`.
-5. Mueve los deslizadores, usa los atajos o toca el número para escribir el valor exacto.
+4. Toca **Conectar** y elige `ESP32-PLC` (o usa **Demo**).
+5. Todo arranca en **PARO SEGURO**: pulsa **Rearmar**, elige el perfil de la carga y pulsa **Armar** para usar voz y rutinas.
+6. Mueve los deslizadores, usa los atajos, escribe el valor exacto o di un comando.
 
 > Web Bluetooth necesita HTTPS (GitHub Pages lo da) y no funciona en iPhone ni en Firefox. Sin la placa, usa el botón **Demo**.
 
@@ -111,6 +130,7 @@ Guía completa, incluida la calibración: [docs/GUIA_DE_USO.md](docs/GUIA_DE_USO
 | [docs/HARDWARE.md](docs/HARDWARE.md) | Bloques de la PCB, borneras, rangos, mapa de pines, estados seguros |
 | [docs/PROTOCOLO_BLE.md](docs/PROTOCOLO_BLE.md) | UUIDs, comandos y respuestas entre la app y el firmware |
 | [docs/GUIA_DE_USO.md](docs/GUIA_DE_USO.md) | Conexión, control de salidas, 4–20 mA, fallas, seguridad y calibración |
+| [docs/COMANDANTE_IA.md](docs/COMANDANTE_IA.md) | Máquina de estados, perfiles, validador, voz, Gemini, rutinas, gráfica y bitácora |
 | [docs/MODELO_3D.md](docs/MODELO_3D.md) | Cómo se genera el visor 3D a partir de los archivos STEP |
 | [CHANGELOG.md](CHANGELOG.md) | Historial de versiones |
 
@@ -131,7 +151,8 @@ Esp32-Control-Voltage-PLC/
 
 - **Hardware:** ESP32 (NodeMCU-32S), LM324 en porta-integrados, LM7810, buck LM2596, transmisor V→I, PCB fresada diseñada en KiCad.
 - **Firmware:** MicroPython, BLE con servicio Nordic UART (NUS).
-- **App web:** HTML, CSS y JavaScript sin dependencias de compilación; Web Bluetooth API, Screen Wake Lock API, Three.js r128.
+- **App web:** HTML, CSS y JavaScript sin dependencias de compilación; Web Bluetooth API, Screen Wake Lock API, Web Speech API (reconocimiento y síntesis), Three.js r128.
+- **IA:** Gemini 2.5 Flash con salida JSON estructurada (opcional, con la API key del usuario) e intérprete local determinista.
 - **Modelo 3D:** OpenCASCADE (`cadquery-ocp`) para teselar los STEP de KiCad, LM2596 y ESP32.
 
 ## Despliegue

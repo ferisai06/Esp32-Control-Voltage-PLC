@@ -18,6 +18,36 @@ Si la conexión se corta, la app reintenta sola seis veces y muestra un aviso co
 
 Sin la placa, el botón **Demo** simula la ESP32 dentro del navegador (incluida la pérdida de conexión, desde la tarjeta de Seguridad).
 
+## Comandante de seguridad
+
+La app arranca en **PARO SEGURO** (`SAFE_STOP`): ninguna salida se mueve, ni manual ni por voz.
+
+1. Conecta la ESP32 (o activa **Demo**) y pulsa **Rearmar** → **LISTO** (`IDLE`). El control manual ya funciona.
+2. Elige el **perfil de carga** que realmente está conectado (0–10 V, 0–5 V, 0.5–4.5 V o 4–20 mA). Solo se cambia en LISTO.
+3. Pulsa **Armar** → **ARMADO** (`ARMED`) para que los comandos de voz y las rutinas se puedan ejecutar.
+
+**PARO**, <kbd>Espacio</kbd> (fuera de campos de texto), <kbd>Esc</kbd>, decir «paro», perder el enlace o un error de la ESP32 regresan a PARO SEGURO. Detalle completo en [COMANDANTE_IA.md](COMANDANTE_IA.md).
+
+## Voz e inteligencia artificial
+
+- **Hablar:** toca el micrófono y di el comando. **Escribir:** escríbelo y pulsa **Interpretar** o Enter.
+- **Idioma:** se aceptan comandos en español o inglés; el reconocimiento usa el idioma activo (`ES | EN` en la barra superior).
+- **Gemini:** pon tu API key con el botón de llave para usarlo. Sin key se usa el intérprete local.
+- **Confirmación:** la tarjeta muestra el valor calculado, el porcentaje, el canal y el entero que se enviará, y la app lo lee en voz alta. Pulsa **Confirmar** (solo en ARMADO).
+- **Bloqueos:** si el comando excede el perfil, la tarjeta muestra **BLOQUEADO** con su código (`E_OUT_OF_RANGE`, `E_PROFILE_MISMATCH`, …).
+- **Presets:** los tres botones *Demo* prueban la IA sin hablar.
+
+Ejemplos: *«Simula 3.5 bar en un sensor de 0 a 10 bar»*, *«Pon 12 miliamperios»*, *«Haz una rutina de 3 a 7 volts con saltos de 0.5 volts cada 2 segundos»*, *«Set 12 milliamps»*, *«Emergency stop»*.
+
+## Rutinas programables
+
+1. Escribe el valor inicial, el final, el salto y el tiempo entre saltos (en las unidades del perfil activo).
+2. Elige el patrón (**Subida lineal**, **Ida y vuelta** o **5 puntos**) y la repetición (**Ciclo único** o **Bucle**).
+3. Revisa la vista previa (pasos, duración y minigráfica). Si algo excede el perfil, aparece el error y no se puede ejecutar.
+4. Con el sistema ARMADO, pulsa **Ejecutar rutina**. Durante la rutina puedes **Pausar / Reanudar** o pulsar **SAFE STOP**.
+
+La **gráfica en vivo** muestra la señal, el objetivo y la banda del perfil, y la **bitácora de auditoría** registra cada paso (exportable a CSV).
+
 ## Controlar las salidas de voltaje
 
 Cada tarjeta (AO1, AO2, AO3) permite:
@@ -84,4 +114,5 @@ Cada medición queda en la tabla (fase antes / después, error y % de escala com
 - **Vista explotada** levanta la ESP32, el LM2596, el transmisor y los circuitos integrados.
 - Toca una bornera o su etiqueta para ir directo a su control.
 - Los LEDs de encendido del LM2596 y del transmisor 4–20 mA se prenden al conectar la ESP32 (o en el modo demo) y se apagan al desconectarla; el LED azul de la ESP32 indica el enlace BLE.
-- El botón **sol / luna** de la barra superior cambia entre modo claro y oscuro.
+- El botón **sol / luna** de la barra superior cambia entre modo claro y oscuro, y `ES | EN` cambia el idioma.
+- Con el sistema ARMADO o en una rutina, la etapa que se está comandando (LM324 o transmisor 4–20 mA) se resalta en el modelo, con el paso actual flotando encima.

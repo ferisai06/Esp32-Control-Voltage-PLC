@@ -465,6 +465,146 @@ html[data-theme=light] .fbtn.on{color:#fff}
 .credit{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line2);color:var(--muted);line-height:1.6}
 .credit b{color:var(--text)}
 .credit a{color:var(--cu)}
+
+/* =====================================================================
+   Comandante de seguridad · voz + IA · rutinas · gráfica · bitácora
+   ===================================================================== */
+.lang{display:inline-flex;padding:3px;border-radius:999px;border:1px solid var(--line2);background:var(--panel);height:34px;align-items:center}
+.lang button{height:26px;min-width:34px;padding:0 9px;border:0;border-radius:999px;background:transparent;color:var(--muted);font:700 12px var(--mono);transition:all .2s}
+.lang button.on{background:var(--cu);color:#0D1117}
+.labchip{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--line2);background:var(--panel);
+  font:700 11.5px var(--mono);letter-spacing:.06em;color:var(--muted)}
+.labchip i{width:9px;height:9px;border-radius:50%;background:#6e7681}
+.labchip[data-s=SAFE_STOP]{color:#ffb4ad;border-color:rgba(248,81,73,.55)} .labchip[data-s=SAFE_STOP] i{background:var(--bad);animation:blink .7s infinite alternate}
+.labchip[data-s=IDLE]{color:#c9d1d9} .labchip[data-s=IDLE] i{background:#8b949e}
+.labchip[data-s=ARMED]{color:#f2d58a;border-color:rgba(227,179,65,.55)} .labchip[data-s=ARMED] i{background:var(--warn)}
+.labchip[data-s=RUNNING]{color:#9fd6f5;border-color:rgba(0,151,230,.6)} .labchip[data-s=RUNNING] i{background:var(--blue);animation:ping 1.2s infinite}
+.hud-chip.labhud[data-s=SAFE_STOP]{border-color:rgba(248,81,73,.55);color:#ffb4ad}
+.hud-chip.labhud[data-s=ARMED]{border-color:rgba(227,179,65,.55);color:#f2d58a}
+.hud-chip.labhud[data-s=RUNNING]{border-color:rgba(0,151,230,.7);color:#9fd6f5}
+.hud-chip.labhud .dot{background:currentColor!important;box-shadow:0 0 8px currentColor!important}
+
+.lab-state{--sc:var(--bad);position:relative;z-index:1;padding:13px 14px;border-radius:14px;border:1px solid color-mix(in srgb,var(--sc) 55%,transparent);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--sc) 14%,transparent),transparent);transition:border-color .3s,background .3s}
+.lab-state[data-s=IDLE]{--sc:#8b949e} .lab-state[data-s=ARMED]{--sc:var(--warn)} .lab-state[data-s=RUNNING]{--sc:var(--blue)}
+.ls-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.ls-badge{display:flex;align-items:center;gap:10px}
+.ls-badge i{width:14px;height:14px;border-radius:50%;background:var(--sc);box-shadow:0 0 14px var(--sc)}
+.lab-state[data-s=SAFE_STOP] .ls-badge i{animation:blink .7s infinite alternate}
+.lab-state[data-s=RUNNING] .ls-badge i{animation:blink .35s infinite alternate}
+.ls-badge b{font:700 24px var(--disp);letter-spacing:.08em;color:var(--sc)}
+.ls-actions{display:flex;gap:8px;flex-wrap:wrap}
+.ls-rearm{animation:pulse-rearm 1.6s infinite}
+@keyframes pulse-rearm{50%{box-shadow:0 0 0 6px rgba(248,81,73,.18)}}
+.ls-msg{margin:8px 0 10px;color:var(--muted);font-size:13px;line-height:1.5}
+.lab-flow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font:700 10.5px var(--mono);letter-spacing:.05em}
+.lab-flow span{padding:4px 8px;border-radius:7px;border:1px solid var(--line2);color:var(--dim)}
+.lab-flow span.on{color:#0D1117;background:var(--sc);border-color:var(--sc);box-shadow:0 0 12px -2px var(--sc)}
+.lab-flow em{font-style:normal;color:var(--dim)}
+.lab-prof{margin-top:6px}
+.seg button:disabled{opacity:.45;cursor:not-allowed}
+.lab-keys{margin:6px 0 0;font-size:12px;color:var(--muted)}
+kbd{font:700 11px var(--mono);padding:1px 6px;border-radius:5px;border:1px solid var(--line2);border-bottom-width:2px;background:var(--panel2);color:var(--text)}
+body[data-lab=SAFE_STOP] #cards .ch{opacity:.62;filter:saturate(.6)}
+body[data-lab=SAFE_STOP] #cards::before{content:attr(data-latched);display:block;padding:10px 14px;border-radius:12px;border:1px dashed rgba(248,81,73,.55);color:#ffb4ad;font-size:13px;background:rgba(248,81,73,.06)}
+
+.ai-input{display:flex;gap:8px;align-items:center;position:relative;z-index:1}
+.ai-input input{flex:1;min-width:0;height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line2);background:#0D1117;font:500 15px var(--ui);outline:none}
+.ai-input input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(0,151,230,.2)}
+.mic{flex:none;width:48px;height:48px;border-radius:50%;border:1px solid var(--line2);background:linear-gradient(135deg,#E08A55,#9C4F24);color:#fff;display:grid;place-items:center;transition:transform .15s,box-shadow .3s}
+.mic svg{width:22px;height:22px}
+.mic:active{transform:scale(.92)}
+.mic.on{background:linear-gradient(135deg,#f85149,#b62324);animation:micpulse 1s infinite}
+.mic.na{opacity:.45}
+@keyframes micpulse{0%{box-shadow:0 0 0 0 rgba(248,81,73,.55)}100%{box-shadow:0 0 0 16px rgba(248,81,73,0)}}
+.btn.icon.tts{width:40px;padding:0}
+.btn.icon.tts .i-off{display:none} .btn.icon.tts:not(.on) .i-on{display:none} .btn.icon.tts:not(.on) .i-off{display:block}
+.btn.icon.tts.on{color:#9fd6f5;border-color:rgba(0,151,230,.5)}
+.ai-live{min-height:20px;margin:8px 2px 0;font-size:13px;color:var(--muted)}
+.ai-live.live{color:#9fd6f5} .ai-live.ok{color:#aff5b4} .ai-live.bad{color:#ffb4ad}
+.ai-presets{align-items:center;flex-wrap:wrap;overflow:visible}
+.ai-pl{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);flex:none}
+.ai-presets .chip{font-family:var(--ui)}
+.ai-confirm{margin-top:12px;padding:14px;border-radius:14px;border:1px solid var(--line2);background:var(--panel);position:relative;z-index:1;animation:rise .35s both}
+.cf-head{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.cf-tag{font:700 11px var(--mono);letter-spacing:.08em;padding:4px 9px;border-radius:999px}
+.cf-tag.ok{color:#aff5b4;background:rgba(63,185,80,.12);border:1px solid rgba(63,185,80,.5)}
+.cf-tag.bad{color:#ffc9c4;background:rgba(248,81,73,.12);border:1px solid rgba(248,81,73,.55)}
+.cf-src{font:600 11px var(--mono);color:var(--dim)}
+.cf-q{margin:10px 0 4px;font-size:14px;color:var(--text)}
+.cf-why{font-size:12.5px;color:var(--muted)}
+.cf-big{margin:10px 0 8px;font:700 38px/1 var(--mono);color:var(--blue);letter-spacing:-.02em}
+.cf-big small{margin-left:10px;font:700 15px var(--mono);color:var(--muted)}
+.cf-grid{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:12.5px}
+.cf-grid span{color:var(--muted)} .cf-grid b{font:600 12.5px var(--mono);color:var(--text);word-break:break-word}
+.cf-err{margin-top:10px;padding:10px 12px;border-radius:10px;background:rgba(248,81,73,.08);border:1px solid rgba(248,81,73,.4);color:#ffc9c4;font-size:13px;line-height:1.5}
+.cf-err b,.rt-err b{font-family:var(--mono);margin-right:6px}
+.cf-note{margin-top:10px;font-size:12.5px;color:#f2d58a}
+.cf-act{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.ai-note{margin:10px 0 0;font-size:11.5px;color:var(--dim);line-height:1.5}
+
+.rt-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;position:relative;z-index:1}
+@media (max-width:620px){.rt-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.rt-grid label span{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rt-in{display:flex;align-items:center;height:40px;border-radius:10px;border:1px solid var(--line2);background:#0D1117;padding-right:10px}
+.rt-in:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px rgba(0,151,230,.2)}
+.rt-in input{flex:1;min-width:0;height:100%;border:0;background:transparent;padding:0 10px;font:700 16px var(--mono);outline:none}
+.rt-in input:disabled{opacity:.4}
+.rt-in em{font:700 12px var(--mono);color:var(--muted);font-style:normal}
+.rt-opts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;position:relative;z-index:1}
+.rt-preview{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px;align-items:center;margin-top:12px;padding:10px;border-radius:12px;background:#0D1117;border:1px solid var(--line);position:relative;z-index:1}
+@media (max-width:520px){.rt-preview{grid-template-columns:1fr}}
+#rtMini{width:100%;height:90px;display:block}
+.rt-sum{font-size:13px;color:var(--muted);line-height:1.5}
+.rt-sum b{color:var(--text);font-family:var(--mono)}
+.rt-list{margin-top:4px;font:600 11px/1.5 var(--mono);color:var(--dim);max-height:64px;overflow:auto}
+.rt-err{margin-top:10px;padding:10px 12px;border-radius:10px;background:rgba(248,81,73,.08);border:1px solid rgba(248,81,73,.4);color:#ffc9c4;font-size:13px;position:relative;z-index:1}
+.rt-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;position:relative;z-index:1}
+.rt-prog{margin-top:12px;position:relative;z-index:1}
+.rt-bar{height:10px;border-radius:99px;background:#21262d;overflow:hidden}
+.rt-bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--blue),#5cc8ff);box-shadow:0 0 12px rgba(0,151,230,.6);transition:width .1s linear}
+#rtProgTxt{display:block;margin-top:6px;font:600 12.5px var(--mono);color:#9fd6f5}
+
+.live-read{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;position:relative;z-index:1}
+.live-v b{font:700 34px/1 var(--mono);color:var(--blue);text-shadow:0 0 18px rgba(0,151,230,.35)}
+.live-v em{font:700 16px var(--disp);color:var(--muted);font-style:normal;margin-left:4px}
+.live-p{font:700 14px var(--mono);color:var(--muted)}
+.live-leg{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted)}
+.live-leg i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-left:6px}
+.lg-s{background:var(--blue)} .lg-t{background:repeating-linear-gradient(90deg,var(--cu) 0 4px,transparent 4px 7px)} .lg-b{background:rgba(63,185,80,.6)}
+#liveChart{width:100%;height:200px;display:block;margin-top:8px;position:relative;z-index:1}
+
+.audit-list{max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:12px;background:#0D1117;font-size:12.5px}
+.au-row{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:10px;align-items:start;padding:7px 10px;border-bottom:1px solid var(--line)}
+.au-t{font:600 11px var(--mono);color:var(--dim);padding-top:2px}
+.au-tag{font:700 10px var(--mono);letter-spacing:.05em;padding:3px 7px;border-radius:6px;background:rgba(255,255,255,.04);color:var(--muted);white-space:nowrap}
+.au-msg{color:#c9d1d9;word-break:break-word}
+.au-msg em{display:block;font:600 10.5px var(--mono);color:var(--dim);font-style:normal;margin-top:2px}
+.k-block .au-tag,.k-stop .au-tag{color:#ffc9c4;background:rgba(248,81,73,.14)}
+.k-ok .au-tag,.k-exec .au-tag{color:#aff5b4;background:rgba(63,185,80,.12)}
+.k-state .au-tag{color:#f2d58a;background:rgba(227,179,65,.12)}
+.k-routine .au-tag{color:#9fd6f5;background:rgba(0,151,230,.14)}
+.k-cmd .au-tag{color:#f3c5a8;background:rgba(212,122,70,.14)}
+.au-empty{padding:16px;text-align:center;color:var(--dim)}
+
+dialog.keydlg{border:1px solid var(--line2);border-radius:18px;background:var(--panel);color:var(--text);padding:18px;width:min(460px,calc(100% - 28px))}
+dialog.keydlg::backdrop{background:rgba(0,0,0,.55);backdrop-filter:blur(3px)}
+dialog.keydlg h3{margin:0 0 8px;font:700 20px var(--disp);letter-spacing:.05em}
+dialog.keydlg p{margin:0 0 12px;font-size:13px;color:var(--muted);line-height:1.5}
+dialog.keydlg a{color:var(--cu)}
+dialog.keydlg input{width:100%;height:42px;padding:0 12px;border-radius:10px;border:1px solid var(--line2);background:#0D1117;font:600 14px var(--mono);outline:none}
+.kd-act{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+
+html[data-theme=light] .ai-input input,html[data-theme=light] .rt-in,html[data-theme=light] .rt-preview,html[data-theme=light] .audit-list,html[data-theme=light] dialog.keydlg input{background:#F7F8FA}
+html[data-theme=light] .rt-bar{background:#d2d8de}
+html[data-theme=light] .labchip[data-s=SAFE_STOP],html[data-theme=light] .cf-tag.bad,html[data-theme=light] .cf-err,html[data-theme=light] .rt-err,html[data-theme=light] .ai-live.bad{color:#cf222e}
+html[data-theme=light] .labchip[data-s=ARMED],html[data-theme=light] .cf-note{color:#7d5600}
+html[data-theme=light] .labchip[data-s=RUNNING],html[data-theme=light] #rtProgTxt,html[data-theme=light] .ai-live.live{color:#005f99}
+html[data-theme=light] .cf-tag.ok,html[data-theme=light] .ai-live.ok{color:#1a7f37}
+html[data-theme=light] .au-msg{color:#33404c}
+html[data-theme=light] body[data-lab=SAFE_STOP] #cards::before{color:#cf222e}
+html[data-theme=light] .lab-flow span.on,html[data-theme=light] .lang button.on{color:#fff}
+@media (max-width:560px){.labchip span{display:none}.labchip{padding:0 10px}.topbar{position:relative}.ai-input{flex-wrap:wrap}.ai-input input{flex-basis:calc(100% - 60px)}}
 </style>
 </head>
 <body data-mode="idle">
@@ -476,6 +616,9 @@ html[data-theme=light] .fbtn.on{color:#fff}
   </div>
   <div class="spacer"></div>
   <div class="pill" id="pill" data-s="idle"><i></i><span id="pillTxt">Sin conexión</span></div>
+  <button class="labchip" id="labChip" type="button" data-s="SAFE_STOP" title="Estado del comandante de seguridad"><i></i><span>PARO SEGURO</span></button>
+  <div class="lang" id="langSw" role="group" aria-label="Idioma"><button type="button" data-l="es">ES</button><button type="button" data-l="en">EN</button></div>
+  <button class="btn ghost icon" id="btnKey" type="button" aria-label="API key de Gemini" title="API key de Gemini"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/></svg></button>
   <button class="btn ghost icon" id="btnTheme" type="button" aria-label="Cambiar a modo claro" title="Modo claro / oscuro"><svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
   <button class="btn ghost" id="btnDemo" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 5v14l11-7z" stroke-linejoin="round"/></svg><span>Demo</span></button>
   <button class="btn primary" id="btnConn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7l10 10-5 5V2l5 5L7 17"/></svg><span>Conectar</span></button>
@@ -494,6 +637,7 @@ html[data-theme=light] .fbtn.on{color:#fff}
     <div class="hud">
       <div class="hud-chip"><i class="dot"></i><span id="hudDev">Sin dispositivo</span></div>
       <div class="hud-chip">FW <b id="hudFw">—</b></div>
+      <div class="hud-chip labhud" id="hudLab" data-s="SAFE_STOP"><i class="dot"></i><span id="hudLabTxt">PARO SEGURO</span></div>
       <div class="hud-chip" id="hudSafe">Al desconectar: seguro · 5 s</div>
     </div>
     <div class="stage-tools">
@@ -513,6 +657,74 @@ html[data-theme=light] .fbtn.on{color:#fff}
       <div class="sec-head"><h2>Bluetooth no disponible</h2></div>
       <p id="supportMsg"></p>
     </div>
+
+    <section class="card lab" id="labCard">
+      <div class="sec-head"><h2>Comandante de seguridad</h2><span class="sub">Perfil de carga · máquina de estados con latch</span></div>
+      <div class="lab-state" id="labState" data-s="SAFE_STOP">
+        <div class="ls-top">
+          <div class="ls-badge"><i></i><b id="labStateTxt">PARO SEGURO</b></div>
+          <div class="ls-actions">
+            <button class="btn sm warnb ls-rearm" id="labRearm" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></svg><span>Rearmar</span></button>
+            <button class="btn sm primary" id="labArm" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0"/></svg><span>Armar</span></button>
+            <button class="btn sm ghost" id="labDisarm" type="button" hidden><span>Desarmar</span></button>
+          </div>
+        </div>
+        <p class="ls-msg" id="labStateMsg"></p>
+        <div class="lab-flow" id="labFlow"><span data-s="SAFE_STOP">SAFE_STOP</span><em>→</em><span data-s="IDLE">IDLE</span><em>→</em><span data-s="ARMED">ARMED</span><em>→</em><span data-s="RUNNING">RUNNING</span></div>
+      </div>
+      <div class="set-row lab-prof">
+        <div><b>Perfil de carga activo</b><small id="labProfInfo"></small></div>
+        <div class="seg" id="labProf"></div>
+      </div>
+      <p class="lab-keys"><kbd>Espacio</kbd> o <kbd>Esc</kbd> = SAFE STOP inmediato desde cualquier pantalla</p>
+    </section>
+
+    <section class="card ai" id="aiCard">
+      <div class="sec-head"><h2>Comandante por voz + IA</h2><span class="sub" id="aiEngine"></span></div>
+      <div class="ai-input">
+        <button class="mic" id="aiMic" type="button" aria-label="Hablar un comando"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+        <input id="aiText" type="text" autocomplete="off" enterkeyhint="send" placeholder="Escribe o di un comando…" aria-label="Comando">
+        <button class="btn sm primary" id="aiSend" type="button">Interpretar</button>
+        <button class="btn sm ghost icon tts" id="aiTts" type="button" aria-label="Lectura por voz" title="Lectura por voz (TTS)"><svg class="i-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg><svg class="i-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4zM17 9l5 6M22 9l-5 6"/></svg></button>
+      </div>
+      <div class="ai-live" id="aiLive"></div>
+      <div class="chips ai-presets" id="aiPresets"><span class="ai-pl">Demo</span>
+        <button class="chip" type="button" data-p="1">3.5 bar · sensor 0–10 bar</button>
+        <button class="chip" type="button" data-p="2">Rutina 3–7 V cada 2 s</button>
+        <button class="chip" type="button" data-p="3">Bloqueo: 9 V en perfil 0–5 V</button>
+      </div>
+      <div class="ai-confirm" id="aiConfirm" hidden></div>
+      <p class="ai-note">La IA solo interpreta. El código convierte a enteros (mV / µA), valida contra el perfil y te pide confirmar. «Paro» actúa al instante.</p>
+    </section>
+
+    <section class="card rt" id="rtCard">
+      <div class="sec-head"><h2>Rutinas programables</h2><span class="sub" id="rtUnitInfo"></span></div>
+      <div class="rt-grid">
+        <label><span>Inicial</span><div class="rt-in"><input id="rtStart" type="text" inputmode="decimal" autocomplete="off"><em class="rt-u">V</em></div></label>
+        <label><span>Final</span><div class="rt-in"><input id="rtEnd" type="text" inputmode="decimal" autocomplete="off"><em class="rt-u">V</em></div></label>
+        <label><span>Salto</span><div class="rt-in"><input id="rtStep" type="text" inputmode="decimal" autocomplete="off"><em class="rt-u">V</em></div></label>
+        <label><span>Tiempo entre saltos</span><div class="rt-in"><input id="rtDwell" type="text" inputmode="decimal" autocomplete="off"><em>s</em></div></label>
+      </div>
+      <div class="rt-opts">
+        <div class="seg" id="rtPattern"><button type="button" data-p="ramp_up">Subida lineal</button><button type="button" data-p="up_down">Ida y vuelta</button><button type="button" data-p="five_point">5 puntos 0–100 %</button></div>
+        <div class="seg" id="rtLoop"><button type="button" data-l="0">Ciclo único</button><button type="button" data-l="1">Bucle</button></div>
+      </div>
+      <div class="rt-preview"><canvas id="rtMini"></canvas><div class="rt-sum" id="rtSummary"></div></div>
+      <div class="rt-err" id="rtErr" hidden></div>
+      <div class="rt-actions">
+        <button class="btn sm primary" id="rtRun" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 5v14l11-7z" stroke-linejoin="round"/></svg><span>Ejecutar rutina</span></button>
+        <button class="btn sm" id="rtPause" type="button" disabled>Pausar</button>
+        <button class="btn sm warnb" id="rtStop" type="button">SAFE STOP</button>
+      </div>
+      <div class="rt-prog" id="rtProg" hidden><div class="rt-bar"><i></i></div><span id="rtProgTxt"></span></div>
+    </section>
+
+    <section class="card live" id="liveCard">
+      <div class="sec-head"><h2>Señal en vivo</h2><span class="sub" id="liveSub"></span></div>
+      <div class="live-read"><span class="live-v"><b id="liveVal">0.00</b><em id="liveUnit">V</em></span><span class="live-p" id="livePct">0 %</span>
+        <span class="live-leg"><i class="lg-s"></i>Señal <i class="lg-t"></i>Objetivo <i class="lg-b"></i>Perfil</span></div>
+      <canvas id="liveChart"></canvas>
+    </section>
 
     <div id="cards"></div>
 
@@ -582,6 +794,12 @@ html[data-theme=light] .fbtn.on{color:#fff}
       </div>
     </section>
 
+    <section class="card audit" id="auditCard">
+      <div class="sec-head"><h2>Bitácora de auditoría</h2><span class="sub">Comandos, validaciones y cambios de estado</span></div>
+      <div class="audit-list" id="auditList"></div>
+      <div class="cal-foot"><button class="btn sm" id="auditCsv" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 20h14"/></svg>Exportar CSV</button><button class="btn sm ghost" id="auditClear" type="button">Borrar bitácora</button></div>
+    </section>
+
     <section class="card" id="logCard">
       <div class="sec-head"><h2>Consola BLE</h2><span class="sub">→ enviado · ← recibido</span></div>
       <div class="log" id="log"></div>
@@ -589,16 +807,18 @@ html[data-theme=light] .fbtn.on{color:#fff}
 
     <section class="card guide">
       <div class="sec-head"><h2>Guía rápida</h2></div>
-      <ol>
+      <ol data-en="&lt;li&gt;Run &lt;code&gt;plc_ble.py&lt;/code&gt; on the ESP32 (it shows up as &lt;code&gt;ESP32-PLC&lt;/code&gt;).&lt;/li&gt;&lt;li&gt;Tap &lt;b&gt;Connect&lt;/b&gt; and pick &lt;code&gt;ESP32-PLC&lt;/code&gt; in Chrome's list, or use &lt;b&gt;Demo&lt;/b&gt; (virtual ESP32).&lt;/li&gt;&lt;li&gt;Everything starts in &lt;b&gt;SAFE STOP&lt;/b&gt;: press &lt;b&gt;Rearm&lt;/b&gt;, pick the load profile and press &lt;b&gt;Arm&lt;/b&gt; for voice commands and routines.&lt;/li&gt;&lt;li&gt;Move a slider, use the shortcuts or tap the number to type the voltage. The value stays until you change it.&lt;/li&gt;&lt;li&gt;Say or type commands in Spanish or English (&lt;code&gt;Set 12 milliamps&lt;/code&gt;, &lt;code&gt;3.5 bar on a 0 to 10 bar sensor&lt;/code&gt;). They are validated against the profile and need your confirmation.&lt;/li&gt;&lt;li&gt;&lt;b&gt;STOP&lt;/b&gt;, &lt;kbd&gt;Space&lt;/kbd&gt; or &lt;kbd&gt;Esc&lt;/kbd&gt; put AO1 0 V · AO2 0.5 V · AO3 0 V (loop ≈ 4 mA) and latch SAFE STOP.&lt;/li&gt;&lt;li&gt;The &lt;b&gt;4-20 mA&lt;/b&gt; channel sets the V→I transmitter current by moving AO3 with its calibration (&lt;code&gt;I = m·V + c&lt;/code&gt;).&lt;/li&gt;&lt;li&gt;In the 3D view tap numbers &lt;b&gt;1-4&lt;/b&gt; to see each PCB block, or use &lt;b&gt;Exploded view&lt;/b&gt;.&lt;/li&gt;">
         <li>Corre <code>plc_ble.py</code> en la ESP32 (aparece como <code>ESP32-PLC</code>).</li>
-        <li>Toca <b>Conectar</b> y elige <code>ESP32-PLC</code> en la lista de Chrome.</li>
+        <li>Toca <b>Conectar</b> y elige <code>ESP32-PLC</code> en la lista de Chrome, o usa <b>Demo</b> (ESP32 virtual).</li>
+        <li>Todo arranca en <b>PARO SEGURO</b>: pulsa <b>Rearmar</b>, elige el perfil de la carga y pulsa <b>Armar</b> para usar voz y rutinas.</li>
         <li>Mueve el deslizador, usa los atajos o toca el número para escribir el voltaje.</li>
-        <li>El valor se queda fijo hasta que lo cambies. <b>PARO</b> pone AO1 0 V · AO2 0.5 V · AO3 0 V (lazo ≈ 4 mA).</li>
+        <li>El valor se queda fijo hasta que lo cambies. <b>PARO</b>, <kbd>Espacio</kbd> o <kbd>Esc</kbd> ponen AO1 0 V · AO2 0.5 V · AO3 0 V (lazo ≈ 4 mA) y activan el latch.</li>
+        <li>Di o escribe comandos en español o inglés (<code>Pon 12 miliamperios</code>, <code>3.5 bar en un sensor de 0 a 10 bar</code>). Se validan contra el perfil y piden tu confirmación.</li>
         <li>El número es el voltaje <b>pedido</b>. Compruébalo con el multímetro y calibra si hace falta.</li>
         <li>El canal <b>4-20 mA</b> fija la corriente del transmisor V→I moviendo AO3 con su calibración (<code>I = m·V + c</code>). Escribe mA o % (por ejemplo <code>12</code> o <code>50%</code>). Calíbralo en la pestaña <code>AO3 → 4-20 mA</code>.</li>
         <li>En la vista 3D toca los números <b>1-4</b> para ver cada bloque de la PCB, o usa <b>Vista explotada</b>.</li>
       </ol>
-      <p class="foot credit">Desarrollado por <b>Fernando Isaí Hernández González</b> · Ingeniería en Mecatrónica, 5.º semestre · Tecnológico de Monterrey, Campus San Luis Potosí · <a href="https://github.com/ferisai06/Esp32-Control-Voltage-PLC" target="_blank" rel="noopener">Repositorio</a></p>
+      <p class="foot credit" data-en="Developed by &lt;b&gt;Fernando Isaí Hernández González&lt;/b&gt; · Mechatronics Engineering, 5th semester · Tecnológico de Monterrey, Campus San Luis Potosí · &lt;a href=&quot;https://github.com/ferisai06/Esp32-Control-Voltage-PLC&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;Repository&lt;/a&gt;">Desarrollado por <b>Fernando Isaí Hernández González</b> · Ingeniería en Mecatrónica, 5.º semestre · Tecnológico de Monterrey, Campus San Luis Potosí · <a href="https://github.com/ferisai06/Esp32-Control-Voltage-PLC" target="_blank" rel="noopener">Repositorio</a></p>
       <p class="foot">24 V → LM2596 · PWM 5 kHz → filtro RC → LM324 · V→I 4-20 mA · Web Bluetooth (Chrome / Edge)</p>
     </section>
   </section>
@@ -606,6 +826,12 @@ html[data-theme=light] .fbtn.on{color:#fff}
 
 <button class="estop" id="estop" type="button" aria-label="Paro: llevar todas las salidas a estado seguro">PARO</button>
 <div class="toasts" id="toasts"></div>
+<dialog class="keydlg" id="keyDlg">
+  <h3>API key de Gemini</h3>
+  <p data-en="Optional. With a key, commands are interpreted by &lt;b&gt;gemini-2.5-flash&lt;/b&gt;; without it, the deterministic local interpreter is used. The key is stored &lt;b&gt;only in this browser&lt;/b&gt; (localStorage) and the text of each command is sent to Google. Get one at &lt;a href=&quot;https://aistudio.google.com/app/apikey&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;Google AI Studio&lt;/a&gt;.">Opcional. Con una key, los comandos los interpreta <b>gemini-2.5-flash</b>; sin ella se usa el intérprete local determinista. La key se guarda <b>solo en este navegador</b> (localStorage) y el texto de cada comando se envía a Google. Consíguela en <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener">Google AI Studio</a>.</p>
+  <input id="keyIn" type="password" autocomplete="off" spellcheck="false" placeholder="AIza…" aria-label="API key">
+  <div class="kd-act"><button class="btn sm ghost" id="keyClear" type="button">Quitar key</button><button class="btn sm" id="keyClose" type="button">Cerrar</button><button class="btn sm primary" id="keySave" type="button">Guardar</button></div>
+</dialog>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -629,6 +855,368 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem('plcsl:' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem('plcsl:' + k, JSON.stringify(v)); } catch (e) {} }
 };
+
+/* =====================================================================
+   Idioma (ES / EN)
+   · Los textos nuevos usan L('es', 'en').
+   · La interfaz existente se traduce en el DOM con el diccionario EN
+     (texto exacto en español → inglés) y reglas para textos con números.
+   ===================================================================== */
+let LANG = store.get('lang', (navigator.language || 'es').toLowerCase().startsWith('en') ? 'en' : 'es');
+if (LANG !== 'en' && LANG !== 'es') LANG = 'es';
+const L = (es, en) => (LANG === 'en' ? en : es);
+const EN = {
+"PCB integrada · ESP32 · BLE · 4-20 mA": "Integrated PCB · ESP32 · BLE · 4-20 mA",
+"Sin conexión": "Disconnected",
+"Buscando…": "Searching…",
+"Conectado": "Connected",
+"Reconectando…": "Reconnecting…",
+"Conexión perdida": "Connection lost",
+"Modo demo": "Demo mode",
+"Modo demo · ESP32 virtual": "Demo mode · virtual ESP32",
+"Desconectar": "Disconnect",
+"Cancelar": "Cancel",
+"Conectar ESP32": "Connect ESP32",
+"Conectar": "Connect",
+"Demo": "Demo",
+"Salir de demo": "Exit demo",
+"Reconectar": "Reconnect",
+"Sin dispositivo": "No device",
+"Simulador": "Simulator",
+"Sin enlace": "No link",
+"Al desconectar: mantener": "On disconnect: hold",
+"Modo claro / oscuro": "Light / dark mode",
+"Cambiar a modo claro": "Switch to light mode",
+"Cambiar a modo oscuro": "Switch to dark mode",
+"API key de Gemini": "Gemini API key",
+"Idioma": "Language",
+"Estado del comandante de seguridad": "Safety commander state",
+"PARO SEGURO": "SAFE STOP",
+"LISTO": "IDLE",
+"ARMADO": "ARMED",
+"EJECUTANDO": "RUNNING",
+"Modelo 3D de la PCB integrada": "3D model of the integrated PCB",
+"Vista explotada": "Exploded view",
+"Bloques": "Blocks",
+"Separar los módulos de la placa": "Separate the modules from the board",
+"Mostrar los bloques de la placa": "Show the board blocks",
+"Volver a la vista inicial": "Back to the initial view",
+"PCB integrada · ESP32 · 4-20 mA": "Integrated PCB · ESP32 · 4-20 mA",
+"Arrastra para girar · pellizca para acercar · toca un bloque o una bornera": "Drag to rotate · pinch to zoom · tap a block or a terminal",
+"La vista 3D no está disponible en este navegador.": "The 3D view is not available in this browser.",
+"Los controles funcionan igual.": "The controls still work.",
+"Bluetooth no disponible": "Bluetooth not available",
+"Encender o apagar la salida": "Turn the output on or off",
+"Voltaje pedido": "Requested voltage",
+"Escribir voltaje": "Type voltage",
+"Voltaje": "Voltage",
+"del rango · duty": "of range · duty",
+"Bajar 0.1 V": "Down 0.1 V",
+"Subir 0.1 V": "Up 0.1 V",
+"Voltaje 0 – 10 V": "Voltage 0 – 10 V",
+"Voltaje 0.5 – 4.5 V": "Voltage 0.5 – 4.5 V",
+"Voltaje 0 – 5 V": "Voltage 0 – 5 V",
+"Simular falla": "Simulate fault",
+"Cable roto · 0 V": "Broken wire · 0 V",
+"Corto a Vcc · máx": "Short to Vcc · max",
+"Señal normal": "Normal signal",
+"ACTIVA": "ACTIVE",
+"SEÑAL VÁLIDA": "VALID SIGNAL",
+"CALIBRADO": "CALIBRATED",
+"FALLA BAJA · cable roto": "LOW FAULT · broken wire",
+"FALLA ALTA · corto a Vcc": "HIGH FAULT · short to Vcc",
+"SALIDA ESTIMADA": "ESTIMATED OUTPUT",
+"fuera": "out",
+"→ transmisor 4-20 mA ≈": "→ 4-20 mA transmitter ≈",
+"Transmisor V→I · entrada AO3 (0-5 V) · bornera 4-20 mA → PLC": "V→I transmitter · AO3 input (0-5 V) · 4-20 mA terminal → PLC",
+"LAZO": "LOOP",
+"Corriente pedida": "Requested current",
+"Escribir corriente en mA o en %": "Type current in mA or %",
+"Corriente en mA o porcentaje": "Current in mA or percent",
+"4-20 mA o 0-100 %": "4-20 mA or 0-100 %",
+"del lazo · AO3 =": "of loop · AO3 =",
+"Bajar 0.1 mA": "Down 0.1 mA",
+"Subir 0.1 mA": "Up 0.1 mA",
+"Corriente 4 a 20 mA": "Current 4 to 20 mA",
+"Medido en vivo ≈": "Live reading ≈",
+"Calibrar transmisor": "Calibrate transmitter",
+"LAZO EN VIVO": "LIVE LOOP",
+"LAZO VÁLIDO": "VALID LOOP",
+"AO3 APAGADA → lazo en mínimo": "AO3 OFF → loop at minimum",
+"BAJO 4 mA · revisa el lazo": "BELOW 4 mA · check the loop",
+"SOBRE 20 mA": "ABOVE 20 mA",
+"Seguridad": "Safety",
+"Se guarda en la ESP32": "Stored on the ESP32",
+"Al desconectarse el dispositivo": "When the device disconnects",
+"Estado seguro: AO1 0 V · AO2 0.5 V · AO3 0 V (lazo ≈ 4 mA)": "Safe state: AO1 0 V · AO2 0.5 V · AO3 0 V (loop ≈ 4 mA)",
+"Estado seguro": "Safe state",
+"Mantener valor": "Hold value",
+"Espera antes del estado seguro": "Delay before safe state",
+"Margen para reconectar si fue un corte breve": "Time to reconnect after a short dropout",
+"Inmediato": "Immediate",
+"Mantener la pantalla encendida": "Keep the screen on",
+"Evita que Android corte el Bluetooth en pruebas largas": "Prevents Android from cutting Bluetooth in long tests",
+"Probar pérdida de conexión": "Test connection loss",
+"Simula que el celular se desconecta (solo demo)": "Simulates the phone disconnecting (demo only)",
+"Simular": "Simulate",
+"Calibración": "Calibration",
+"Pedido vs. medido · multímetro en DC": "Requested vs. measured · DC multimeter",
+"Corrección actual": "Current correction",
+"Calibración del módulo": "Module calibration",
+"Ajuste manual · I = m·V + c": "Manual adjustment · I = m·V + c",
+"m (mA/V)": "m (mA/V)",
+"c (mA)": "c (mA)",
+"m en mA por volt": "m in mA per volt",
+"c en mA": "c in mA",
+"Guardar": "Save",
+"VMAX (V con duty 100 %)": "VMAX (V at 100 % duty)",
+"1 · Medir para calibrar": "1 · Measure to calibrate",
+"1 · Medir corriente": "1 · Measure current",
+"2 · Verificar": "2 · Verify",
+"Restaurar originales": "Restore defaults",
+"Pedido": "Requested",
+"Registrar": "Record",
+"Saltar": "Skip",
+"Lectura del multímetro": "Multimeter reading",
+"Lectura del multímetro (V)": "Multimeter reading (V)",
+"Corriente del multímetro (mA)": "Multimeter current (mA)",
+"Hora": "Time",
+"Fase": "Phase",
+"Pedido (V)": "Requested (V)",
+"Medido": "Measured",
+"Medido (V)": "Measured (V)",
+"Medido (mA)": "Measured (mA)",
+"Error": "Error",
+"Error (V)": "Error (V)",
+"Error (mA)": "Error (mA)",
+"% FS": "% FS",
+"antes": "before",
+"después": "after",
+"Sin mediciones para esta pestaña todavía": "No measurements for this tab yet",
+"Exportar CSV": "Export CSV",
+"Borrar tabla": "Clear table",
+"FASE 1 · SIN CORRECCIÓN": "PHASE 1 · NO CORRECTION",
+"FASE 2 · VERIFICACIÓN": "PHASE 2 · VERIFICATION",
+"MÓDULO 4-20 mA · MEDICIÓN": "4-20 mA MODULE · MEASUREMENT",
+"MÓDULO 4-20 mA · VERIFICACIÓN": "4-20 mA MODULE · VERIFICATION",
+"Esperando a que la salida se estabilice…": "Waiting for the output to settle…",
+"Recta medida:": "Measured line:",
+"Con AO3 = 0 V da": "With AO3 = 0 V it gives",
+"y con 5 V da": "and with 5 V it gives",
+"(ideal: 4 y 20 mA).": "(ideal: 4 and 20 mA).",
+"Error máximo de la estimación actual:": "Maximum error of the current estimate:",
+"· con la nueva:": "· with the new one:",
+"Aplicar y guardar en la ESP32": "Apply and save to the ESP32",
+"Descartar": "Discard",
+"Error máximo sin corrección:": "Maximum error without correction:",
+"· esperado con corrección:": "· expected with correction:",
+"Calibración del módulo guardada en la ESP32. Usa": "Module calibration saved to the ESP32. Use",
+"para comprobarla.": "to check it.",
+"Corrección aplicada y guardada en la ESP32. Ahora usa": "Correction applied and saved to the ESP32. Now use",
+"Se necesitan al menos 2 puntos con voltajes distintos para calcular la recta.": "At least 2 points with different voltages are needed to compute the line.",
+"Se necesitan al menos 2 puntos mayores a 0 V para calcular la corrección.": "At least 2 points above 0 V are needed to compute the correction.",
+"Consola BLE": "BLE console",
+"→ enviado · ← recibido": "→ sent · ← received",
+"Guía rápida": "Quick guide",
+"24 V → LM2596 · PWM 5 kHz → filtro RC → LM324 · V→I 4-20 mA · Web Bluetooth (Chrome / Edge)": "24 V → LM2596 · 5 kHz PWM → RC filter → LM324 · V→I 4-20 mA · Web Bluetooth (Chrome / Edge)",
+"Paro: llevar todas las salidas a estado seguro": "Stop: put all outputs in safe state",
+"PARO": "STOP",
+"Listo. Toca Conectar o prueba el modo Demo.": "Ready. Tap Connect or try the Demo mode.",
+"Modo demo: la ESP32 se simula en el navegador": "Demo mode: the ESP32 is simulated in the browser",
+"Fin del modo demo": "Demo mode ended",
+"Búsqueda cancelada": "Search cancelled",
+"Conexión BLE cerrada": "BLE connection closed",
+"Reconexión cancelada": "Reconnection cancelled",
+"Simulando pérdida de conexión…": "Simulating connection loss…",
+"Comandante de seguridad": "Safety commander",
+"Perfil de carga · máquina de estados con latch": "Load profile · latched state machine",
+"Rearmar": "Rearm",
+"Armar": "Arm",
+"Desarmar": "Disarm",
+"Perfil de carga activo": "Active load profile",
+"Espacio": "Space",
+"= SAFE STOP inmediato desde cualquier pantalla": "= immediate SAFE STOP from any screen",
+"o": "or",
+"Comandante por voz + IA": "Voice + AI commander",
+"Hablar un comando": "Speak a command",
+"Escribe o di un comando…": "Type or say a command…",
+"Comando": "Command",
+"Interpretar": "Interpret",
+"Lectura por voz": "Spoken feedback",
+"Lectura por voz (TTS)": "Spoken feedback (TTS)",
+"3.5 bar · sensor 0–10 bar": "3.5 bar · 0–10 bar sensor",
+"Rutina 3–7 V cada 2 s": "Routine 3–7 V every 2 s",
+"Bloqueo: 9 V en perfil 0–5 V": "Block test: 9 V on 0–5 V profile",
+"La IA solo interpreta. El código convierte a enteros (mV / µA), valida contra el perfil y te pide confirmar. «Paro» actúa al instante.": "The AI only interprets. The code converts to integers (mV / µA), validates against the profile and asks you to confirm. “Stop” acts instantly.",
+"Rutinas programables": "Step routines",
+"Inicial": "Start",
+"Final": "End",
+"Salto": "Step size",
+"Tiempo entre saltos": "Dwell time",
+"Subida lineal": "Ramp up",
+"Ida y vuelta": "Up & down",
+"5 puntos 0–100 %": "5 points 0–100 %",
+"Ciclo único": "Single cycle",
+"Bucle": "Loop",
+"Ejecutar rutina": "Run routine",
+"Pausar": "Pause",
+"Reanudar": "Resume",
+"Señal en vivo": "Live signal",
+"Señal": "Signal",
+"Objetivo": "Target",
+"Perfil": "Profile",
+"Bitácora de auditoría": "Audit log",
+"Comandos, validaciones y cambios de estado": "Commands, validations and state changes",
+"Borrar bitácora": "Clear log",
+"Quitar key": "Remove key",
+"Cerrar": "Close",
+"Confirmar": "Confirm",
+"ESTIMADO": "ESTIMATED",
+"SAFE_STOP ejecutado.": "SAFE_STOP executed.",
+"Escuchando…": "Listening…",
+"Consultando a Gemini…": "Asking Gemini…",
+"Sin eventos todavía": "No events yet",
+"Rutina detectada por el intérprete local.": "Routine detected by the local interpreter.",
+"Paro solicitado: se ejecuta SAFE_STOP de inmediato.": "Stop requested: SAFE_STOP runs immediately.",
+"CSV descargado": "CSV downloaded",
+"Calibración del módulo guardada en la ESP32": "Module calibration saved to the ESP32",
+"Calibración del módulo guardada": "Module calibration saved",
+"Calibración del módulo restaurada": "Module calibration restored",
+"Corrección guardada en la ESP32": "Correction saved to the ESP32",
+"Enciende el Bluetooth de este dispositivo": "Turn on Bluetooth on this device",
+"Este navegador no tiene Web Bluetooth": "This browser has no Web Bluetooth",
+"La ESP32 rechazó una orden": "The ESP32 rejected a command",
+"Estado seguro aplicado: AO1 0 V · AO2 0.5 V · AO3 0 V (lazo ≈ 4 mA)": "Safe state applied: AO1 0 V · AO2 0.5 V · AO3 0 V (loop ≈ 4 mA)",
+"La corrección es demasiado grande. Revisa las mediciones y el cableado.": "The correction is too large. Check the measurements and the wiring.",
+"La recta está fuera de lo razonable. Revisa las mediciones y el cableado del módulo.": "The line is unreasonable. Check the measurements and the module wiring.",
+"Medición cancelada, la salida volvió a su valor anterior": "Measurement cancelled, the output went back to its previous value",
+"Modo demo activado: prueba la interfaz sin la placa": "Demo mode on: try the interface without the board",
+"No hay mediciones para exportar": "No measurements to export",
+"No se pudo reconectar. Revisa que la ESP32 esté encendida.": "Could not reconnect. Check that the ESP32 is powered.",
+"Reconectado": "Reconnected",
+"Termina o cancela la medición actual": "Finish or cancel the current measurement",
+"VMAX debe estar entre 1 y 20 V": "VMAX must be between 1 and 20 V",
+"Valores originales restaurados": "Defaults restored",
+"Verificación terminada. Revisa los errores en la tabla.": "Verification finished. Check the errors in the table.",
+"c debe estar entre −10 y 10 mA": "c must be between −10 and 10 mA",
+"m debe estar entre 0.5 y 10 mA/V": "m must be between 0.5 and 10 mA/V",
+"Fuera de rango: escribe de 4 a 20 mA, o de 0 a 100 %": "Out of range: type 4 to 20 mA, or 0 to 100 %",
+"La pantalla se mantendrá encendida mientras estés conectado": "The screen will stay on while you are connected",
+"La pantalla podrá apagarse": "The screen may turn off",
+"Desconectado: salidas en estado seguro": "Disconnected: outputs in safe state",
+"Desconectado: las salidas mantienen su valor": "Disconnected: outputs keep their value",
+"Reconectado: la ESP32 había pasado a estado seguro": "Reconnected: the ESP32 had gone to safe state",
+"Reconectado: las salidas mantuvieron su valor": "Reconnected: outputs kept their value",
+"Falla simulada: cable roto (0 V). El PLC debe marcar alarma baja.": "Simulated fault: broken wire (0 V). The PLC must raise a low alarm.",
+"Falla simulada: corto a Vcc (máximo). El PLC debe marcar alarma alta.": "Simulated fault: short to Vcc (maximum). The PLC must raise a high alarm.",
+"Calibración del módulo guardada en la ESP32. Usa 2 · Verificar para comprobarla.": "Module calibration saved to the ESP32. Use 2 · Verify to check it."
+};
+const EN_RX = [
+  [/^Bornera (J\d) · GPIO(\d+) · pin (\d+) del LM324$/, "Terminal $1 · GPIO$2 · LM324 pin $3"],
+  [/^Al desconectar: seguro · (\d+) s$/, "On disconnect: safe · $1 s"],
+  [/^(\d+) en esta pestaña · (\d+) en total$/, "$1 in this tab · $2 total"],
+  [/^Punto (\d+) de (\d+)$/, "Point $1 of $2"],
+  [/^Reintento (\d+) de 6…$/, "Retry $1 of 6…"],
+  [/^Conectado a (.+)$/, "Connected to $1"],
+  [/^No se pudo conectar: (.+)$/, "Could not connect: $1"],
+  [/^No se envió (.+)$/, "Not sent $1"],
+  [/^SALIDA APAGADA → ([\d.]+) V$/, "OUTPUT OFF → $1 V"],
+  [/^Fuera de rango: escribe un valor entre ([\d.]+) y ([\d.]+) V$/, "Out of range: type a value between $1 and $2 V"],
+  [/^VMAX de AO(\d) guardado: ([\d.]+) V$/, "AO$1 VMAX saved: $2 V"],
+  [/^Calibración AO(\d): medición sin corrección$/, "AO$1 calibration: measurement without correction"],
+  [/^Calibración AO(\d): verificación con corrección$/, "AO$1 calibration: verification with correction"],
+  [/^Calibración del módulo 4-20 mA: medición$/, "4-20 mA module calibration: measurement"],
+  [/^Calibración del módulo 4-20 mA: verificación$/, "4-20 mA module calibration: verification"],
+  [/^Escribe lo que marca el multímetro en la salida (J\d)\.$/, "Type what the multimeter reads on output $1."],
+  [/^Escribe la corriente que marca el multímetro en OUT \(estimado ahora: ([\d.]+) mA\)\.$/, "Type the current the multimeter reads on OUT (estimate now: $1 mA)."],
+  [/^Con la calibración actual, ([\d.]+) mA pide AO3 fuera de 0-5 V\. Se limitó a ([\d.]+) mA\.$/, "With the current calibration, $1 mA needs AO3 outside 0-5 V. Limited to $2 mA."],
+  [/^Tu ESP32 tiene plc_ble\.py (.+)\. Cópiale la versión 1\.1 para guardar la calibración del transmisor 4-20 mA\.$/, "Your ESP32 has plc_ble.py $1. Copy version 1.1 to it to store the 4-20 mA transmitter calibration."],
+  [/^Escribe la corriente en mA, por ejemplo ([\d.]+)$/, "Type the current in mA, for example $1"],
+  [/^Escribe la lectura en volts, por ejemplo ([\d.]+)$/, "Type the reading in volts, for example $1"],
+  [/^([\d.]+) a ([\d.]+)$/, "$1 to $2"],
+  [/^AO(\d) → 4-20 mA$/, "AO$1 → 4-20 mA"],
+  [/^Modo demo activado(.*)$/, "Demo mode on$1"]
+];
+const EN_VALUES = new Set(Object.values(EN));
+function trEs(s) {
+  const k = s.replace(/\s+/g, ' ').trim();
+  if (!k || EN_VALUES.has(k)) return null;
+  let v = EN[k];
+  if (v === undefined) for (const [rx, rep] of EN_RX) { if (rx.test(k)) { v = k.replace(rx, rep); break; } }
+  if (v === undefined) { const m = k.match(/^([·→←✕]) (.+)$/); if (m) { const r = trEs(m[2]); if (r) v = m[1] + ' ' + r.trim(); } }
+  if (v === undefined) return null;
+  const lead = s.match(/^\s*/)[0], trail = s.match(/\s*$/)[0];
+  return lead + v + trail;
+}
+const I18N_ATTRS = ['placeholder', 'aria-label', 'title'];
+const i18nText = new Map();                                      // nodo de texto → { es, set }
+const i18nAttr = new Map();                                      // elemento → { attr: { es, set } }
+let i18nBusy = false;
+function i18nSkip(el) {
+  for (let e = el; e && e !== document.body; e = e.parentElement) {
+    if (e.hasAttribute && (e.hasAttribute('data-noi18n') || e.hasAttribute('data-en'))) return true;
+    if (e.tagName === 'SCRIPT' || e.tagName === 'STYLE' || e.tagName === 'CANVAS') return true;
+  }
+  return false;
+}
+function i18nNode(n) {
+  if (n.nodeType === 3) {
+    if (!n.nodeValue.trim() || i18nSkip(n.parentElement)) return;
+    let rec = i18nText.get(n);
+    if (!rec || n.nodeValue !== rec.set) { rec = { es: n.nodeValue, set: null }; i18nText.set(n, rec); }
+    const want = LANG === 'en' ? (trEs(rec.es) || rec.es) : rec.es;
+    if (n.nodeValue !== want) n.nodeValue = want;
+    rec.set = want;
+    return;
+  }
+  if (n.nodeType !== 1 || i18nSkip(n)) {
+    if (n.nodeType === 1 && n.hasAttribute('data-en')) i18nHtml(n);
+    if (n.nodeType === 1) n.querySelectorAll && n.querySelectorAll('[data-en]').forEach(i18nHtml);
+    return;
+  }
+  I18N_ATTRS.forEach(a => {
+    if (!n.hasAttribute(a)) return;
+    let m = i18nAttr.get(n); if (!m) { m = {}; i18nAttr.set(n, m); }
+    const cur = n.getAttribute(a);
+    if (!m[a] || cur !== m[a].set) m[a] = { es: cur, set: null };
+    const want = LANG === 'en' ? (trEs(m[a].es) || m[a].es) : m[a].es;
+    if (cur !== want) n.setAttribute(a, want);
+    m[a].set = want;
+  });
+  n.childNodes.forEach(i18nNode);
+}
+function i18nHtml(el) {
+  if (el.dataset.es === undefined) el.dataset.es = el.innerHTML;
+  const want = LANG === 'en' ? el.dataset.en : el.dataset.es;
+  if (el.innerHTML !== want) el.innerHTML = want;
+}
+function i18nAll() {
+  i18nBusy = true;
+  i18nNode(document.body);
+  document.querySelectorAll('[data-en]').forEach(i18nHtml);
+  for (const n of i18nText.keys()) if (!n.isConnected) i18nText.delete(n);
+  for (const n of i18nAttr.keys()) if (!n.isConnected) i18nAttr.delete(n);
+  document.title = L('PLC Signal Lab · ESP32', 'PLC Signal Lab · ESP32');
+  i18nBusy = false;
+}
+const i18nObs = new MutationObserver(muts => {
+  if (i18nBusy) return;
+  i18nBusy = true;
+  for (const m of muts) {
+    if (m.type === 'characterData') i18nNode(m.target);
+    else if (m.type === 'attributes') { if (I18N_ATTRS.includes(m.attributeName)) i18nNode(m.target); }
+    else m.addedNodes.forEach(i18nNode);
+  }
+  i18nBusy = false;
+});
+function setLang(l, save) {
+  LANG = l === 'en' ? 'en' : 'es';
+  if (save) store.set('lang', LANG);
+  document.documentElement.lang = LANG;
+  $$('#langSw button').forEach(b => { b.classList.toggle('on', b.dataset.l === LANG); b.setAttribute('aria-pressed', b.dataset.l === LANG ? 'true' : 'false'); });
+  i18nAll();
+  if (typeof onLangChange === 'function') onLangChange();
+}
 
 /* =====================================================================
    Configuración de canales y protocolo
@@ -663,7 +1251,8 @@ S.mod = Object.assign({ m: 3.2, c: 4 }, store.get('mod', {}));
 const modMA = v => S.mod.m * v + S.mod.c;                       // corriente del transmisor 4-20 mA con AO3 = v
 const modFault = ma => (ma < 3.8 ? 'low' : ma > 20.5 ? 'high' : null);
 
-const canSend = () => S.mode === 'connected' || S.mode === 'demo';
+// enlace activo Y sin latch de PARO SEGURO: ningún comando de salida pasa sin esta compuerta
+const canSend = () => (S.mode === 'connected' || S.mode === 'demo') && LAB.state !== 'SAFE_STOP';
 function outTarget(i) { const c = S.ch[i]; return c.en ? c.sp : CH[i].safe; }
 function dutyOf(i) {
   const c = S.ch[i], v = c.en ? c.sp : CH[i].safe, raw = c.en && c.raw;
@@ -822,7 +1411,8 @@ function updateGauge(i) {
 
 function setSP(i, v, src) {
   const d = CH[i], c = S.ch[i];
-  if (!canSend()) { toast('Conéctate a la ESP32 o activa el modo demo', 'warn'); renderCh(i); return; }
+  if (!canSend()) { toast(denyMsg(), 'warn'); renderCh(i); return; }
+  if (manualBlocked(i)) { renderCh(i); return; }
   v = clamp(Math.round(v * 1000) / 1000, d.min, d.max);
   c.sp = v; c.raw = false; c.lastValid = v; c.touched = now();
   renderCh(i, src !== 'slider');
@@ -834,7 +1424,7 @@ function holdRepeat(btn, fn) {
   const stop = () => { clearTimeout(t1); clearInterval(t2); t1 = t2 = null; };
   btn.addEventListener('pointerdown', e => {
     e.preventDefault();
-    if (!canSend()) { toast('Conéctate a la ESP32 o activa el modo demo', 'warn'); return; }
+    if (!canSend()) { toast(denyMsg(), 'warn'); return; }
     fn(); t1 = setTimeout(() => { t2 = setInterval(fn, 70); }, 380);
   });
   ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => btn.addEventListener(ev, stop));
@@ -843,7 +1433,7 @@ function holdRepeat(btn, fn) {
 
 function openEditor(i) {
   const d = CH[i], el = $('#ch' + i);
-  if (!canSend()) { toast('Conéctate a la ESP32 o activa el modo demo', 'warn'); return; }
+  if (!canSend()) { toast(denyMsg(), 'warn'); return; }
   const btn = el.querySelector('.value'), box = el.querySelector('.edit'), inp = box.querySelector('.vin');
   btn.hidden = true; box.hidden = false;
   inp.value = fmt(S.ch[i].sp, 2);
@@ -909,7 +1499,7 @@ function modCardHTML() {
     <div class="scale pscale"><span>4 mA · 0 %</span><span>12 mA · 50 %</span><span>20 mA · 100 %</span></div>
     <div class="chips" id="modChips">${MA_PRESETS.map(v => `<button class="chip" type="button" data-ma="${v}">${v} mA<small>${maPct(v)} %</small></button>`).join('')}</div>
     <div class="mod-foot"><span>I = <b id="modEq">3.2000 · V + 4.000</b> mA</span><span>Medido en vivo ≈ <b id="modLive">4.00 mA</b></span><button class="btn sm" id="modCal" type="button">Calibrar transmisor</button></div>
-    <div class="meta" style="position:relative;z-index:1;margin-top:8px">La corriente se fija moviendo AO3 con tu calibración <b>I = m·V + c</b>. Escribe <b>12</b> (mA) o <b>50%</b>. Compruébala con el multímetro en serie con el lazo.</div>
+    <div class="meta" style="position:relative;z-index:1;margin-top:8px" data-en="The current is set by moving AO3 with your calibration &lt;b&gt;I = m·V + c&lt;/b&gt;. Type &lt;b&gt;12&lt;/b&gt; (mA) or &lt;b&gt;50%&lt;/b&gt;. Check it with the multimeter in series with the loop.">La corriente se fija moviendo AO3 con tu calibración <b>I = m·V + c</b>. Escribe <b>12</b> (mA) o <b>50%</b>. Compruébala con el multímetro en serie con el lazo.</div>
   </article>`;
 }
 
@@ -948,7 +1538,7 @@ function updateModule() {
 }
 
 function setMA(ma, src) {
-  if (!canSend()) { toast('Conéctate a la ESP32 o activa el modo demo', 'warn'); renderMod(); return; }
+  if (!canSend()) { toast(denyMsg(), 'warn'); renderMod(); return; }
   ma = clamp(ma, 4, 20);
   let v = vOfMA(ma);
   if (v < -0.0005 || v > CH[2].max + 0.0005) {
@@ -961,7 +1551,7 @@ function setMA(ma, src) {
   renderMod(src !== 'slider');
 }
 function openModEditor() {
-  if (!canSend()) { toast('Conéctate a la ESP32 o activa el modo demo', 'warn'); return; }
+  if (!canSend()) { toast(denyMsg(), 'warn'); return; }
   const inp = $('#modIn');
   $('#modVal').hidden = true; $('#modEdit').hidden = false;
   inp.value = fmt(modTargetMA(), 2); inp.focus(); inp.select();
@@ -1031,12 +1621,14 @@ function buildCards() {
     inp.addEventListener('blur', () => setTimeout(() => closeEditor(i, true, true), 150));
     el.querySelector('.vok').addEventListener('pointerdown', e => { e.preventDefault(); closeEditor(i, true, false); });
     el.querySelector('.sw').addEventListener('change', e => {
-      if (!canSend()) { toast('Conéctate a la ESP32 o activa el modo demo', 'warn'); renderCh(i); return; }
+      if (!canSend()) { toast(denyMsg(), 'warn'); renderCh(i); return; }
+      if (manualBlocked(i)) { renderCh(i); return; }
       c.en = e.target.checked; c.touched = now(); renderCh(i);
       send(`E${d.id}=${c.en ? 1 : 0}`, 'E' + d.id);
     });
     $$('.fbtn', el).forEach(b => b.addEventListener('click', () => {
-      if (!canSend()) { toast('Conéctate a la ESP32 o activa el modo demo', 'warn'); return; }
+      if (!canSend()) { toast(denyMsg(), 'warn'); return; }
+      if (manualBlocked(i)) return;
       const f = b.dataset.f;
       if (!c.en) { c.en = true; send(`E${d.id}=1`, 'E' + d.id); }
       if (f === 'none') { setSP(i, c.lastValid, 'preset'); return; }
@@ -1132,8 +1724,8 @@ function handleLine(l) {
       toast('Tu ESP32 tiene plc_ble.py ' + S.fw + '. Cópiale la versión 1.1 para guardar la calibración del transmisor 4-20 mA.', 'warn', 6500);
     return;
   }
-  if (l === 'SAFE') { toast('Estado seguro aplicado: AO1 0 V · AO2 0.5 V · AO3 0 V (lazo ≈ 4 mA)', 'warn'); return; }
-  if (/^ERR/.test(l)) toast('La ESP32 rechazó una orden', 'bad');
+  if (l === 'SAFE') { if (LAB.state !== 'SAFE_STOP') labSafeStop('La ESP32 aplicó el estado seguro', 'The ESP32 applied the safe state'); toast('Estado seguro aplicado: AO1 0 V · AO2 0.5 V · AO3 0 V (lazo ≈ 4 mA)', 'warn'); return; }
+  if (/^ERR/.test(l)) { toast('La ESP32 rechazó una orden', 'bad'); if (LAB.state !== 'SAFE_STOP') labSafeStop('La ESP32 rechazó una orden (ERR)', 'The ESP32 rejected a command (ERR)'); }
 }
 
 async function connectBLE() {
@@ -1219,13 +1811,13 @@ function updateBanner() {
   let msg;
   if (S.discMode === 0) {
     const left = Math.ceil(S.delay - el);
-    if (left > 0) msg = `Conexión perdida. Si no vuelve, la ESP32 pondrá las salidas en estado seguro en <b>${left} s</b>.`;
+    if (left > 0) msg = L(`Conexión perdida. Si no vuelve, la ESP32 pondrá las salidas en estado seguro en <b>${left} s</b>.`, `Connection lost. If it does not come back, the ESP32 will put the outputs in safe state in <b>${left} s</b>.`);
     else {
-      msg = 'Conexión perdida. La ESP32 ya puso las salidas en <b>estado seguro</b> (AO1 0 V · AO2 0.5 V · AO3 0 V, lazo ≈ 4 mA).';
+      msg = L('Conexión perdida. La ESP32 ya puso las salidas en <b>estado seguro</b> (AO1 0 V · AO2 0.5 V · AO3 0 V, lazo ≈ 4 mA).', 'Connection lost. The ESP32 already put the outputs in <b>safe state</b> (AO1 0 V · AO2 0.5 V · AO3 0 V, loop ≈ 4 mA).');
       if (!safeShown) { safeShown = true; applySafeLocal(); }
     }
-  } else msg = 'Conexión perdida. Las salidas <b>mantienen su último valor</b>.';
-  msg += S.mode === 'reconnecting' ? ' Reconectando…' : ' Toca Reconectar.';
+  } else msg = L('Conexión perdida. Las salidas <b>mantienen su último valor</b>.', 'Connection lost. The outputs <b>keep their last value</b>.');
+  msg += S.mode === 'reconnecting' ? L(' Reconectando…', ' Reconnecting…') : L(' Toca Reconectar.', ' Tap Reconnect.');
   $('#bannerMsg').innerHTML = msg;
   $('#bannerSpin').hidden = S.mode !== 'reconnecting';
 }
@@ -1242,7 +1834,7 @@ async function keepAwake(on) {
   } catch (e) { /* el navegador no lo permite */ }
 }
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible' && S.wake && canSend()) keepAwake(true);
+  if (document.visibilityState === 'visible' && S.wake && linkUp()) keepAwake(true);
 });
 
 /* =====================================================================
@@ -1253,7 +1845,7 @@ function setMode(m) {
   S.mode = m;
   document.body.dataset.mode = m;
   const pill = $('#pill'); pill.dataset.s = m;
-  $('#pillTxt').textContent = { idle: 'Sin conexión', connecting: 'Buscando…', connected: 'Conectado', reconnecting: 'Reconectando…', lost: 'Conexión perdida', demo: 'Modo demo' }[m];
+  $('#pillTxt').textContent = { idle: 'Sin conexión', connecting: 'Buscando…', connected: 'Conectado', reconnecting: 'Reconectando…', lost: 'Conexión perdida', demo: 'Modo demo · ESP32 virtual' }[m];
   const bc = $('#btnConn');
   bc.querySelector('span').textContent = { connected: 'Desconectar', reconnecting: 'Cancelar', lost: 'Cancelar', demo: 'Conectar ESP32', connecting: 'Buscando…' }[m] || 'Conectar';
   bc.classList.toggle('on', m === 'connected');
@@ -1265,6 +1857,7 @@ function setMode(m) {
     : m === 'demo' ? 'Simulador' : m === 'reconnecting' || m === 'lost' ? 'Sin enlace' : 'Sin dispositivo';
   if (m !== 'connected' && m !== 'demo' && m !== 'reconnecting' && m !== 'lost') $('#hudFw').textContent = '—';
   if (V3.ok) V3.setMode(m);
+  labOnMode(m);
 }
 
 function renderSettings() {
@@ -1276,9 +1869,9 @@ function renderSettings() {
 
 function showSupport() {
   let msg = '';
-  if (!window.isSecureContext) msg = 'Esta página no se abrió por HTTPS. Ábrela desde tu dirección de GitHub Pages (https://…github.io/…).';
-  else if (!('bluetooth' in navigator)) msg = 'Este navegador no tiene Web Bluetooth. Usa Chrome en Android, o Chrome / Edge en la laptop. No funciona en iPhone ni en Firefox.';
-  if (msg) { $('#supportMsg').textContent = msg + ' Mientras tanto puedes probar la interfaz con el botón Demo.'; $('#support').hidden = false; }
+  if (!window.isSecureContext) msg = L('Esta página no se abrió por HTTPS. Ábrela desde tu dirección de GitHub Pages (https://…github.io/…).', 'This page was not opened over HTTPS. Open it from your GitHub Pages address (https://…github.io/…).');
+  else if (!('bluetooth' in navigator)) msg = L('Este navegador no tiene Web Bluetooth. Usa Chrome en Android, o Chrome / Edge en la laptop. No funciona en iPhone ni en Firefox.', 'This browser has no Web Bluetooth. Use Chrome on Android, or Chrome / Edge on a laptop. It does not work on iPhone or Firefox.');
+  if (msg) { $('#supportMsg').textContent = msg + L(' Mientras tanto puedes probar la interfaz con el botón Demo.', ' Meanwhile you can try the interface with the Demo button.'); $('#support').hidden = false; }
 }
 
 /* =====================================================================
@@ -1339,6 +1932,7 @@ function enterDemo() {
   sim.reset();
   setMode('demo');
   log('sys', 'Modo demo: la ESP32 se simula en el navegador');
+  vfwStart();
   send('GET', 'GET');
   toast('Modo demo activado: prueba la interfaz sin la placa', 'info', 3400);
 }
@@ -1378,25 +1972,25 @@ function buildCal() {
   $('#calRaw').addEventListener('click', () => startCal('raw'));
   $('#calVer').addEventListener('click', () => startCal('ver'));
   $('#calReset').addEventListener('click', () => {
-    if (!canSend()) { toast('Conéctate a la ESP32 o activa el modo demo', 'warn'); return; }
+    if (!canSend()) { toast(denyMsg(), 'warn'); return; }
     if (isMod()) {
-      if (!confirm('¿Restaurar la calibración del módulo 4-20 mA a la ideal (0 V → 4 mA, 5 V → 20 mA)?')) return;
+      if (!confirm(L('¿Restaurar la calibración del módulo 4-20 mA a la ideal (0 V → 4 mA, 5 V → 20 mA)?', 'Restore the 4-20 mA module calibration to ideal (0 V → 4 mA, 5 V → 20 mA)?'))) return;
       send('KR', 'K'); toast('Calibración del módulo restaurada', 'ok'); return;
     }
     const d = CH[cal.i];
-    if (!confirm(`¿Restaurar la calibración de AO${d.id} (a = 1, b = 0) y VMAX = ${d.vmaxDef} V?`)) return;
+    if (!confirm(L(`¿Restaurar la calibración de AO${d.id} (a = 1, b = 0) y VMAX = ${d.vmaxDef} V?`, `Restore the AO${d.id} calibration (a = 1, b = 0) and VMAX = ${d.vmaxDef} V?`))) return;
     send(`CR${d.id}`, 'CR' + d.id); send(`X${d.id}=${d.vmaxDef}`, 'X' + d.id);
     toast('Valores originales restaurados', 'ok');
   });
   $('#vmaxSave').addEventListener('click', () => {
-    if (!canSend()) { toast('Conéctate a la ESP32 o activa el modo demo', 'warn'); return; }
+    if (!canSend()) { toast(denyMsg(), 'warn'); return; }
     const v = parseNum($('#vmaxIn').value), d = CH[cal.i];
     if (!isFinite(v) || v < 1 || v > 20) { toast('VMAX debe estar entre 1 y 20 V', 'bad'); return; }
     send(`X${d.id}=${v}`, 'X' + d.id);
     toast(`VMAX de AO${d.id} guardado: ${v} V`, 'ok');
   });
   $('#kSave').addEventListener('click', () => {
-    if (!canSend()) { toast('Conéctate a la ESP32 o activa el modo demo', 'warn'); return; }
+    if (!canSend()) { toast(denyMsg(), 'warn'); return; }
     const m = parseNum($('#kmIn').value), c = parseNum($('#kcIn').value);
     if (!isFinite(m) || m < 0.5 || m > 10) { toast('m debe estar entre 0.5 y 10 mA/V', 'bad'); return; }
     if (!isFinite(c) || c < -10 || c > 10) { toast('c debe estar entre −10 y 10 mA', 'bad'); return; }
@@ -1410,7 +2004,7 @@ function buildCal() {
   $('#csvBtn').addEventListener('click', exportCSV);
   $('#clearBtn').addEventListener('click', () => {
     if (!calRows.length) return;
-    if (!confirm('¿Borrar todas las mediciones de la tabla?')) return;
+    if (!confirm(L('¿Borrar todas las mediciones de la tabla?', 'Clear all measurements from the table?'))) return;
     calRows = []; store.set('rows', calRows); renderTable();
   });
   renderCal();
@@ -1426,13 +2020,13 @@ function renderCal() {
     if (document.activeElement !== $('#kmIn')) $('#kmIn').value = m.toFixed(4);
     if (document.activeElement !== $('#kcIn')) $('#kcIn').value = c.toFixed(3);
     $('#calCard').style.setProperty('--c', MODC.color);
-    $('#calNote').innerHTML = 'Multímetro en <b>mA</b>, en serie entre <b>OUT</b> de la bornera 4-20 mA y la carga (o la entrada del PLC). La app pone AO3 en 0, 1.25, 2.5, 3.75 y 5 V y tú escribes la corriente que marca en cada punto.';
+    $('#calNote').innerHTML = L('Multímetro en <b>mA</b>, en serie entre <b>OUT</b> de la bornera 4-20 mA y la carga (o la entrada del PLC). La app pone AO3 en 0, 1.25, 2.5, 3.75 y 5 V y tú escribes la corriente que marca en cada punto.', 'Multimeter in <b>mA</b>, in series between <b>OUT</b> of the 4-20 mA terminal and the load (or the PLC input). The app sets AO3 to 0, 1.25, 2.5, 3.75 and 5 V and you type the current it reads at each point.');
   } else {
     const d = CH[cal.i], c = S.ch[cal.i];
     $('#calAB').textContent = `a = ${c.a.toFixed(5)} · b = ${c.b >= 0 ? '+' : ''}${c.b.toFixed(4)} V`;
     if (document.activeElement !== $('#vmaxIn')) $('#vmaxIn').value = c.vmax.toFixed(3);
     $('#calCard').style.setProperty('--c', d.color);
-    $('#calNote').innerHTML = `Multímetro en <b>V DC</b> en la salida <b>${d.j}</b> (${d.pin} del LM324). La app pone cada voltaje, espera a que se estabilice y tú escribes lo que marca.`;
+    $('#calNote').innerHTML = L(`Multímetro en <b>V DC</b> en la salida <b>${d.j}</b> (${d.pin} del LM324). La app pone cada voltaje, espera a que se estabilice y tú escribes lo que marca.`, `Multimeter in <b>V DC</b> on output <b>${d.j}</b> (LM324 ${d.pin}). The app sets each voltage, waits for it to settle and you type what it reads.`);
   }
   $('#calRaw').textContent = mod ? '1 · Medir corriente' : '1 · Medir para calibrar';
   $('#calCorrLbl').textContent = mod ? 'Calibración del módulo' : 'Corrección actual';
@@ -1442,7 +2036,8 @@ function renderCal() {
 }
 
 function startCal(phase) {
-  if (!canSend()) { toast('Conéctate a la ESP32 o activa el modo demo', 'warn'); return; }
+  if (!canSend()) { toast(denyMsg(), 'warn'); return; }
+  if (LAB.run) { toast(L('Detén la rutina antes de calibrar.', 'Stop the routine before calibrating.'), 'warn'); return; }
   if (cal.phase) return;
   const i = calCh(), c = S.ch[i], d = CH[i];
   cal.phase = phase; cal.idx = 0; cal.run = []; cal.fit = null;
@@ -1540,7 +2135,7 @@ function showFit() {
       <div>Error máximo de la estimación actual: <b>${before.toFixed(2)} % FS</b> · con la nueva: <b>${after.toFixed(2)} % FS</b></div>
       <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm primary" id="fitApply" type="button">Aplicar y guardar en la ESP32</button><button class="btn sm ghost" id="fitClose" type="button">Descartar</button></div>`;
     $('#fitApply').addEventListener('click', () => {
-      if (!canSend()) { toast('Conéctate a la ESP32 o activa el modo demo', 'warn'); return; }
+      if (!canSend()) { toast(denyMsg(), 'warn'); return; }
       if (a < 0.5 || a > 10 || Math.abs(b) > 10) { toast('La recta está fuera de lo razonable. Revisa las mediciones y el cableado del módulo.', 'bad', 4200); return; }
       send(`K=${a.toFixed(5)},${b.toFixed(4)}`, 'K');
       box.innerHTML = 'Calibración del módulo guardada en la ESP32. Usa <b>2 · Verificar</b> para comprobarla.';
@@ -1560,7 +2155,7 @@ function showFit() {
     <div>Error máximo sin corrección: <b>${before.toFixed(2)} % FS</b> · esperado con corrección: <b>${after.toFixed(2)} % FS</b></div>
     <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm primary" id="fitApply" type="button">Aplicar y guardar en la ESP32</button><button class="btn sm ghost" id="fitClose" type="button">Descartar</button></div>`;
   $('#fitApply').addEventListener('click', () => {
-    if (!canSend()) { toast('Conéctate a la ESP32 o activa el modo demo', 'warn'); return; }
+    if (!canSend()) { toast(denyMsg(), 'warn'); return; }
     if (a < 0.5 || a > 2 || Math.abs(b) > 1) { toast('La corrección es demasiado grande. Revisa las mediciones y el cableado.', 'bad', 4200); return; }
     send(`C${d.id}=${a.toFixed(5)},${b.toFixed(4)}`, 'C' + d.id);
     box.innerHTML = 'Corrección aplicada y guardada en la ESP32. Ahora usa <b>2 · Verificar</b> para comprobarla.';
@@ -1616,13 +2211,11 @@ function exportCSV() {
 function estop() {
   const b = $('#estop'); b.classList.remove('hit'); void b.offsetWidth; b.classList.add('hit');
   if (navigator.vibrate) navigator.vibrate(120);
-  if (!canSend()) { toast('Sin conexión: no hay salidas que detener desde aquí', 'warn'); return; }
-  if (cal.phase) { cal.saved = null; finishCal(true); }
-  pending.clear();
-  S.ch.forEach((c, i) => { c.sp = CH[i].safe; c.raw = false; c.lastValid = CH[i].safe; c.touched = now(); });
-  renderAll();
-  send('STOP', 'STOP');
-  toast('PARO: AO1 0 V · AO2 0.5 V · AO3 0 V · lazo ≈ 4 mA', 'warn', 3200);
+  const had = linkUp();
+  labSafeStop('PARO de emergencia', 'Emergency STOP', 'ui');
+  toast(had ? L('PARO: AO1 0 V · AO2 0.5 V · AO3 0 V · lazo ≈ 4 mA · latch activo', 'STOP: AO1 0 V · AO2 0.5 V · AO3 0 V · loop ≈ 4 mA · latched')
+    : L('PARO SEGURO activado (sin ESP32 conectada)', 'SAFE STOP latched (no ESP32 connected)'), 'warn', 3200);
+  speak('Paro seguro activado', 'Safe stop activated');
 }
 
 /* =====================================================================
@@ -1656,6 +2249,22 @@ const BLOCKS = [
     html: 'Convierte <b>AO3 (0–5 V)</b> en un lazo de corriente <b>4–20 mA</b> para el PLC. Trimpots <b>ZERO</b> (4 mA) y <b>SPAN</b> (20 mA). VCC y GND van con pines soldados; la señal sale por su clema de 1 polo <b>4–20 mA</b>.',
     specs: ['Entrada 0–5 V', 'Clema 1 polo · OUT', 'ZERO / SPAN'] },
 ];
+
+const BLOCKS_EN = {
+  pwr: { short: 'Power', title: '24 V supply + LM2596 buck', sub: 'J5 · +24 V / GND · DC-DC module',
+    html: 'Terminal <b>J5</b> receives <b>+24 V</b>. The <b>LM2596</b> DC-DC module (adjustable buck, blue PCB) steps the voltage down to power the ESP32 and the board logic.',
+    specs: ['24 V DC input', 'LM2596 buck', 'Adjustment trimpot'] },
+  esp: { short: 'ESP32 BLE', title: 'ESP32 NodeMCU-32S · Bluetooth LE', sub: 'U1 · ESP32-WROOM-32 · 38 pins · USB-C',
+    html: 'Runs <code>plc_ble.py</code> and advertises as <b>ESP32-PLC</b> (Nordic UART service). Generates 5 kHz PWM on GPIO25 / 26 / 27 for the analog stage. The blue LED shows the BLE link.',
+    specs: ['BLE · NUS', '5 kHz PWM', 'GPIO25 · 26 · 27'] },
+  ana: { short: 'LM324 stage', title: 'LM324 analog stage', sub: 'U2 LM324 in DIP-14 socket · U3 LM7810 · precision resistors',
+    html: 'Each PWM goes through an RC filter and an <b>LM324</b> amplifier (DIP-14). The <b>LM7810</b> (TO-220) regulates its rail. Terminal outputs: <b>J1 0–10 V</b>, <b>J2 0.5–4.5 V</b> and <b>J4 0–5 V</b> (SIG).',
+    specs: ['AO1 0–10 V', 'AO2 0.5–4.5 V', 'AO3 0–5 V'] },
+  mod: { short: '4-20 mA transmitter', title: '4–20 mA transmitter', sub: 'Voltage → current converter module',
+    html: 'Converts <b>AO3 (0–5 V)</b> into a <b>4–20 mA</b> current loop for the PLC. <b>ZERO</b> (4 mA) and <b>SPAN</b> (20 mA) trimpots. VCC and GND are soldered pins; the signal leaves through its 1-pole <b>4–20 mA</b> terminal.',
+    specs: ['0–5 V input', '1-pole terminal · OUT', 'ZERO / SPAN'] },
+};
+const bT = (b, k) => (LANG === 'en' && BLOCKS_EN[b.id] ? BLOCKS_EN[b.id][k] : b[k]);
 
 function init3D() {
   const stage = $('#stage'), canvas = $('#scene');
@@ -2251,6 +2860,17 @@ function init3D() {
   const hlFill = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), hlFillMat); hlFill.rotation.x = -Math.PI / 2; kic.add(hlFill);
   let blk = null, blkT = 0;
 
+  /* ---------- etapa activa del comandante de seguridad ---------- */
+  const stMat = new THREE.LineBasicMaterial({ color: 0x0097e6, transparent: true, opacity: 0 });
+  const stHl = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1, 1, 1)), stMat); kic.add(stHl);
+  const stFillMat = new THREE.MeshBasicMaterial({ color: 0x0097e6, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+  const stFill = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), stFillMat); stFill.rotation.x = -Math.PI / 2; kic.add(stFill);
+  const stLab = makeLabel(); stLab.spr.scale.set(LAB_W, LAB_H, 1); stLab.spr.visible = false; kic.add(stLab.spr);
+  const labS = { state: 'SAFE_STOP', block: 'ana', text: '', val: '', unit: '', n: 0, paused: false, flash: 0 };
+  const stCol = { SAFE_STOP: 0xf85149, IDLE: 0x8b949e, ARMED: 0xe3b341, RUNNING: 0x0097e6 };
+  V3.setLab = o => { Object.assign(labS, o); stLab.last = ''; };
+  V3.labFlash = () => { labS.flash = 1.6; };
+
   /* ---------- polvo ambiental ---------- */
   const DN = 140, dpos = new Float32Array(DN * 3), dvel = new Float32Array(DN);
   for (let k = 0; k < DN; k++) { dpos[k * 3] = (Math.random() - 0.5) * 30; dpos[k * 3 + 1] = Math.random() * 10; dpos[k * 3 + 2] = (Math.random() - 0.5) * 30; dvel[k] = 0.15 + Math.random() * 0.35; }
@@ -2276,10 +2896,11 @@ function init3D() {
 
   /* ---------- puntos de información (HTML sobre el canvas) ---------- */
   const hsBox = $('#hotspots'), info = $('#binfo');
+  hsBox.setAttribute('data-noi18n', ''); info.setAttribute('data-noi18n', '');
   const hsEls = BLOCKS.map(b => {
     const el = document.createElement('button');
-    el.type = 'button'; el.className = 'hs'; el.innerHTML = `<i>${b.n}</i><span>${b.short}</span>`;
-    el.setAttribute('aria-label', 'Bloque ' + b.n + ': ' + b.title);
+    el.type = 'button'; el.className = 'hs'; el.innerHTML = `<i>${b.n}</i><span>${bT(b, 'short')}</span>`;
+    el.setAttribute('aria-label', L('Bloque ', 'Block ') + b.n + ': ' + bT(b, 'title'));
     el.addEventListener('click', e => { e.stopPropagation(); selectBlock(b.id === (blk && blk.id) ? null : b.id, true); });
     hsBox.appendChild(el);
     return { b, el, x: -1, y: -1, vis: null };
@@ -2291,10 +2912,10 @@ function init3D() {
     const [x0, z0, x1, z1] = blk.box;
     hl.scale.set(x1 - x0, blk.h, z1 - z0); hl.position.set((x0 + x1) / 2, TOP + blk.h / 2, (z0 + z1) / 2);
     hlFill.scale.set(x1 - x0, z1 - z0, 1); hlFill.position.set((x0 + x1) / 2, TOP + 0.08, (z0 + z1) / 2);
-    info.innerHTML = `<button class="bi-x" type="button" aria-label="Cerrar">×</button>
-      <div class="bi-n">${blk.n}</div><b class="bi-t">${blk.title}</b><small class="bi-s">${blk.sub}</small>
-      <p>${blk.html}</p><div class="bi-specs">${blk.specs.map(s => `<span>${s}</span>`).join('')}</div>
-      ${blk.ch >= 0 ? `<button class="btn sm bi-go" type="button">${blk.id === 'mod' ? 'Controlar 4–20 mA' : 'Ir a las salidas'}</button>` : ''}`;
+    info.innerHTML = `<button class="bi-x" type="button" aria-label="${L('Cerrar', 'Close')}">×</button>
+      <div class="bi-n">${blk.n}</div><b class="bi-t">${bT(blk, 'title')}</b><small class="bi-s">${bT(blk, 'sub')}</small>
+      <p>${bT(blk, 'html')}</p><div class="bi-specs">${bT(blk, 'specs').map(s => `<span>${s}</span>`).join('')}</div>
+      ${blk.ch >= 0 ? `<button class="btn sm bi-go" type="button">${blk.id === 'mod' ? L('Controlar 4–20 mA', 'Control 4–20 mA') : L('Ir a las salidas', 'Go to the outputs')}</button>` : ''}`;
     info.hidden = false;
     info.querySelector('.bi-x').addEventListener('click', () => selectBlock(null));
     const go = info.querySelector('.bi-go');
@@ -2306,6 +2927,11 @@ function init3D() {
     }
   }
   V3.block = id => selectBlock(id, true);
+  V3.setLang = () => {
+    hsEls.forEach(h => { h.el.querySelector('span').textContent = bT(h.b, 'short'); h.el.setAttribute('aria-label', L('Bloque ', 'Block ') + h.b.n + ': ' + bT(h.b, 'title')); });
+    if (blk) { const keep = orb.zt; selectBlock(blk.id, false); orb.zt = keep; }
+    chs.forEach(c => { c.lab.last = ''; }); modLab.last = ''; stLab.last = '';
+  };
   $('#tExplode').addEventListener('click', e => {
     exGoal = exGoal ? 0 : 1; e.currentTarget.classList.toggle('on', !!exGoal); e.currentTarget.setAttribute('aria-pressed', exGoal ? 'true' : 'false');
     interacted();
@@ -2439,7 +3065,7 @@ function init3D() {
       const keyS = fmt(st.out, 2) + '|' + fault + '|' + off + '|' + isSel + '|' + Math.round(n * 60);
       if (keyS !== c.lab.last && t - c.labT > 0.06) {
         c.lab.last = keyS; c.labT = t;
-        drawLabel(c.lab, { color: d.color, title: `AO${d.id} · ${d.j}`, tag: off ? 'OFF' : fault ? (fault === 'low' ? 'FALLA BAJA' : 'FALLA ALTA') : d.name.replace(/\s/g, ''),
+        drawLabel(c.lab, { color: d.color, title: `AO${d.id} · ${d.j}`, tag: off ? 'OFF' : fault ? (fault === 'low' ? L('FALLA BAJA', 'LOW FAULT') : L('FALLA ALTA', 'HIGH FAULT')) : d.name.replace(/\s/g, ''),
           val: fmt(st.out, 2), unit: 'V', n, fault: !!fault, sel: isSel });
       }
     });
@@ -2470,7 +3096,7 @@ function init3D() {
     const mk = fmt(ma, 2) + '|' + mf + '|' + mSel;
     if (mk !== modLab.last && t - modLabT > 0.06) {
       modLab.last = mk; modLabT = t;
-      drawLabel(modLab, { color: '#D47A46', title: '4-20 mA · OUT', tag: mf ? (mf === 'low' ? 'BAJO 4 mA' : 'SOBRE 20 mA') : 'LAZO',
+      drawLabel(modLab, { color: '#D47A46', title: '4-20 mA · OUT', tag: mf ? (mf === 'low' ? L('BAJO 4 mA', 'BELOW 4 mA') : L('SOBRE 20 mA', 'ABOVE 20 mA')) : L('LAZO', 'LOOP'),
         val: fmt(ma, 2), unit: 'mA', n: mn, zone: [4 / 24, 20 / 24], fault: !!mf, sel: mSel });
     }
 
@@ -2489,6 +3115,32 @@ function init3D() {
       w.m.material.opacity = wavesOn ? (1 - p) * 0.45 : Math.max(0, w.m.material.opacity - dt);
     });
     espGlow.material.opacity = 0.42 + 0.1 * Math.sin(t * 2.3);
+
+    // etapa activa (LM324 o transmisor) según el estado del comandante
+    {
+      const b = BLOCKS.find(x => x.id === labS.block) || BLOCKS[2], [x0, z0, x1, z1] = b.box, eb = EXP[b.part] * ee;
+      const act = labS.state === 'ARMED' || labS.state === 'RUNNING';
+      labS.flash = Math.max(0, labS.flash - dt);
+      const pulse = labS.state === 'RUNNING' ? (labS.paused ? 0.55 : 0.55 + 0.4 * Math.sin(t * 7)) : 0.5 + 0.15 * Math.sin(t * 2.2);
+      const col = labS.flash > 0 ? 0xf85149 : (stCol[labS.state] || 0x0097e6);
+      stMat.color.setHex(col); stFillMat.color.setHex(col);
+      const op = labS.flash > 0 ? (Math.sin(t * 22) > 0 ? 0.95 : 0.25) * Math.min(1, labS.flash) : act ? pulse : 0;
+      stMat.opacity += (op - stMat.opacity) * Math.min(1, dt * 10); stFillMat.opacity = stMat.opacity * (labS.state === 'RUNNING' ? 0.22 : 0.12);
+      const pad = 1.8;
+      stHl.scale.set(x1 - x0 + pad * 2, b.h + 2, z1 - z0 + pad * 2); stHl.position.set((x0 + x1) / 2, TOP + (b.h + 2) / 2 + eb, (z0 + z1) / 2);
+      stFill.scale.set(x1 - x0 + pad * 2, z1 - z0 + pad * 2, 1); stFill.position.set((x0 + x1) / 2, TOP + 0.12, (z0 + z1) / 2);
+      const showL = labS.state === 'RUNNING' && !!labS.text;
+      stLab.spr.visible = showL;
+      if (showL) {
+        stLab.spr.position.set(b.at[0], b.at[1] + 22 + eb + Math.sin(t * 1.8) * 0.8, b.at[2]);
+        const k2 = labS.text + '|' + labS.val + '|' + Math.round(labS.n * 50) + '|' + labS.paused;
+        if (k2 !== stLab.last) {
+          stLab.last = k2;
+          drawLabel(stLab, { color: '#0097E6', title: L('RUTINA', 'ROUTINE') + ' · ' + labS.text, tag: labS.paused ? L('PAUSA', 'PAUSED') : L('EJECUTANDO', 'RUNNING'),
+            val: labS.val, unit: labS.unit, n: labS.n, sel: true });
+        }
+      }
+    }
 
     // bloque resaltado
     if (blk) {
@@ -2524,6 +3176,800 @@ function init3D() {
 }
 
 /* =====================================================================
+   Laboratorio: comandante de seguridad, voz + IA, rutinas programables
+   ---------------------------------------------------------------------
+   Arquitectura determinista:
+   · La IA (Gemini) o el intérprete local SOLO proponen un JSON.
+   · Este código convierte unidades a enteros (mV / µA), valida contra el
+     perfil activo y pide confirmación humana. `stop` actúa al instante.
+   · Máquina de estados con latch: SAFE_STOP → IDLE → ARMED → RUNNING.
+   ===================================================================== */
+const PROFILES = {
+  v10: { id: 'v10', label: '0–10 V', hint: '0-10V', kind: 'V', min: 0, max: 10000, ch: 0, block: 'ana' },
+  v5: { id: 'v5', label: '0–5 V', hint: '0-5V', kind: 'V', min: 0, max: 5000, ch: 2, block: 'ana' },
+  v45: { id: 'v45', label: '0.5–4.5 V', hint: '0.5-4.5V', kind: 'V', min: 500, max: 4500, ch: 1, block: 'ana' },
+  ma: { id: 'ma', label: '4–20 mA', hint: '4-20mA', kind: 'mA', min: 4000, max: 20000, abs: 20500, ch: 2, block: 'mod' },
+};
+const HW_ABS = 20500;                                            // µA, límite absoluto del lazo
+const STATES = ['SAFE_STOP', 'IDLE', 'ARMED', 'RUNNING'];
+const LAB = {
+  state: 'SAFE_STOP', reason: ['arranque de la app', 'app start'], prof: PROFILES[store.get('prof', 'v10')] || PROFILES.v10,
+  run: null, pending: null, audit: store.get('audit', []), tts: store.get('tts', true),
+  hist: [], target: null,
+};
+const linkUp = () => S.mode === 'connected' || S.mode === 'demo';
+const unitOf = p => (p.kind === 'V' ? 'V' : 'mA');
+const rawToEng = (p, raw) => raw / 1000;                         // mV → V · µA → mA
+const fmtEng = (p, raw, d) => fmt(rawToEng(p, raw), d === undefined ? (p.kind === 'V' ? 2 : 2) : d) + ' ' + unitOf(p);
+const pctOf = (p, raw) => (raw - p.min) / (p.max - p.min) * 100;
+const STATE_TXT = {
+  SAFE_STOP: ['PARO SEGURO', 'SAFE STOP'], IDLE: ['LISTO', 'IDLE'], ARMED: ['ARMADO', 'ARMED'], RUNNING: ['EJECUTANDO', 'RUNNING'],
+};
+const stTxt = s => L(STATE_TXT[s][0], STATE_TXT[s][1]);
+
+/* ---------- mensajes de error del validador ---------- */
+function errMsg(code, d) {
+  d = d || {};
+  const M2 = {
+    E_OUT_OF_RANGE: [`Fuera del perfil activo ${d.prof || ''}: ${d.what || ''} (permitido ${d.lim || ''}).`, `Outside the active profile ${d.prof || ''}: ${d.what || ''} (allowed ${d.lim || ''}).`],
+    E_INVALID_STEP: ['El salto debe ser mayor que 0.', 'Step size must be greater than 0.'],
+    E_INVALID_DWELL: ['El tiempo entre saltos debe estar entre 0.2 y 3600 s.', 'Dwell time must be between 0.2 and 3600 s.'],
+    E_TOO_MANY_STEPS: [`La rutina tendría ${d.n || '?'} pasos (máximo 400).`, `The routine would have ${d.n || '?'} steps (maximum 400).`],
+    E_UNIT_MISMATCH: [`La unidad ${d.unit || ''} no corresponde al perfil ${d.prof || ''}.`, `Unit ${d.unit || ''} does not match profile ${d.prof || ''}.`],
+    E_NO_SENSOR_RANGE: [`Para ${d.unit || 'esa unidad'} necesito el rango del sensor (ej. "sensor de 0 a 10 bar").`, `For ${d.unit || 'that unit'} I need the sensor range (e.g. "0 to 10 bar sensor").`],
+    E_PROFILE_MISMATCH: [`El comando pide el perfil ${d.want || ''}, pero el perfil declarado es ${d.prof || ''}. Cámbialo en LISTO si la carga realmente es ${d.want || ''}.`, `The command asks for profile ${d.want || ''}, but the declared profile is ${d.prof || ''}. Change it in IDLE if the load really is ${d.want || ''}.`],
+    E_HW_LIMIT: [`Excede el límite del hardware (${d.lim || ''}).`, `Exceeds the hardware limit (${d.lim || ''}).`],
+    E_NOT_ARMED: ['El sistema no está ARMADO. Pulsa Armar para ejecutar.', 'The system is not ARMED. Press Arm to execute.'],
+    E_LATCHED: ['PARO SEGURO activo: pulsa Rearmar.', 'SAFE STOP latched: press Rearm.'],
+    E_NO_LINK: ['Sin ESP32: conéctala o activa el modo demo.', 'No ESP32: connect it or start the demo mode.'],
+    E_PARSE: ['No entendí un valor o una rutina en el comando.', 'I could not find a value or a routine in the command.'],
+    E_MISSING: [`Falta ${d.what || 'un dato'} para la rutina.`, `Missing ${d.what || 'a value'} for the routine.`],
+  };
+  const m = M2[code] || [code, code];
+  return L(m[0], m[1]);
+}
+
+/* ---------- conversión de unidades ---------- */
+const UNIT_ALIAS = [
+  [/^(v|volt|volts|voltio|voltios|vdc)$/i, 'V'], [/^(mv|milivolt|milivoltios|millivolts?)$/i, 'mV'],
+  [/^(ma|miliamperios?|milliamps?|milliamperes?|miliamps?)$/i, 'mA'], [/^(ua|µa|μa|microamperios?|microamps?)$/i, 'uA'],
+  [/^(%|pct|percent|porciento|por ciento)$/i, '%'], [/^(bar|bares|bars)$/i, 'bar'], [/^(psi)$/i, 'psi'], [/^(kpa)$/i, 'kPa'], [/^(mpa)$/i, 'MPa'],
+  [/^(°?c|celsius|grados|degrees|degc|ºc)$/i, 'C'], [/^(°?f|fahrenheit)$/i, 'F'], [/^(m|metros?|meters?)$/i, 'm'], [/^(l\/min|lpm)$/i, 'L/min'],
+];
+function normUnit(u) {
+  if (u == null) return null;
+  const s = String(u).trim();
+  for (const [rx, n] of UNIT_ALIAS) if (rx.test(s)) return n;
+  return s;
+}
+const PRESS = { bar: 1, psi: 0.0689476, kPa: 0.01, MPa: 10 };    // → bar
+function convertEng(v, from, to) {
+  if (from === to) return v;
+  if (PRESS[from] && PRESS[to]) return v * PRESS[from] / PRESS[to];
+  if (from === 'F' && to === 'C') return (v - 32) * 5 / 9;
+  if (from === 'C' && to === 'F') return v * 9 / 5 + 32;
+  return NaN;
+}
+// valor eléctrico o de ingeniería → entero (mV o µA) del perfil
+function toRaw(p, value, unit, sensor) {
+  const u = normUnit(unit);
+  if (!isFinite(value)) return { code: 'E_PARSE' };
+  if (u === '%') return { raw: Math.round(p.min + value / 100 * (p.max - p.min)), pct: value, via: '%' };
+  if (u === 'V' || u === 'mV') {
+    if (p.kind !== 'V') return { code: 'E_UNIT_MISMATCH', d: { unit: u, prof: p.label } };
+    return { raw: Math.round(u === 'V' ? value * 1000 : value), via: u };
+  }
+  if (u === 'mA' || u === 'uA') {
+    if (p.kind !== 'mA') return { code: 'E_UNIT_MISMATCH', d: { unit: u, prof: p.label } };
+    return { raw: Math.round(u === 'mA' ? value * 1000 : value), via: u };
+  }
+  // unidad de ingeniería: necesita el rango del sensor
+  if (!sensor || !isFinite(sensor.min) || !isFinite(sensor.max) || sensor.max === sensor.min) return { code: 'E_NO_SENSOR_RANGE', d: { unit: u || unit } };
+  const su = normUnit(sensor.unit) || u;
+  const v = convertEng(value, u || su, su);
+  if (!isFinite(v)) return { code: 'E_UNIT_MISMATCH', d: { unit: u, prof: su } };
+  const pct = (v - sensor.min) / (sensor.max - sensor.min) * 100;
+  return { raw: Math.round(p.min + pct / 100 * (p.max - p.min)), pct, via: 'sensor', eng: `${fmt(value, 2)} ${u} · ${fmt(sensor.min, 1)}–${fmt(sensor.max, 1)} ${su}` };
+}
+const HINT_PROF = { '0-10V': 'v10', '0-5V': 'v5', '0.5-4.5V': 'v45', '4-20mA': 'ma' };
+
+/* ---------- validador determinista ---------- */
+function checkRange(p, raw, what) {
+  const lim = `${fmtEng(p, p.min)} – ${fmtEng(p, p.max)}`;
+  if (!Number.isInteger(raw)) return { code: 'E_PARSE' };
+  if (raw < p.min || raw > p.max) return { code: 'E_OUT_OF_RANGE', d: { prof: p.label, what: what + ' = ' + fmtEng(p, raw), lim } };
+  if (p.kind === 'mA') {
+    if (raw > (p.abs || HW_ABS)) return { code: 'E_HW_LIMIT', d: { lim: fmtEng(p, HW_ABS) } };
+    const mv = Math.round((raw / 1000 - S.mod.c) / (S.mod.m || 1) * 1000);
+    if (mv < 0 || mv > 5000) return { code: 'E_HW_LIMIT', d: { lim: L('AO3 0–5 V con la calibración actual', 'AO3 0–5 V with the current calibration') } };
+  }
+  return null;
+}
+function validate(cmd) {
+  const p = LAB.prof;
+  if (!cmd || !cmd.intent || cmd.intent === 'unknown') return { ok: false, code: 'E_PARSE' };
+  if (cmd.intent === 'stop') return { ok: true, plan: { kind: 'stop' } };
+  if (cmd.profile_hint && HINT_PROF[cmd.profile_hint] && HINT_PROF[cmd.profile_hint] !== p.id) {
+    const want = PROFILES[HINT_PROF[cmd.profile_hint]];
+    // si además excede el perfil declarado, el error más claro es fuera de rango
+    if (cmd.intent === 'set_output') {
+      const r = toRaw(p, cmd.value, cmd.unit, sensorOf(cmd));
+      if (!r.code) { const e = checkRange(p, r.raw, L('valor', 'value')); if (e) return Object.assign({ ok: false }, e); }
+    }
+    return { ok: false, code: 'E_PROFILE_MISMATCH', d: { want: want.label, prof: p.label } };
+  }
+  if (cmd.intent === 'set_output') {
+    const r = toRaw(p, cmd.value, cmd.unit, sensorOf(cmd));
+    if (r.code) return { ok: false, code: r.code, d: r.d };
+    const e = checkRange(p, r.raw, L('valor', 'value'));
+    if (e) return Object.assign({ ok: false }, e);
+    return { ok: true, plan: { kind: 'set', raw: r.raw, pct: pctOf(p, r.raw), eng: r.eng } };
+  }
+  if (cmd.intent === 'run_routine') {
+    const rt = cmd.routine || {};
+    const pattern = rt.pattern || 'ramp_up';
+    const dwell = +rt.dwell_s;
+    if (!isFinite(dwell)) return { ok: false, code: 'E_MISSING', d: { what: L('el tiempo entre saltos', 'the dwell time') } };
+    if (dwell < 0.2 || dwell > 3600) return { ok: false, code: 'E_INVALID_DWELL' };
+    let steps;
+    if (pattern === 'five_point') steps = [0, 25, 50, 75, 100].map(k => Math.round(p.min + k / 100 * (p.max - p.min)));
+    else {
+      const u = rt.unit || cmd.unit || unitOf(p);
+      if (!isFinite(+rt.start) || !isFinite(+rt.end)) return { ok: false, code: 'E_MISSING', d: { what: L('el valor inicial o final', 'the start or end value') } };
+      if (!isFinite(+rt.step) || +rt.step <= 0) return { ok: false, code: 'E_INVALID_STEP' };
+      const a = toRaw(p, +rt.start, u), b = toRaw(p, +rt.end, u), s = toRaw(p, +rt.step, u);
+      for (const r of [a, b, s]) if (r.code) return { ok: false, code: r.code, d: r.d };
+      let st = normUnit(u) === '%' ? Math.round(+rt.step / 100 * (p.max - p.min)) : s.raw;
+      if (st <= 0) return { ok: false, code: 'E_INVALID_STEP' };
+      for (const [raw, w] of [[a.raw, L('inicial', 'start')], [b.raw, L('final', 'end')]]) { const e = checkRange(p, raw, w); if (e) return Object.assign({ ok: false }, e); }
+      const n = Math.floor(Math.abs(b.raw - a.raw) / st + 1e-9) + 1;
+      if (n > 400) return { ok: false, code: 'E_TOO_MANY_STEPS', d: { n } };
+      const dir = b.raw >= a.raw ? 1 : -1;
+      steps = [];
+      for (let k = 0; k < n; k++) steps.push(a.raw + dir * k * st);
+      if (steps[steps.length - 1] !== b.raw) steps.push(b.raw);
+      if (pattern === 'up_down') steps = steps.concat(steps.slice(0, -1).reverse());
+      if (steps.length > 400) return { ok: false, code: 'E_TOO_MANY_STEPS', d: { n: steps.length } };
+    }
+    for (const raw of steps) { const e = checkRange(p, raw, L('paso', 'step')); if (e) return Object.assign({ ok: false }, e); }
+    return { ok: true, plan: { kind: 'routine', steps, dwell_ms: Math.round(dwell * 1000), loop: !!rt.loop, pattern } };
+  }
+  return { ok: false, code: 'E_PARSE' };
+}
+function sensorOf(cmd) {
+  return (cmd.sensor_min != null && cmd.sensor_max != null) ? { min: +cmd.sensor_min, max: +cmd.sensor_max, unit: cmd.sensor_unit || cmd.unit } : null;
+}
+
+/* ---------- intérprete local (determinista, ES/EN) ---------- */
+function localParse(text) {
+  const t = ' ' + String(text).toLowerCase().replace(/,(\d)/g, '.$1').replace(/[¿?¡!]/g, ' ').replace(/\s+/g, ' ') + ' ';
+  const num = '(-?\\d+(?:\\.\\d+)?)';
+  const U = '(v|volts?|voltios?|mv|ma|miliamperios?|milliamps?|milliamperes?|%|por ciento|percent|bar|psi|kpa|mpa|°c|ºc|c|celsius|grados|°f|f)';
+  const out = { intent: 'unknown', rationale: '' };
+  if (/\b(paro|para|parar|det[eé]n|detener|alto|emergencia|stop|halt|emergency|abort|apaga todo)\b/.test(t)) {
+    return { intent: 'stop', rationale: L('Paro solicitado: se ejecuta SAFE_STOP de inmediato.', 'Stop requested: SAFE_STOP runs immediately.') };
+  }
+  const hint = (t.match(/(?:perfil|profile)\s*(?:de\s*)?(0\.5\s*[-–a]\s*4\.5|0\s*[-–a]\s*10|0\s*[-–a]\s*5|4\s*[-–a]\s*20)/) ||
+    t.match(/(0\.5\s*[-–]\s*4\.5|0\s*[-–]\s*10|0\s*[-–]\s*5|4\s*[-–]\s*20)\s*(?:v|ma)?\s*(?:profile)/));
+  if (hint) {
+    const h = hint[1].replace(/\s/g, '').replace('a', '-').replace('–', '-');
+    out.profile_hint = { '0.5-4.5': '0.5-4.5V', '0-10': '0-10V', '0-5': '0-5V', '4-20': '4-20mA' }[h] || null;
+  }
+  const isRoutine = /(rutina|barrido|escal[oó]n|escalones|saltos|routine|sweep|ramp|staircase|steps? routine|hist[eé]resis|hysteresis|5 puntos|five[- ]point|cinco puntos)/.test(t);
+  if (isRoutine) {
+    const r = {};
+    let m = t.match(new RegExp(`(?:de|desde|from)\\s*${num}\\s*${U}?\\s*(?:a|hasta|to)\\s*${num}\\s*${U}?`));
+    if (m) { r.start = +m[1]; r.end = +m[3]; r.unit = normUnit(m[2] || m[4]); }
+    m = t.match(new RegExp(`(?:saltos?|pasos?|incrementos?|escalones?|steps?|increments?)\\s*(?:de|of)\\s*${num}\\s*${U}?`)) ||
+      t.match(new RegExp(`(?:in|en)\\s*${num}\\s*${U}?\\s*(?:steps?|saltos?|pasos?)`)) || t.match(new RegExp(`${num}\\s*${U}\\s*(?:steps?|saltos?|pasos?)`));
+    if (m) { r.step = +m[1]; if (!r.unit && m[2]) r.unit = normUnit(m[2]); }
+    m = t.match(new RegExp(`(?:cada|every|each)\\s*${num}\\s*(s|seg|segundos?|seconds?|secs?|ms)?`)) || t.match(new RegExp(`(?:dwell|espera)\\s*(?:de|of)?\\s*${num}\\s*(s|seg|segundos?|seconds?|ms)?`));
+    if (m) r.dwell_s = /ms/.test(m[2] || '') ? +m[1] / 1000 : +m[1];
+    r.pattern = /(ida y vuelta|hist[eé]resis|sube y baja|up (and|&) down|hysteresis|back)/.test(t) ? 'up_down'
+      : /(5 puntos|cinco puntos|five[- ]point|0 ?% ?- ?25|25 ?%)/.test(t) ? 'five_point' : 'ramp_up';
+    r.loop = /(bucle|continu|loop|repeat|repite|indefinid|forever)/.test(t);
+    if (r.pattern === 'five_point' && r.dwell_s == null) r.dwell_s = 2;
+    return Object.assign(out, { intent: 'run_routine', routine: r, unit: r.unit,
+      rationale: L('Rutina detectada por el intérprete local.', 'Routine detected by the local interpreter.') });
+  }
+  // valor con rango de sensor: "3.5 bar en un sensor de 0 a 10 bar" / "3.5 bar on a 0 to 10 bar sensor"
+  let m = t.match(new RegExp(`${num}\\s*${U}`));
+  if (m) {
+    out.intent = 'set_output'; out.value = +m[1]; out.unit = normUnit(m[2]);
+    const sm = t.match(new RegExp(`(?:sensor|transmisor|transmitter|rango|range)[^\\d-]*${num}\\s*${U}?\\s*(?:a|to|-|–|hasta)\\s*${num}\\s*${U}?`)) ||
+      t.match(new RegExp(`${num}\\s*${U}?\\s*(?:a|to|-|–)\\s*${num}\\s*${U}?\\s*(?:sensor|transmitter|transmisor)`));
+    if (sm) { out.sensor_min = +sm[1]; out.sensor_max = +sm[3]; out.sensor_unit = normUnit(sm[4] || sm[2]) || out.unit; }
+    out.rationale = out.sensor_min != null
+      ? L(`Valor ${out.value} ${out.unit} en un sensor de ${out.sensor_min} a ${out.sensor_max} ${out.sensor_unit}.`, `Value ${out.value} ${out.unit} on a ${out.sensor_min} to ${out.sensor_max} ${out.sensor_unit} sensor.`)
+      : L(`Fijar la salida en ${out.value} ${out.unit}.`, `Set the output to ${out.value} ${out.unit}.`);
+  }
+  return out;
+}
+
+/* ---------- Gemini (solo interpreta; nunca ejecuta) ---------- */
+const GEMINI_MODEL = 'gemini-2.5-flash';
+const GEMINI_SCHEMA = {
+  type: 'OBJECT',
+  properties: {
+    intent: { type: 'STRING', enum: ['set_output', 'run_routine', 'stop', 'unknown'] },
+    value: { type: 'NUMBER', nullable: true },
+    unit: { type: 'STRING', nullable: true, description: 'V, mV, mA, uA, %, bar, psi, kPa, MPa, C, F' },
+    sensor_min: { type: 'NUMBER', nullable: true },
+    sensor_max: { type: 'NUMBER', nullable: true },
+    sensor_unit: { type: 'STRING', nullable: true },
+    profile_hint: { type: 'STRING', nullable: true, enum: ['0-10V', '0-5V', '0.5-4.5V', '4-20mA'] },
+    routine: {
+      type: 'OBJECT', nullable: true,
+      properties: {
+        start: { type: 'NUMBER', nullable: true }, end: { type: 'NUMBER', nullable: true }, step: { type: 'NUMBER', nullable: true },
+        dwell_s: { type: 'NUMBER', nullable: true }, pattern: { type: 'STRING', enum: ['ramp_up', 'up_down', 'five_point'] },
+        loop: { type: 'BOOLEAN' }, unit: { type: 'STRING', nullable: true },
+      },
+    },
+    rationale: { type: 'STRING' },
+  },
+  required: ['intent', 'rationale'],
+};
+function geminiSystem() {
+  const p = LAB.prof;
+  return `You are the command interpreter of "PLC Signal Lab", an ESP32 industrial signal generator (0-10 V, 0-5 V, 0.5-4.5 V outputs and a 4-20 mA loop) used to test PLC analog inputs.
+Accept natural commands in Spanish OR English at any time (e.g. "Simula 3.5 bar en un sensor de 0 a 10 bar", "Haz una rutina de 3 a 7 volts con saltos de 0.5 volts cada 2 segundos", "Set 12 milliamps", "Run a step routine from 3 to 7 volts in 0.5V steps every 2 seconds", "Emergency stop", "Paro").
+Return ONLY the JSON that matches the schema. You never control hardware: deterministic code converts units, validates against the active load profile and asks a human to confirm.
+Rules:
+- intent "stop" for any stop / emergency / halt / paro / alto request.
+- intent "set_output": copy the number and unit exactly as said (V, mV, mA, uA, %, bar, psi, kPa, MPa, C, F). If the user gives a sensor/transmitter range (e.g. "sensor de 0 a 10 bar"), fill sensor_min, sensor_max and sensor_unit. Do NOT convert to volts or milliamps yourself.
+- intent "run_routine": fill routine {start, end, step, dwell_s (seconds), pattern: ramp_up | up_down (ida y vuelta / histéresis) | five_point (0-25-50-75-100 %), loop (true for bucle / continuo / loop), unit}.
+- If the user mentions a load profile (e.g. "perfil 0-5 V"), set profile_hint. Never invent values that were not said; use null.
+- intent "unknown" if the request is not about outputs, routines or stopping.
+- Write "rationale" in ${LANG === 'en' ? 'English' : 'Spanish (Mexico)'}: one short sentence explaining what you understood.
+Active profile declared by the user: ${p.label} (${p.kind === 'V' ? 'voltage' : 'current'} output).`;
+}
+async function askGemini(text, key) {
+  const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 15000);
+  try {
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`, {
+      method: 'POST', signal: ctl.signal,
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: geminiSystem() }] },
+        contents: [{ role: 'user', parts: [{ text }] }],
+        generationConfig: { responseMimeType: 'application/json', responseSchema: GEMINI_SCHEMA, temperature: 0 },
+      }),
+    });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const j = await r.json();
+    const part = j && j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts && j.candidates[0].content.parts[0];
+    if (!part || !part.text) throw new Error('respuesta vacía');
+    return JSON.parse(part.text);
+  } finally { clearTimeout(to); }
+}
+
+/* ---------- voz: lectura (TTS) y reconocimiento ---------- */
+function speak(es, en) {
+  if (!LAB.tts || !('speechSynthesis' in window)) return;
+  try {
+    const u = new SpeechSynthesisUtterance(L(es, en));
+    u.lang = LANG === 'en' ? 'en-US' : 'es-MX';
+    const vs = speechSynthesis.getVoices(), pref = vs.find(v => v.lang === u.lang) || vs.find(v => v.lang && v.lang.startsWith(LANG));
+    if (pref) u.voice = pref;
+    u.rate = 1.03;
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  } catch (e) { /* sin voz */ }
+}
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null, recOn = false;
+function micToggle() {
+  if (!SR) { toast(L('Este navegador no tiene reconocimiento de voz. Usa Chrome o Edge.', 'This browser has no speech recognition. Use Chrome or Edge.'), 'warn'); return; }
+  if (recOn) { try { rec.stop(); } catch (e) {} return; }
+  rec = new SR();
+  rec.lang = LANG === 'en' ? 'en-US' : 'es-MX';
+  rec.interimResults = true; rec.maxAlternatives = 1; rec.continuous = false;
+  let finalTxt = '';
+  rec.onstart = () => { recOn = true; $('#aiMic').classList.add('on'); setLive(L('Escuchando…', 'Listening…'), 'live'); };
+  rec.onresult = e => {
+    let interim = '';
+    for (let k = e.resultIndex; k < e.results.length; k++) { const r = e.results[k]; if (r.isFinal) finalTxt += r[0].transcript; else interim += r[0].transcript; }
+    $('#aiText').value = (finalTxt + ' ' + interim).trim();
+    setLive('🎙 ' + (finalTxt + ' ' + interim).trim(), 'live');
+  };
+  rec.onerror = e => { setLive(L('Error de micrófono: ', 'Microphone error: ') + e.error, 'bad'); };
+  rec.onend = () => {
+    recOn = false; $('#aiMic').classList.remove('on');
+    if (finalTxt.trim()) submitCommand(finalTxt.trim(), 'voice'); else if (!$('#aiLive').classList.contains('bad')) setLive('', '');
+  };
+  try { rec.start(); } catch (e) { recOn = false; }
+}
+function setLive(t, cls) { const el = $('#aiLive'); el.textContent = t; el.className = 'ai-live ' + (cls || ''); }
+
+/* ---------- bitácora de auditoría ---------- */
+function audit(kind, es, en, extra) {
+  const e = Object.assign({ t: Date.now(), kind, es, en }, extra || {});
+  LAB.audit.push(e); if (LAB.audit.length > 300) LAB.audit.splice(0, LAB.audit.length - 300);
+  store.set('audit', LAB.audit); renderAudit();
+}
+const AUDIT_TAG = {
+  state: ['ESTADO', 'STATE'], cmd: ['COMANDO', 'COMMAND'], ok: ['VALIDADO', 'VALIDATED'], block: ['BLOQUEADO', 'BLOCKED'],
+  exec: ['EJECUTADO', 'EXECUTED'], cancel: ['CANCELADO', 'CANCELLED'], stop: ['SAFE_STOP', 'SAFE_STOP'], routine: ['RUTINA', 'ROUTINE'], ai: ['IA', 'AI'],
+};
+function renderAudit() {
+  const box = $('#auditList'); if (!box) return;
+  const rows = LAB.audit.slice(-80).reverse();
+  if (!rows.length) { box.innerHTML = `<div class="au-empty">${L('Sin eventos todavía', 'No events yet')}</div>`; return; }
+  box.innerHTML = rows.map(e => {
+    const d = new Date(e.t), tm = d.toTimeString().slice(0, 8), tag = AUDIT_TAG[e.kind] || [e.kind, e.kind];
+    const meta = [e.src && L({ voice: 'voz', text: 'texto', preset: 'demo', ui: 'UI', sys: 'sistema' }[e.src] || e.src, { voice: 'voice', text: 'text', preset: 'demo', ui: 'UI', sys: 'system' }[e.src] || e.src), e.engine, e.code].filter(Boolean).join(' · ');
+    const msg = document.createElement('span'); msg.textContent = L(e.es, e.en);
+    return `<div class="au-row k-${e.kind}"><span class="au-t">${tm}</span><span class="au-tag">${L(tag[0], tag[1])}</span><span class="au-msg">${msg.innerHTML}${meta ? `<em>${meta}</em>` : ''}</span></div>`;
+  }).join('');
+}
+function exportAudit() {
+  if (!LAB.audit.length) { toast(L('La bitácora está vacía', 'The audit log is empty'), 'warn'); return; }
+  const esc = s => '"' + String(s == null ? '' : s).replace(/"/g, '""') + '"';
+  const lines = LAB.audit.map(e => [new Date(e.t).toISOString(), e.kind, e.src || '', e.engine || '', e.code || '', esc(L(e.es, e.en))].join(','));
+  const blob = new Blob(['﻿' + 'timestamp,kind,source,engine,code,message\n' + lines.join('\n') + '\n'], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'bitacora_plc_signal_lab.csv';
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+/* ---------- máquina de estados ---------- */
+function setLab(st, rEs, rEn) {
+  const prev = LAB.state;
+  LAB.state = st; LAB.reason = rEs ? [rEs, rEn || rEs] : null;
+  if (prev !== st) audit('state', `${STATE_TXT[prev][0]} → ${STATE_TXT[st][0]}${rEs ? ' · ' + rEs : ''}`, `${STATE_TXT[prev][1]} → ${STATE_TXT[st][1]}${rEs ? ' · ' + (rEn || rEs) : ''}`, { src: 'sys' });
+  renderLab();
+}
+function labSafeStop(reasonEs, reasonEn, src) {
+  const wasRun = !!LAB.run;
+  LAB.run = null; LAB.pending = null; LAB.target = null;
+  if (linkUp()) {
+    if (cal.phase) { cal.saved = null; finishCal(true); }
+    pending.clear();
+    S.ch.forEach((c, i) => { c.sp = CH[i].safe; c.raw = false; c.lastValid = CH[i].safe; c.touched = now(); });
+    renderAll();
+    send('STOP', 'STOP');
+  }
+  LAB.state = 'SAFE_STOP'; LAB.reason = [reasonEs, reasonEn];
+  audit('stop', `${reasonEs}${wasRun ? ' · rutina detenida' : ''}`, `${reasonEn}${wasRun ? ' · routine stopped' : ''}`, { src: src || 'sys' });
+  $('#aiConfirm').hidden = true;
+  renderLab(); renderRoutineProgress();
+  if (V3.ok && V3.labFlash) V3.labFlash();
+}
+function rearm() {
+  if (!linkUp()) { toast(errMsg('E_NO_LINK'), 'warn'); return; }
+  if (LAB.state !== 'SAFE_STOP') return;
+  setLab('IDLE', 'rearme manual', 'manual rearm');
+  toast(L('Rearmado: sistema LISTO. Elige el perfil y pulsa Armar para comandos de voz y rutinas.', 'Rearmed: system IDLE. Pick the profile and press Arm for voice commands and routines.'), 'ok', 3600);
+}
+function arm() {
+  if (LAB.state === 'SAFE_STOP') { toast(errMsg('E_LATCHED'), 'warn'); return; }
+  if (!linkUp()) { toast(errMsg('E_NO_LINK'), 'warn'); return; }
+  if (LAB.state === 'IDLE') { setLab('ARMED', 'perfil ' + LAB.prof.label, 'profile ' + LAB.prof.label); speak('Sistema armado', 'System armed'); }
+}
+function disarm() {
+  if (LAB.state === 'RUNNING') { toast(L('Detén la rutina primero (Pausa o SAFE STOP).', 'Stop the routine first (Pause or SAFE STOP).'), 'warn'); return; }
+  if (LAB.state === 'ARMED') setLab('IDLE', 'desarme manual', 'manual disarm');
+}
+function setProfile(id) {
+  if (LAB.state !== 'IDLE') { toast(L('El perfil solo se cambia en LISTO (IDLE).', 'The profile can only be changed in IDLE.'), 'warn'); return; }
+  LAB.prof = PROFILES[id]; store.set('prof', id);
+  audit('state', `Perfil de carga → ${LAB.prof.label}`, `Load profile → ${LAB.prof.label}`, { src: 'ui' });
+  LAB.hist = []; fillRoutineDefaults(); renderLab(); previewRoutine();
+}
+// los controles manuales también respetan el latch
+function denyMsg() { return linkUp() && LAB.state === 'SAFE_STOP' ? errMsg('E_LATCHED') : L('Conéctate a la ESP32 o activa el modo demo', 'Connect to the ESP32 or start the demo mode'); }
+function manualBlocked(i) {
+  if (LAB.run && i === LAB.prof.ch) { toast(L('Rutina en curso en este canal: páusala o usa SAFE STOP.', 'Routine running on this channel: pause it or use SAFE STOP.'), 'warn'); return true; }
+  return false;
+}
+
+/* ---------- escritura de salidas (después de validar) ---------- */
+function labWrite(raw) {
+  const p = LAB.prof, i = p.ch, d = CH[i], c = S.ch[i];
+  let mv = raw;
+  if (p.kind === 'mA') mv = Math.round((raw / 1000 - S.mod.c) / (S.mod.m || 1) * 1000);
+  mv = clamp(mv, Math.round(d.min * 1000), Math.round(d.max * 1000));
+  if (!c.en) { c.en = true; send(`E${d.id}=1`, 'E' + d.id); }
+  c.sp = mv / 1000; c.raw = false; c.lastValid = c.sp; c.touched = now();
+  renderCh(i, true);
+  send(`S${d.id}=${mv}`, 'V' + d.id);
+  LAB.target = raw;
+}
+const liveRaw = () => {                                           // valor actual del perfil (mV o µA), estimado o de la ESP32 virtual
+  const p = LAB.prof, i = p.ch;
+  const v = S.mode === 'demo' && vfw.on ? vfw.out[i] : S.ch[i].out;
+  return p.kind === 'V' ? v * 1000 : modMA(v) * 1000;
+};
+
+/* ---------- ESP32 virtual: firmware emulado a 5 Hz (modo demo) ---------- */
+const vfw = { on: false, out: [0, 0.5, 0], timer: null };
+function vfwStart() {
+  vfw.on = true; vfw.out = sim.sp.map(v => v / 1000);
+  clearInterval(vfw.timer);
+  vfw.timer = setInterval(() => {
+    if (S.mode !== 'demo') { vfwStop(); return; }
+    for (let i = 0; i < 3; i++) {
+      const tgt = (sim.en[i] ? sim.sp[i] : sim.safe[i]) / 1000;
+      vfw.out[i] += (tgt - vfw.out[i]) * (1 - Math.exp(-0.2 / TAU)) + (Math.random() - 0.5) * 0.002;
+    }
+  }, 200);
+}
+function vfwStop() { vfw.on = false; clearInterval(vfw.timer); vfw.timer = null; }
+
+/* ---------- comandos (voz, texto, presets) ---------- */
+let busy = false;
+async function submitCommand(text, src) {
+  text = String(text || '').trim();
+  if (!text || busy) return;
+  busy = true; $('#aiSend').disabled = true;
+  const key = store.get('gemini_key', '');
+  let cmd = null, engine = 'local';
+  try {
+    if (key) {
+      setLive(L('Consultando a Gemini…', 'Asking Gemini…'), 'live');
+      try { cmd = await askGemini(text, key); engine = 'Gemini'; }
+      catch (e) {
+        toast(L('Gemini no respondió (' + e.message + '). Uso el intérprete local.', 'Gemini did not answer (' + e.message + '). Using the local interpreter.'), 'warn', 4200);
+      }
+    }
+    if (!cmd) cmd = localParse(text);
+    // el paro nunca espera confirmación
+    if (cmd.intent === 'stop') {
+      audit('cmd', `"${text}" → paro`, `"${text}" → stop`, { src, engine });
+      labSafeStop('Paro por comando de voz/texto', 'Stop by voice/text command', src);
+      setLive(L('SAFE_STOP ejecutado.', 'SAFE_STOP executed.'), 'bad');
+      speak('Paro seguro activado', 'Safe stop activated');
+      return;
+    }
+    const v = validate(cmd);
+    audit('cmd', `"${text}" → ${cmd.intent}`, `"${text}" → ${cmd.intent}`, { src, engine });
+    if (cmd.intent === 'run_routine') loadRoutineForm(cmd);
+    if (!v.ok) {
+      const msg = errMsg(v.code, v.d), [mEs, mEn] = both(() => errMsg(v.code, v.d));
+      audit('block', mEs, mEn, { src, engine, code: v.code });
+      showConfirm(cmd, v, text, engine);
+      setLive(`${v.code} · ${msg}`, 'bad');
+      speak('Bloqueado. ' + msg, 'Blocked. ' + msg);
+      return;
+    }
+    audit('ok', planText(v.plan, 'es'), planText(v.plan, 'en'), { src, engine });
+    showConfirm(cmd, v, text, engine);
+    setLive(cmd.rationale || '', 'ok');
+    speakPlan(v.plan);
+  } finally { busy = false; $('#aiSend').disabled = false; }
+}
+function planText(plan, lang) {
+  const p = LAB.prof, en = lang === 'en';
+  if (plan.kind === 'set') return `${p.label} → ${fmtEng(p, plan.raw)} (${plan.raw} ${p.kind === 'V' ? 'mV' : 'µA'}) · ${fmt(plan.pct, 1)} %`;
+  if (plan.kind === 'routine') {
+    const s = plan.steps;
+    return en ? `Routine ${s.length} steps · ${fmtEng(p, s[0])} → ${fmtEng(p, Math.max(...s))} · ${fmt(plan.dwell_ms / 1000, 1)} s/step${plan.loop ? ' · loop' : ''}`
+      : `Rutina de ${s.length} pasos · ${fmtEng(p, s[0])} → ${fmtEng(p, Math.max(...s))} · ${fmt(plan.dwell_ms / 1000, 1)} s/paso${plan.loop ? ' · bucle' : ''}`;
+  }
+  return '';
+}
+const sayNum = (v, d) => fmt(v, d).replace(/\.00$/, '');
+function speakPlan(plan) {
+  const p = LAB.prof;
+  if (plan.kind === 'set') {
+    const v = sayNum(rawToEng(p, plan.raw), 2), pc = Math.round(plan.pct);
+    speak(`${v} ${p.kind === 'V' ? 'voltios' : 'miliamperios'}, ${pc} por ciento. ¿Confirmar?`, `${v} ${p.kind === 'V' ? 'volts' : 'milliamps'}, ${pc} percent. Confirm?`);
+  } else if (plan.kind === 'routine') {
+    const tot = Math.round(plan.steps.length * plan.dwell_ms / 1000);
+    speak(`Rutina de ${plan.steps.length} pasos, ${tot} segundos. ¿Confirmar?`, `Routine of ${plan.steps.length} steps, ${tot} seconds. Confirm?`);
+  }
+}
+function showConfirm(cmd, v, text, engine) {
+  const box = $('#aiConfirm'), p = LAB.prof;
+  LAB.lastConfirm = { cmd, v, text, engine };
+  LAB.pending = v.ok ? { cmd, plan: v.plan, text, engine } : null;
+  let body = '';
+  if (!v.ok) {
+    body = `<div class="cf-err"><b>${v.code}</b> ${escapeHtml(errMsg(v.code, v.d))}</div>`;
+  } else if (v.plan.kind === 'set') {
+    const mvAO3 = p.kind === 'mA' ? Math.round((v.plan.raw / 1000 - S.mod.c) / (S.mod.m || 1) * 1000) : null;
+    body = `<div class="cf-big">${fmtEng(p, v.plan.raw)}<small>${fmt(v.plan.pct, 1)} %</small></div>
+      <div class="cf-grid">
+        <span>${L('Perfil', 'Profile')}</span><b>${p.label}</b>
+        <span>${L('Canal', 'Channel')}</span><b>AO${CH[p.ch].id} · ${CH[p.ch].j}${p.kind === 'mA' ? ' → 4-20 mA' : ''}</b>
+        <span>${L('Entero enviado', 'Integer sent')}</span><b>${p.kind === 'V' ? `S${CH[p.ch].id}=${v.plan.raw} mV` : `${v.plan.raw} µA → S3=${mvAO3} mV`}</b>
+        ${v.plan.eng ? `<span>${L('Ingeniería', 'Engineering')}</span><b>${escapeHtml(v.plan.eng)}</b>` : ''}
+      </div>`;
+  } else {
+    const s = v.plan.steps, tot = s.length * v.plan.dwell_ms / 1000;
+    body = `<div class="cf-big">${s.length} ${L('pasos', 'steps')}<small>${fmt(tot, 1)} s${v.plan.loop ? ' · ' + L('bucle', 'loop') : ''}</small></div>
+      <div class="cf-grid"><span>${L('Perfil', 'Profile')}</span><b>${p.label} · AO${CH[p.ch].id}</b>
+      <span>${L('Recorrido', 'Path')}</span><b>${s.slice(0, 7).map(r => fmt(rawToEng(p, r), 2)).join(' → ')}${s.length > 7 ? ' …' : ''} ${unitOf(p)}</b></div>`;
+  }
+  const can = v.ok && LAB.state === 'ARMED';
+  const why = !v.ok ? '' : LAB.state === 'SAFE_STOP' ? errMsg('E_LATCHED') : LAB.state === 'IDLE' ? errMsg('E_NOT_ARMED') : LAB.state === 'RUNNING' ? L('Hay una rutina en curso.', 'A routine is running.') : '';
+  box.innerHTML = `<div class="cf-head"><span class="cf-tag ${v.ok ? 'ok' : 'bad'}">${v.ok ? L('VALIDADO', 'VALIDATED') : L('BLOQUEADO', 'BLOCKED')}</span>
+      <span class="cf-src">${engine} · ${escapeHtml(cmd.intent)}</span></div>
+    <div class="cf-q">“${escapeHtml(text)}”</div>
+    ${cmd.rationale ? `<div class="cf-why">${escapeHtml(cmd.rationale)}</div>` : ''}
+    ${body}
+    ${why ? `<div class="cf-note">${why}</div>` : ''}
+    <div class="cf-act">
+      ${v.ok ? `<button class="btn sm primary" id="cfOk" type="button" ${can ? '' : 'disabled'}>${v.plan.kind === 'routine' ? L('Confirmar y ejecutar rutina', 'Confirm and run routine') : L('Confirmar', 'Confirm')}</button>` : ''}
+      ${v.ok && LAB.state === 'IDLE' ? `<button class="btn sm" id="cfArm" type="button">${L('Armar', 'Arm')}</button>` : ''}
+      <button class="btn sm ghost" id="cfNo" type="button">${v.ok ? L('Cancelar', 'Cancel') : L('Cerrar', 'Close')}</button>
+    </div>`;
+  box.hidden = false;
+  const ok = $('#cfOk'); if (ok) ok.addEventListener('click', confirmPending);
+  const ar = $('#cfArm'); if (ar) ar.addEventListener('click', () => { arm(); showConfirm(cmd, v, text, engine); });
+  $('#cfNo').addEventListener('click', () => {
+    if (LAB.pending) audit('cancel', 'Comando cancelado por el usuario', 'Command cancelled by the user', { src: 'ui' });
+    LAB.pending = null; box.hidden = true;
+  });
+}
+function both(fn) { const keep = LANG; try { LANG = 'es'; const es = fn(); LANG = 'en'; return [es, fn()]; } finally { LANG = keep; } }
+function escapeHtml(s) { const d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; }
+function confirmPending() {
+  const pd = LAB.pending; if (!pd) return;
+  if (LAB.state !== 'ARMED') { toast(LAB.state === 'IDLE' ? errMsg('E_NOT_ARMED') : errMsg('E_LATCHED'), 'warn'); return; }
+  if (!linkUp()) { toast(errMsg('E_NO_LINK'), 'warn'); return; }
+  const v = validate(pd.cmd);                                       // se revalida al confirmar (el perfil o la calibración pudieron cambiar)
+  if (!v.ok) { const m = errMsg(v.code, v.d), [mEs, mEn] = both(() => errMsg(v.code, v.d)); audit('block', mEs, mEn, { code: v.code, src: 'ui' }); toast(`${v.code}: ${m}`, 'bad', 4200); return; }
+  LAB.pending = null; $('#aiConfirm').hidden = true;
+  if (v.plan.kind === 'set') {
+    labWrite(v.plan.raw);
+    audit('exec', planText(v.plan, 'es'), planText(v.plan, 'en'), { src: 'ui', engine: pd.engine });
+    toast(L('Ejecutado: ', 'Executed: ') + planText(v.plan, LANG), 'ok');
+    speak('Confirmado', 'Confirmed');
+  } else if (v.plan.kind === 'routine') startRoutine(v.plan, pd.engine);
+}
+
+/* ---------- rutinas programables ---------- */
+const RT = { pattern: 'ramp_up', loop: false };
+function fillRoutineDefaults() {
+  const p = LAB.prof, u = unitOf(p);
+  const d = p.kind === 'V' ? { v10: [3, 7, 0.5], v5: [1, 4, 0.5], v45: [0.5, 4.5, 0.5] }[p.id] : [4, 20, 2];
+  $('#rtStart').value = d[0]; $('#rtEnd').value = d[1]; $('#rtStep').value = d[2];
+  if (!$('#rtDwell').value) $('#rtDwell').value = 2;
+  $$('.rt-u').forEach(e => { e.textContent = u; });
+}
+function routineCmd() {
+  return { intent: 'run_routine', routine: { start: parseNum($('#rtStart').value), end: parseNum($('#rtEnd').value), step: parseNum($('#rtStep').value),
+    dwell_s: parseNum($('#rtDwell').value), pattern: RT.pattern, loop: RT.loop, unit: unitOf(LAB.prof) }, rationale: '' };
+}
+function loadRoutineForm(cmd) {
+  const r = cmd.routine || {};
+  const set = (id, v) => { if (v != null && isFinite(v)) $(id).value = v; };
+  set('#rtStart', r.start); set('#rtEnd', r.end); set('#rtStep', r.step); set('#rtDwell', r.dwell_s);
+  if (r.pattern) RT.pattern = r.pattern; RT.loop = !!r.loop;
+  renderRoutineControls(); previewRoutine();
+}
+function renderRoutineControls() {
+  $$('#rtPattern button').forEach(b => b.classList.toggle('on', b.dataset.p === RT.pattern));
+  $$('#rtLoop button').forEach(b => b.classList.toggle('on', (b.dataset.l === '1') === RT.loop));
+  const five = RT.pattern === 'five_point';
+  ['#rtStart', '#rtEnd', '#rtStep'].forEach(s => { $(s).disabled = five; });
+}
+function previewRoutine() {
+  const v = validate(routineCmd()), err = $('#rtErr'), sum = $('#rtSummary');
+  LAB.rtPlan = v.ok ? v.plan : null;
+  if (!v.ok) { err.hidden = false; err.innerHTML = `<b>${v.code}</b> ${escapeHtml(errMsg(v.code, v.d))}`; sum.innerHTML = ''; drawMini(null); }
+  else {
+    err.hidden = true;
+    const p = LAB.prof, s = v.plan.steps, tot = s.length * v.plan.dwell_ms / 1000;
+    sum.innerHTML = `<b>${s.length}</b> ${L('pasos', 'steps')} · <b>${fmt(tot, 1)} s</b>${v.plan.loop ? ' · ' + L('bucle continuo', 'continuous loop') : ' · ' + L('ciclo único', 'single cycle')}
+      <div class="rt-list">${s.map(r => fmt(rawToEng(p, r), 2)).join(' · ')} ${unitOf(p)}</div>`;
+    drawMini(v.plan);
+  }
+  $('#rtRun').disabled = !v.ok || !!LAB.run;
+  return v;
+}
+function drawMini(plan) {
+  const cv = $('#rtMini'), dpr = Math.min(2, window.devicePixelRatio || 1), w = cv.clientWidth || 300, h = cv.clientHeight || 90;
+  cv.width = w * dpr; cv.height = h * dpr;
+  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+  const p = LAB.prof, cs = getComputedStyle(document.documentElement);
+  g.strokeStyle = cs.getPropertyValue('--line').trim() || '#262D36'; g.lineWidth = 1;
+  for (let k = 0; k <= 4; k++) { const y = 6 + (h - 12) * k / 4; g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
+  if (!plan) return;
+  const s = plan.steps, n = s.length, Y = r => 6 + (h - 12) * (1 - (r - p.min) / (p.max - p.min));
+  g.strokeStyle = cs.getPropertyValue('--blue').trim() || '#0097E6'; g.lineWidth = 2; g.beginPath();
+  s.forEach((r, k) => { const x0 = w * k / n, x1 = w * (k + 1) / n; if (k) g.lineTo(x0, Y(r)); else g.moveTo(x0, Y(r)); g.lineTo(x1, Y(r)); });
+  g.stroke();
+  if (LAB.run && LAB.run.plan === plan) { const x = w * (LAB.run.i + 0.5) / n; g.fillStyle = cs.getPropertyValue('--cu').trim() || '#D47A46'; g.beginPath(); g.arc(x, Y(s[LAB.run.i]), 4, 0, Math.PI * 2); g.fill(); }
+}
+function startRoutine(plan, engine) {
+  if (LAB.state !== 'ARMED') { toast(LAB.state === 'IDLE' ? errMsg('E_NOT_ARMED') : errMsg('E_LATCHED'), 'warn'); return; }
+  if (!linkUp()) { toast(errMsg('E_NO_LINK'), 'warn'); return; }
+  LAB.run = { plan, i: 0, cycle: 1, paused: false, tNext: now() + plan.dwell_ms, t0: now(), remain: 0 };
+  setLab('RUNNING', `rutina de ${plan.steps.length} pasos`, `routine of ${plan.steps.length} steps`);
+  audit('routine', planText(plan, 'es'), planText(plan, 'en'), { src: engine ? 'ui' : 'ui', engine });
+  labWrite(plan.steps[0]);
+  speak('Rutina iniciada', 'Routine started');
+  renderRoutineProgress();
+}
+function pauseRoutine() {
+  const r = LAB.run; if (!r) return;
+  if (!r.paused) { r.paused = true; r.remain = Math.max(0, r.tNext - now()); audit('routine', 'Rutina en pausa', 'Routine paused', { src: 'ui' }); }
+  else { r.paused = false; r.tNext = now() + r.remain; audit('routine', 'Rutina reanudada', 'Routine resumed', { src: 'ui' }); }
+  renderRoutineProgress(); renderLab();
+}
+function routineTick() {
+  const r = LAB.run; if (!r) return;
+  if (!linkUp()) { labSafeStop('Enlace perdido durante la rutina', 'Link lost during the routine'); return; }
+  if (!r.paused && now() >= r.tNext) {
+    r.i++;
+    if (r.i >= r.plan.steps.length) {
+      if (r.plan.loop) { r.i = 0; r.cycle++; }
+      else {
+        LAB.run = null;
+        audit('routine', 'Rutina completada', 'Routine completed', { src: 'sys' });
+        setLab('ARMED', 'rutina completada', 'routine completed');
+        toast(L('Rutina completada', 'Routine completed'), 'ok'); speak('Rutina completada', 'Routine completed');
+        renderRoutineProgress(); previewRoutine();
+        return;
+      }
+    }
+    r.tNext = now() + r.plan.dwell_ms;
+    labWrite(r.plan.steps[r.i]);
+  }
+  renderRoutineProgress();
+}
+function renderRoutineProgress() {
+  const box = $('#rtProg'), r = LAB.run, p = LAB.prof;
+  $('#rtPause').disabled = !r; $('#rtRun').disabled = !!r || !LAB.rtPlan;
+  if (!r) { box.hidden = true; if (V3.ok && V3.setLab) V3.setLab({ text: '', n: 0 }); return; }
+  box.hidden = false;
+  const n = r.plan.steps.length, left = r.paused ? r.remain : Math.max(0, r.tNext - now());
+  const frac = (r.i + 1 - left / r.plan.dwell_ms) / n;
+  box.querySelector('i').style.width = (clamp(frac, 0, 1) * 100).toFixed(1) + '%';
+  const val = fmtEng(p, r.plan.steps[r.i]);
+  $('#rtProgTxt').textContent = r.paused
+    ? L(`En pausa · paso ${r.i + 1} de ${n} · ${val}`, `Paused · step ${r.i + 1} of ${n} · ${val}`)
+    : L(`Paso ${r.i + 1} de ${n} · ${val} · siguiente salto en ${fmt(left / 1000, 1)} s${r.plan.loop ? ` · ciclo ${r.cycle}` : ''}`,
+        `Step ${r.i + 1} of ${n} · ${val} · next step in ${fmt(left / 1000, 1)} s${r.plan.loop ? ` · cycle ${r.cycle}` : ''}`);
+  $('#rtPause').textContent = r.paused ? L('Reanudar', 'Resume') : L('Pausar', 'Pause');
+  if (V3.ok && V3.setLab) V3.setLab({ text: `${r.i + 1}/${n}`, val: fmt(rawToEng(p, r.plan.steps[r.i]), 2), unit: unitOf(p), n: frac, paused: r.paused });
+}
+
+/* ---------- gráfica en vivo (5 Hz, 60 s) ---------- */
+function sampleLive() {
+  const p = LAB.prof;
+  LAB.hist.push({ t: now(), v: liveRaw(), tg: LAB.target, st: LAB.state });
+  const cut = now() - 60000; while (LAB.hist.length && LAB.hist[0].t < cut) LAB.hist.shift();
+  const v = liveRaw();
+  $('#liveVal').textContent = fmt(rawToEng(p, v), 2);
+  $('#liveUnit').textContent = unitOf(p);
+  $('#livePct').textContent = fmt(clamp(pctOf(p, v), -50, 150), 0) + ' %';
+}
+function drawLive() {
+  const cv = $('#liveChart'); if (!cv || !cv.clientWidth) return;
+  const dpr = Math.min(2, window.devicePixelRatio || 1), w = cv.clientWidth, h = cv.clientHeight;
+  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+  const cs = getComputedStyle(document.documentElement), col = n => cs.getPropertyValue(n).trim();
+  const p = LAB.prof, pad = { l: 44, r: 10, t: 10, b: 22 }, W = w - pad.l - pad.r, H = h - pad.t - pad.b;
+  const span = p.max - p.min, lo = p.kind === 'V' ? 0 : 0, hi = p.kind === 'V' ? Math.max(p.max, 1000) * 1.05 : 24000;
+  const Y = v => pad.t + H * (1 - (v - lo) / (hi - lo)), tNow = now(), X = t => pad.l + W * (1 - (tNow - t) / 60000);
+  // banda permitida del perfil
+  g.fillStyle = 'rgba(63,185,80,.08)'; g.fillRect(pad.l, Y(p.max), W, Y(p.min) - Y(p.max));
+  g.strokeStyle = 'rgba(63,185,80,.45)'; g.setLineDash([4, 4]); g.lineWidth = 1;
+  [p.min, p.max].forEach(v => { g.beginPath(); g.moveTo(pad.l, Y(v)); g.lineTo(pad.l + W, Y(v)); g.stroke(); });
+  g.setLineDash([]);
+  // rejilla y ejes
+  g.strokeStyle = col('--line') || '#262D36'; g.fillStyle = col('--muted') || '#8B949E'; g.font = '600 10px ' + (col('--mono') || 'monospace');
+  const div = p.kind === 'V' ? (hi > 6000 ? 2000 : 1000) : 4000;
+  for (let v = 0; v <= hi; v += div) { const y = Y(v); g.beginPath(); g.moveTo(pad.l, y); g.lineTo(pad.l + W, y); g.stroke(); g.textAlign = 'right'; g.fillText(fmt(v / 1000, 0) + (p.kind === 'V' ? ' V' : ' mA'), pad.l - 6, y + 3); }
+  g.textAlign = 'center';
+  for (let s = 0; s <= 60; s += 15) { const x = pad.l + W * (1 - s / 60); g.fillText(s ? `-${s} s` : L('ahora', 'now'), x, h - 6); }
+  const H2 = LAB.hist; if (H2.length < 2) return;
+  // señal
+  const blue = col('--blue') || '#0097E6';
+  g.strokeStyle = blue; g.lineWidth = 2.2; g.shadowColor = blue; g.shadowBlur = 8; g.beginPath();
+  H2.forEach((s, k) => { const x = X(s.t), y = Y(s.v); if (k) g.lineTo(x, y); else g.moveTo(x, y); });
+  g.stroke(); g.shadowBlur = 0;
+  const last = H2[H2.length - 1]; g.fillStyle = blue; g.beginPath(); g.arc(X(last.t), Y(last.v), 3.5, 0, Math.PI * 2); g.fill();
+  // objetivo (escalones) en cobre punteado
+  g.strokeStyle = col('--cu') || '#D47A46'; g.setLineDash([5, 4]); g.lineWidth = 1.5; g.beginPath(); let started = false;
+  H2.forEach((s, k) => { if (s.tg == null) { started = false; return; } const x = X(s.t), y = Y(s.tg); if (!started) { g.moveTo(x, y); started = true; } else { g.lineTo(x, Y(H2[k - 1].tg == null ? s.tg : H2[k - 1].tg)); g.lineTo(x, y); } });
+  g.stroke(); g.setLineDash([]);
+  // marcas de SAFE_STOP
+  g.fillStyle = 'rgba(248,81,73,.85)';
+  H2.forEach((s, k) => { if (k && s.st === 'SAFE_STOP' && H2[k - 1].st !== 'SAFE_STOP') { const x = X(s.t); g.fillRect(x - 1, pad.t, 2, H); } });
+}
+
+/* ---------- render del comandante ---------- */
+function renderLab() {
+  const st = LAB.state, p = LAB.prof;
+  document.body.dataset.lab = st;
+  $('#cards').dataset.latched = L('PARO SEGURO activo: las salidas no se mueven hasta que pulses Rearmar en el Comandante de seguridad.', 'SAFE STOP latched: outputs will not move until you press Rearm in the Safety commander.');
+  const box = $('#labState'); box.dataset.s = st;
+  $('#labStateTxt').textContent = stTxt(st) + (LAB.run && LAB.run.paused ? ' · ' + L('EN PAUSA', 'PAUSED') : '');
+  const MSG = {
+    SAFE_STOP: [`Salidas en estado seguro. ${LAB.reason ? 'Motivo: ' + LAB.reason[0] + '. ' : ''}Pulsa Rearmar para continuar.`, `Outputs in safe state. ${LAB.reason ? 'Reason: ' + LAB.reason[1] + '. ' : ''}Press Rearm to continue.`],
+    IDLE: ['Elige el perfil de la carga y pulsa Armar para aceptar comandos de voz y rutinas.', 'Pick the load profile and press Arm to accept voice commands and routines.'],
+    ARMED: [`Armado en ${p.label}: los comandos validados se ejecutan al confirmarlos.`, `Armed on ${p.label}: validated commands run when you confirm them.`],
+    RUNNING: ['Rutina en curso. Espacio o Escape = SAFE STOP.', 'Routine running. Space or Escape = SAFE STOP.'],
+  };
+  $('#labStateMsg').textContent = L(MSG[st][0], MSG[st][1]);
+  $('#labRearm').hidden = st !== 'SAFE_STOP';
+  $('#labArm').hidden = st !== 'IDLE';
+  $('#labDisarm').hidden = st !== 'ARMED';
+  $$('#labFlow span').forEach(s => s.classList.toggle('on', s.dataset.s === st));
+  $$('#labProf button').forEach(b => { b.classList.toggle('on', b.dataset.p === p.id); b.disabled = st !== 'IDLE'; });
+  $('#labProfInfo').textContent = L(`Canal AO${CH[p.ch].id} (${CH[p.ch].j})${p.kind === 'mA' ? ' → transmisor 4-20 mA' : ''} · ${st === 'IDLE' ? 'editable' : 'bloqueado fuera de LISTO'}`,
+    `Channel AO${CH[p.ch].id} (${CH[p.ch].j})${p.kind === 'mA' ? ' → 4-20 mA transmitter' : ''} · ${st === 'IDLE' ? 'editable' : 'locked outside IDLE'}`);
+  const chip = $('#labChip'); chip.dataset.s = st; chip.querySelector('span').textContent = stTxt(st);
+  $('#hudLab').dataset.s = st; $('#hudLabTxt').textContent = stTxt(st) + ' · ' + p.label;
+  $('#rtUnitInfo').textContent = L(`Perfil ${p.label} · AO${CH[p.ch].id}`, `Profile ${p.label} · AO${CH[p.ch].id}`);
+  $('#liveSub').textContent = `${p.label} · AO${CH[p.ch].id} · ${S.mode === 'demo' ? L('ESP32 virtual 5 Hz', 'virtual ESP32 5 Hz') : L('estimada', 'estimated')}`;
+  $('#aiEngine').textContent = store.get('gemini_key', '') ? 'Gemini · ' + GEMINI_MODEL : L('Intérprete local (sin API key)', 'Local interpreter (no API key)');
+  $('#aiTts').classList.toggle('on', LAB.tts); $('#aiTts').setAttribute('aria-pressed', LAB.tts ? 'true' : 'false');
+  if (V3.ok && V3.setLab) V3.setLab({ state: st, block: p.block });
+  if (LAB.pending && !$('#aiConfirm').hidden) {                    // refresca el estado de la tarjeta de confirmación
+    const ok = $('#cfOk'); if (ok) ok.disabled = st !== 'ARMED';
+  }
+  renderRoutineProgress();
+}
+function buildLab() {
+  $('#labProf').innerHTML = Object.values(PROFILES).map(p => `<button type="button" data-p="${p.id}">${p.label}</button>`).join('');
+  $$('#labProf button').forEach(b => b.addEventListener('click', () => setProfile(b.dataset.p)));
+  $('#labRearm').addEventListener('click', rearm);
+  $('#labArm').addEventListener('click', arm);
+  $('#labDisarm').addEventListener('click', disarm);
+  $('#labChip').addEventListener('click', () => $('#labCard').scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  $('#aiMic').addEventListener('click', micToggle);
+  if (!SR) { $('#aiMic').classList.add('na'); $('#aiMic').title = L('Reconocimiento de voz no disponible en este navegador', 'Speech recognition not available in this browser'); }
+  $('#aiSend').addEventListener('click', () => submitCommand($('#aiText').value, 'text'));
+  $('#aiText').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); submitCommand($('#aiText').value, 'text'); } });
+  $('#aiTts').addEventListener('click', () => { LAB.tts = !LAB.tts; store.set('tts', LAB.tts); if (!LAB.tts && 'speechSynthesis' in window) speechSynthesis.cancel(); renderLab(); });
+  $$('#aiPresets .chip').forEach(b => b.addEventListener('click', () => {
+    const P = { 1: ['Simula 3.5 bar en un sensor de 0 a 10 bar', 'Simulate 3.5 bar on a 0 to 10 bar sensor'],
+      2: ['Haz una rutina de 3 a 7 volts con saltos de 0.5 volts cada 2 segundos', 'Run a step routine from 3 to 7 volts in 0.5 V steps every 2 seconds'],
+      3: ['Pon 9 volts en el perfil 0 a 5 V', 'Set 9 volts on the 0-5 V profile'] }[b.dataset.p];
+    const t = L(P[0], P[1]); $('#aiText').value = t; submitCommand(t, 'preset');
+  }));
+  $$('#rtPattern button').forEach(b => b.addEventListener('click', () => { RT.pattern = b.dataset.p; renderRoutineControls(); previewRoutine(); }));
+  $$('#rtLoop button').forEach(b => b.addEventListener('click', () => { RT.loop = b.dataset.l === '1'; renderRoutineControls(); previewRoutine(); }));
+  ['#rtStart', '#rtEnd', '#rtStep', '#rtDwell'].forEach(s => $(s).addEventListener('input', previewRoutine));
+  $('#rtRun').addEventListener('click', () => { const v = previewRoutine(); if (v.ok) startRoutine(v.plan); else toast(`${v.code}: ${errMsg(v.code, v.d)}`, 'bad'); });
+  $('#rtPause').addEventListener('click', pauseRoutine);
+  $('#rtStop').addEventListener('click', () => labSafeStop('SAFE STOP desde rutinas', 'SAFE STOP from routines', 'ui'));
+  $('#auditCsv').addEventListener('click', exportAudit);
+  $('#auditClear').addEventListener('click', () => { if (!LAB.audit.length || !confirm(L('¿Borrar la bitácora?', 'Clear the audit log?'))) return; LAB.audit = []; store.set('audit', []); renderAudit(); });
+  // API key de Gemini (solo en este navegador)
+  const dlg = $('#keyDlg');
+  $('#btnKey').addEventListener('click', () => { $('#keyIn').value = store.get('gemini_key', ''); if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); });
+  $('#keySave').addEventListener('click', () => { store.set('gemini_key', $('#keyIn').value.trim()); dlg.close(); renderLab(); toast(store.get('gemini_key', '') ? L('API key guardada en este navegador', 'API key saved in this browser') : L('Sin API key: se usa el intérprete local', 'No API key: using the local interpreter'), 'ok'); });
+  $('#keyClear').addEventListener('click', () => { store.set('gemini_key', ''); $('#keyIn').value = ''; dlg.close(); renderLab(); });
+  $('#keyClose').addEventListener('click', () => dlg.close());
+  // atajos físicos de seguridad: Escape siempre; Espacio fuera de campos de texto
+  document.addEventListener('keydown', e => {
+    const tg = e.target, typing = tg && (tg.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName));
+    if (e.key === 'Escape' || (e.code === 'Space' && !typing && !e.repeat)) {
+      e.preventDefault();
+      const d = document.querySelector('dialog[open]'); if (d) d.close();
+      estop();
+    }
+  }, true);
+  fillRoutineDefaults(); renderRoutineControls(); previewRoutine(); renderAudit(); renderLab();
+  setInterval(() => { sampleLive(); }, 200);
+  setInterval(routineTick, 100);
+  (function anim() { drawLive(); setTimeout(() => requestAnimationFrame(anim), 90); })();
+  window.addEventListener('resize', () => previewRoutine());
+}
+
+/* enlace con el resto de la app */
+function labOnMode(m) {
+  if (m !== 'demo') vfwStop();
+  if (m !== 'connected' && m !== 'demo' && LAB.state !== 'SAFE_STOP')
+    labSafeStop(m === 'idle' ? 'Desconexión de la ESP32' : 'Enlace BLE perdido', m === 'idle' ? 'ESP32 disconnected' : 'BLE link lost');
+  else renderLab();
+}
+function onLangChange() {
+  renderLab(); renderAudit(); previewRoutine(); renderRoutineProgress(); renderAll(); renderCal(); renderSettings();
+  if ($('#banner').classList.contains('show')) updateBanner();
+  if (!$('#support').hidden) showSupport();
+  const lc = LAB.lastConfirm; if (lc && !$('#aiConfirm').hidden) showConfirm(lc.cmd, lc.cmd.intent === 'stop' ? lc.v : validate(lc.cmd), lc.text, lc.engine);
+  $('#cards').dataset.latched = L('PARO SEGURO activo: las salidas no se mueven hasta que pulses Rearmar en el Comandante de seguridad.', 'SAFE STOP latched: outputs will not move until you press Rearm in the Safety commander.');
+  if (V3.ok && V3.setLang) V3.setLang();
+}
+
+/* =====================================================================
    Ciclo de animación
    ===================================================================== */
 let lastT = now();
@@ -2549,16 +3995,16 @@ function init() {
   buildCal();
   $('#segDelay').innerHTML = DELAYS.map(n => `<button type="button" data-d="${n}">${n === 0 ? 'Inmediato' : n + ' s'}</button>`).join('');
   $$('#segMode button').forEach(b => b.addEventListener('click', () => {
-    if (!canSend()) { toast('Conéctate para cambiar este ajuste en la ESP32', 'warn'); return; }
+    if (!linkUp()) { toast(L('Conéctate para cambiar este ajuste en la ESP32', 'Connect to change this setting on the ESP32'), 'warn'); return; }
     S.discMode = +b.dataset.m; renderSettings(); send(`M=${S.discMode}`, 'M');
   }));
   $$('#segDelay button').forEach(b => b.addEventListener('click', () => {
-    if (!canSend()) { toast('Conéctate para cambiar este ajuste en la ESP32', 'warn'); return; }
+    if (!linkUp()) { toast(L('Conéctate para cambiar este ajuste en la ESP32', 'Connect to change this setting on the ESP32'), 'warn'); return; }
     S.delay = +b.dataset.d; renderSettings(); send(`D=${S.delay}`, 'D');
   }));
   $('#wakeSw').addEventListener('change', e => {
     S.wake = e.target.checked; store.set('wake', S.wake);
-    keepAwake(S.wake && canSend());
+    keepAwake(S.wake && linkUp());
     toast(S.wake ? 'La pantalla se mantendrá encendida mientras estés conectado' : 'La pantalla podrá apagarse', 'info');
   });
   $('#simDrop').addEventListener('click', simDrop);
@@ -2575,6 +4021,8 @@ function init() {
   $('#estop').addEventListener('click', estop);
   window.addEventListener('beforeunload', e => { if (S.mode === 'connected') { e.preventDefault(); e.returnValue = ''; } });
 
+  buildLab();
+  $$('#langSw button').forEach(b => b.addEventListener('click', () => setLang(b.dataset.l, true)));
   renderSettings();
   setMode('idle');
   showSupport();
@@ -2586,6 +4034,8 @@ function init() {
   selectChannel(0, false, true);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (V3.ok) V3.redraw(); });
   requestAnimationFrame(loop);
+  setLang(LANG);
+  i18nObs.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: I18N_ATTRS });
 }
 init();
 })();
