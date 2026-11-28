@@ -83,4 +83,5 @@ Cada medición queda en la tabla (fase antes / después, error y % de escala com
 - Toca los números **1–4** para ver la ficha de cada bloque de la PCB.
 - **Vista explotada** levanta la ESP32, el LM2596, el transmisor y los circuitos integrados.
 - Toca una bornera o su etiqueta para ir directo a su control.
+- Los LEDs de encendido del LM2596 y del transmisor 4–20 mA se prenden al conectar la ESP32 (o en el modo demo) y se apagan al desconectarla; el LED azul de la ESP32 indica el enlace BLE.
 - El botón **sol / luna** de la barra superior cambia entre modo claro y oscuro.

@@ -1,5 +1,10 @@
 # Historial de cambios
 
+## [2.5] · 2026-11-28
+
+### Agregado
+- **LEDs de encendido** en el módulo 4–20 mA (*Power*) y en el LM2596: se encienden con un fundido y un destello solo cuando la ESP32 está conectada o en el modo demo, y se apagan al desconectar.
+
 ## [2.4] · 2026-11-28
 
 ### Corregido
