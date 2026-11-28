@@ -41,7 +41,7 @@ Son los mismos cuatro bloques numerados en el visor 3D de la app.
 
 - Cada PWM pasa por un **filtro RC** (constante de tiempo ≈ 0.1 s) y un amplificador del **LM324** (DIP-14, montado en **porta-integrados** de 300 mil) para dar un voltaje de CD estable.
 - El regulador **LM7810** (TO-220) da el riel estable de esta etapa.
-- Resistencias de película metálica de precisión (1 %, cinco bandas) para fijar las ganancias; R13 es de carbón (cuatro bandas).
+- Resistencias de película metálica (cuerpo azul) para fijar las ganancias; R13 es de carbón (cuerpo beige). Valores en la [tabla de resistencias](#resistencias).
 - Capacitores cerámicos de lenteja **104** (100 nF) de desacoplo.
 
 ### 4 · Transmisor 4–20 mA
@@ -91,12 +91,19 @@ Es el voltaje que entrega cada salida con PWM al 100 %. La app lo usa para conve
 
 ## Resistencias
 
-Valores leídos de las bandas de la placa armada.
+Mapeo real de la placa armada. Vista superior con las borneras (`0.5 - 4.5v`, `0 - 10v`, `NTC`) a la izquierda y la ESP32 abajo a la derecha. Las bandas se leen **de arriba hacia abajo** en las verticales y **de izquierda a derecha** en la horizontal.
 
-| Referencia | Valor | Bandas | Tipo |
-|---|---|---|---|
-| R1, R2, R4, R6, R9, R12 | 10 kΩ | café · negro · negro · rojo · café | Película metálica 1 % |
-| R3, R8 | 1 kΩ | café · negro · negro · café · café | Película metálica 1 % |
-| R5, R7 | 4.7 kΩ | amarillo · violeta · negro · café · café | Película metálica 1 % |
-| R14 | 6.8 kΩ | azul · gris · negro · café · café | Película metálica 1 % |
-| R13 | 15 kΩ | café · verde · naranja · dorado | Carbón 5 % (cuerpo beige) |
+| Posición | Ref. | Valor | Bandas | Cuerpo |
+|---|---|---|---|---|
+| Fila superior 1 (izquierda) | R5 | 1 kΩ | café · negro · rojo · dorado | Azul (película metálica) |
+| Fila superior 2 | R3 | 10 kΩ | café · negro · naranja · dorado | Azul |
+| Fila superior 3 | R4 | 15 kΩ | café · verde · naranja · dorado | Azul |
+| Fila superior 4 | R7 | 6.8 kΩ | café · café · negro · dorado · azul (5 bandas) | Azul |
+| Fila superior 5 | R8 | 10 kΩ | café · negro · naranja · dorado | Azul |
+| Fila superior 6 (junto al LM2596) | R9 | 1 kΩ | café · negro · rojo · dorado | Azul |
+| Vertical junto a `0.5 - 4.5v` | R2 | 10 kΩ | café · negro · naranja · dorado | Azul |
+| Horizontal, sobre el LM324 | R6 | 4.7 kΩ | amarillo · morado · rojo · dorado | Azul |
+| Vertical junto a `0 - 10v` | R1 | 4.7 kΩ | amarillo · morado · rojo · dorado | Azul |
+| Vertical a la derecha de `NTC` | R12 | 1 kΩ | café · negro · rojo · dorado | Azul |
+| Vertical bajo el LM7810 | R14 | 1 kΩ | café · negro · rojo · dorado | Azul |
+| Vertical pegada a la ESP32 | R13 | 1 kΩ | café · negro · rojo · dorado | Beige (carbón) |

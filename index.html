@@ -2007,25 +2007,42 @@ function init3D() {
   box(4.2, 0.9, 0.6, metal, 0, 0.45, 4.0, modTerm);
 
   /* ---------- detalles de la placa principal ---------- */
-  // bandas de color de las resistencias (leídas de la placa armada)
-  const BC = { k: 0x141414, n: 0x6b3a1e, r: 0xc62828, o: 0xe8711a, y: 0xf2c919, g: 0x2e9d3e, b: 0x1f5fbf, v: 0x7b3fb5, s: 0x8a8f96, au: 0xc9a64a };
+  // bandas de color de las resistencias (mapeo real de la placa armada)
+  // lectura: ARRIBA → ABAJO en las verticales e IZQUIERDA → DERECHA en la horizontal (vista con borneras a la izquierda)
+  const BC = { cafe: 0x6b3e26, negro: 0x1a1a1a, rojo: 0xd62828, naranja: 0xf77f00, amarillo: 0xfcbf49, morado: 0x7b2cbf,
+    verde: 0x2a9d8f, azul: 0x1d4ed8, dorado: 0xd4af37 };
   const RVAL = {
-    '10k': ['n', 'k', 'k', 'r', 'n'], '1k': ['n', 'k', 'k', 'n', 'n'], '4.7k': ['y', 'v', 'k', 'n', 'n'], '6.8k': ['b', 's', 'k', 'n', 'n'],
-    '15k': ['n', 'g', 'o', 'au'],
+    '1k': ['cafe', 'negro', 'rojo', 'dorado'],
+    '4.7k': ['amarillo', 'morado', 'rojo', 'dorado'],
+    '10k': ['cafe', 'negro', 'naranja', 'dorado'],
+    '15k': ['cafe', 'verde', 'naranja', 'dorado'],
+    '6.8k': ['cafe', 'cafe', 'negro', 'dorado', 'azul'],              // única de 5 bandas
   };
-  const RMAP = { R1: '10k', R2: '10k', R3: '1k', R4: '10k', R5: '4.7k', R6: '10k', R7: '4.7k', R8: '1k', R9: '10k', R12: '10k', R13: '15k', R14: '6.8k' };
+  const RMAP = {
+    R5: '1k', R3: '10k', R4: '15k', R7: '6.8k', R8: '10k', R9: '1k',   // fila superior, posiciones 1 → 6
+    R2: '10k', R6: '4.7k',                                             // junto a 0.5-4.5v · horizontal
+    R1: '4.7k', R12: '1k',                                             // junto a 0-10v · derecha de NTC
+    R14: '1k', R13: '1k',                                              // bajo el LM7810 · beige junto al ESP32
+  };
+  const CARBON = { R13: true };                                        // única con cuerpo beige de carbón
   const bandMat = {};
-  const bm = k => bandMat[k] || (bandMat[k] = M(BC[k], k === 'au' ? { metalness: 0.8, roughness: 0.3 } : { roughness: 0.5 }));
+  const bm = k => bandMat[k] || (bandMat[k] = M(BC[k], k === 'dorado' ? { metalness: 0.8, roughness: 0.3 } : { roughness: 0.5 }));
   const carbonMat = M(0xD8C7A0, { roughness: 0.55 });
+  const toKic = (grp, x, y, z) => V(x, y, z).applyQuaternion(grp.quaternion).add(grp.position);
   Object.entries(RMAP).forEach(([ref, val]) => {
-    const body = meshesOf(ref).find(m => m.material === MAT.res); if (!body) return;
-    if (val === '15k') body.material = carbonMat;                 // R13 es de carbón (cuerpo beige)
+    const grp = inst[ref], body = meshesOf(ref).find(m => m.material === MAT.res); if (!body) return;
+    if (CARBON[ref]) body.material = carbonMat;
     const bb = body.geometry.boundingBox, L = bb.max.x - bb.min.x, rad = (bb.max.y - bb.min.y) / 2;
     const cy = (bb.max.y + bb.min.y) / 2, cz = (bb.max.z + bb.min.z) / 2;
-    const code = RVAL[val], pos = code.length === 5 ? [0.2, 0.31, 0.42, 0.53, 0.8] : [0.24, 0.38, 0.52, 0.78];
+    // extremo donde va la primera banda: en pantalla "arriba" es −x de KiCad e "izquierda" es +z
+    const e0 = toKic(grp, bb.min.x, cy, cz), e1 = toKic(grp, bb.max.x, cy, cz);
+    const vertical = Math.abs(e1.x - e0.x) > Math.abs(e1.z - e0.z);
+    const startAtMin = vertical ? e0.x < e1.x : e0.z > e1.z;
+    const x0 = startAtMin ? bb.min.x : bb.max.x, dir = startAtMin ? 1 : -1;
+    const code = RVAL[val], pos = code.length === 5 ? [0.18, 0.29, 0.4, 0.51, 0.82] : [0.2, 0.33, 0.46, 0.8];
     code.forEach((c, k) => {
       const ring = new THREE.Mesh(new THREE.CylinderGeometry(rad * 1.035, rad * 1.035, L * 0.07, 20), bm(c));
-      ring.rotation.z = Math.PI / 2; ring.position.set(bb.min.x + L * pos[k], cy, cz); inst[ref].add(ring);
+      ring.rotation.z = Math.PI / 2; ring.position.set(x0 + dir * L * pos[k], cy, cz); grp.add(ring);
     });
   });
   // capacitores de lenteja 104 (C1, C3, C4)

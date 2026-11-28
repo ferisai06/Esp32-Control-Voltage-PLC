@@ -1,5 +1,14 @@
 # Historial de cambios
 
+## [2.3] · 2026-11-28
+
+### Corregido
+- **Resistencias**: el sentido de lectura de las bandas estaba invertido; ahora se leen de arriba hacia abajo en las verticales y de izquierda a derecha en la horizontal, con la banda dorada al final.
+- **Valores por posición** de las 12 resistencias según la placa armada (1 k, 4.7 k, 10 k, 15 k y 6.8 k); la de 6.8 k es la única de 5 bandas.
+
+### Eliminado
+- Carpeta `.claude/` (la regla de commits queda en `CLAUDE.md`).
+
 ## [2.2] · 2026-11-28
 
 ### Cambiado
@@ -7,7 +16,7 @@
 - **Capacitor grande (C2)**: cuerpo moldeado café rojizo, brillante y con bordes redondeados, sobre patas largas.
 
 ### Agregado
-- **Bandas de color** en las 12 resistencias según su valor (10 k, 1 k, 4.7 k, 6.8 k y 15 k); R13 con cuerpo beige de carbón.
+- **Bandas de color** en las 12 resistencias; R13 con cuerpo beige de carbón.
 - Marca **104** en los tres capacitores de lenteja.
 - **Porta-integrados DIP-14** para el LM324; en la vista explotada el LM324 sale del zócalo.
 

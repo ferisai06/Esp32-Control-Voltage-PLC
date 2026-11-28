@@ -31,7 +31,7 @@ KiCad exporta la placa en verde por defecto; el visor reemplaza los colores para
 | `PCB_ESP_ISAI_copper`, `_via` | Cobre `#C87544` (metalness 0.85, roughness 0.3) |
 | `PCB_ESP_ISAI_pad` | Cobre ligeramente más claro |
 | `TerminalBlock_Phoenix_*` | Cuerpo negro mate `#1C1C1C` |
-| `R_Axial_DIN0207_*` | Película metálica azul `#2B7BBA` con bandas de color por valor; R13 beige (carbón) |
+| `R_Axial_DIN0207_*` | Película metálica azul `#2B7BBA` con bandas de color por valor (lectura arriba → abajo / izquierda → derecha); R13 beige (carbón) |
 | `C_Disc_*` | Lenteja naranja `#D4552B` con «104» en ambas caras |
 | `C_Rect_*` (C2) | Se reemplaza por un cuerpo moldeado café rojizo `#74271A` sobre patas largas |
 | `DIP-14`, `TO-220` | Negro mate con patas metálicas |
