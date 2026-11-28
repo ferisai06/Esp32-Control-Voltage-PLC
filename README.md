@@ -62,6 +62,8 @@ GitHub: [ferisai06](https://github.com/ferisai06)
 |---|---|
 | <img src="docs/img/vista_superior.jpg" alt="Vista superior del modelo 3D de la PCB" width="480"> | <img src="docs/img/vista_explotada.jpg" alt="Vista explotada con la ficha del transmisor 4-20 mA" width="420"> |
 
+<p align="center"><img src="docs/img/detalle_componentes.jpg" alt="Detalle del modelo 3D: transmisor 4-20 mA, resistencias con bandas de color, LM324 en su zócalo y capacitores 104" width="900"></p>
+
 ## Arquitectura
 
 ```mermaid
@@ -127,7 +129,7 @@ Esp32-Control-Voltage-PLC/
 
 ## Tecnologías
 
-- **Hardware:** ESP32 (NodeMCU-32S), LM324, LM7810, buck LM2596, transmisor V→I, PCB fresada diseñada en KiCad.
+- **Hardware:** ESP32 (NodeMCU-32S), LM324 en porta-integrados, LM7810, buck LM2596, transmisor V→I, PCB fresada diseñada en KiCad.
 - **Firmware:** MicroPython, BLE con servicio Nordic UART (NUS).
 - **App web:** HTML, CSS y JavaScript sin dependencias de compilación; Web Bluetooth API, Screen Wake Lock API, Three.js r128.
 - **Modelo 3D:** OpenCASCADE (`cadquery-ocp`) para teselar los STEP de KiCad, LM2596 y ESP32.

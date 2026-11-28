@@ -14,7 +14,12 @@ El visor usa la **geometría real** de los archivos STEP, no un dibujo aproximad
 | LM2596 | Modelo del fabricante del módulo | Módulo buck completo |
 | NodeMCU-32S USB-C 38 pines | Modelo de la tarjeta | ESP32 completa |
 
-El transmisor 4–20 mA, los zócalos de la ESP32, la clema de 1 polo, los separadores y los cables se modelan en el código sobre las coordenadas reales de sus pads.
+Se modelan en el código, sobre las coordenadas reales de sus pads:
+
+- el transmisor 4–20 mA (componentes SMD, trimpots W104, serigrafía y pistas según la placa armada) y su clema de 1 polo,
+- el porta-integrados DIP-14 del LM324 (el archivo `.f3d` de Fusion 360 guarda la geometría en formato propietario ShapeManager, que OpenCASCADE no lee; con una exportación STEP se puede usar el modelo exacto),
+- el capacitor grande C2, las bandas de color de las resistencias y la marca «104» de los capacitores de lenteja,
+- los zócalos de la ESP32, los separadores y los cables.
 
 ## Mapeo de materiales
 
@@ -26,12 +31,14 @@ KiCad exporta la placa en verde por defecto; el visor reemplaza los colores para
 | `PCB_ESP_ISAI_copper`, `_via` | Cobre `#C87544` (metalness 0.85, roughness 0.3) |
 | `PCB_ESP_ISAI_pad` | Cobre ligeramente más claro |
 | `TerminalBlock_Phoenix_*` | Cuerpo negro mate `#1C1C1C` |
-| `R_Axial_DIN0207_*` | Película metálica azul `#2B7BBA` |
-| `C_Disc_*` · `C_Rect_*` | Cerámico naranja · película rojo oscuro |
+| `R_Axial_DIN0207_*` | Película metálica azul `#2B7BBA` con bandas de color por valor; R13 beige (carbón) |
+| `C_Disc_*` | Lenteja naranja `#D4552B` con «104» en ambas caras |
+| `C_Rect_*` (C2) | Se reemplaza por un cuerpo moldeado café rojizo `#74271A` sobre patas largas |
 | `DIP-14`, `TO-220` | Negro mate con patas metálicas |
 | LM2596 | PCB azul `#1B5E91`, trimpot `#1D6FA5` |
 | ESP32 | PCB negra mate `#1C1C1C`, blindaje metálico |
 | Transmisor 4–20 mA (código) | PCB verde `#1E824C`, trimpots `#1D6FA5` |
+| Porta-integrados (código) | Negro mate con contactos dorados |
 
 ## Coordenadas
 

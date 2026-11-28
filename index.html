@@ -1647,11 +1647,11 @@ const BLOCKS = [
     box: [151, 33.5, 183, 90.5], h: 17, at: [167, 21, 66], part: 'esp', ch: -1,
     html: 'Corre <code>plc_ble.py</code> y se anuncia como <b>ESP32-PLC</b> (servicio Nordic UART). Genera PWM de 5 kHz en GPIO25 / 26 / 27 hacia la etapa analógica. El LED azul indica el enlace BLE.',
     specs: ['BLE · NUS', 'PWM 5 kHz', 'GPIO25 · 26 · 27'] },
-  { id: 'ana', n: 3, short: 'Etapa LM324', title: 'Etapa analógica LM324', sub: 'U2 LM324 · U3 LM7810 · resistencias de precisión',
+  { id: 'ana', n: 3, short: 'Etapa LM324', title: 'Etapa analógica LM324', sub: 'U2 LM324 en zócalo DIP-14 · U3 LM7810 · resistencias de precisión',
     box: [108, 86, 182, 151], h: 9, at: [141.5, 12, 99], part: 'u2', ch: 0,
     html: 'Cada PWM pasa por un filtro RC y un amplificador del <b>LM324</b> (DIP-14). El <b>LM7810</b> (TO-220) regula su riel. Salidas en bornera: <b>J1 0–10 V</b>, <b>J2 0.5–4.5 V</b> y <b>J4 0–5 V</b> (SIG).',
     specs: ['AO1 0–10 V', 'AO2 0.5–4.5 V', 'AO3 0–5 V'] },
-  { id: 'mod', n: 4, short: 'Transmisor 4-20 mA', title: 'Transmisor 4–20 mA', sub: 'Convertidor V→I · módulo verde integrado',
+  { id: 'mod', n: 4, short: 'Transmisor 4-20 mA', title: 'Transmisor 4–20 mA', sub: 'Módulo convertidor voltaje → corriente (电压转电流模块)',
     box: [82, 92.5, 107, 153.5], h: 21, at: [94.5, 24, 116], part: 'mod', ch: 3,
     html: 'Convierte <b>AO3 (0–5 V)</b> en un lazo de corriente <b>4–20 mA</b> para el PLC. Trimpots <b>ZERO</b> (4 mA) y <b>SPAN</b> (20 mA). VCC y GND van con pines soldados; la señal sale por su clema de 1 polo <b>4–20 mA</b>.',
     specs: ['Entrada 0–5 V', 'Clema 1 polo · OUT', 'ZERO / SPAN'] },
@@ -1831,10 +1831,12 @@ function init3D() {
   const shadow = new THREE.Mesh(new THREE.PlaneGeometry(17, 17), new THREE.MeshBasicMaterial({ map: shTex, transparent: true, depthWrite: false }));
   shadow.rotation.x = -Math.PI / 2; shadow.position.y = 0.006; scene.add(shadow);
 
-  /* ---------- LM324: marca en el encapsulado ---------- */
+  /* ---------- LM324: montado en su porta-integrados, con marca en el encapsulado ---------- */
+  const SOCKH = 4.2;                                           // altura del porta-integrados DIP-14
+  if (inst.U2) inst.U2.position.y += SOCKH - 0.6;
   (() => {
     const body = meshesOf('U2').find(m => m.material === MAT.black);
-    const top = TOP + (body ? body.geometry.boundingBox.max.y : 3.3) + 0.03;
+    const top = TOP + SOCKH - 0.6 + (body ? body.geometry.boundingBox.max.y : 3.3) + 0.03;
     const L = canvasTex(128, 380, (g, w, h) => {
       g.fillStyle = '#1e1f22'; g.fillRect(0, 0, w, h);
       g.fillStyle = '#121214'; g.beginPath(); g.arc(w / 2, h, 22, Math.PI, 0); g.fill();
@@ -1876,66 +1878,209 @@ function init3D() {
   const bleGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: dotTex, color: 0x0097e6, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
   bleGlow.position.set(41.5, 1.3, -19.8); espM.add(bleGlow);
 
-  /* ---------- transmisor 4-20 mA (PCB verde integrada) · mm ---------- */
-  const MX = 94.5, MZ = 123, MW = 24, ML = 61;
+  /* ---------- transmisor 4-20 mA (电压转电流模块, PCB verde) · mm, según la placa armada ---------- */
+  const MX = 94.5, MZ = 123, MW = 24, ML = 61, MX0 = MX - MW / 2, MZ0 = MZ - ML / 2;
   const modBoard = box(MW, 1.6, ML, MAT.modPcb, MX, MB + 0.8, MZ, parts.mod);
-  // pines de unión con la placa principal (entrada VIN/GND) y separadores
-  [[92.0, 96.21], [97.08, 96.21], [89.33, 142.99], [94.41, 142.99], [99.49, 142.99]].forEach(([x, z]) => {
+  const PPM = 20;                                                   // px por mm del serigrafiado
+  const P = (x, z) => [(x - MX0) * PPM, (z - MZ0) * PPM];
+  // pines soldados: entrada GND / IN+ y salida GND / OUT / VCC
+  const MPINS = [[92.0, 96.21], [97.08, 96.21], [89.33, 142.99], [94.41, 142.99], [99.49, 142.99]];
+  MPINS.forEach(([x, z]) => {
     box(2.5, 2.5, 2.5, MAT.black, x, TOP + 1.25, z, parts.mod);
     cyl(0.32, MT - TOP + 1.6, gold, x, TOP + (MT - TOP + 1.6) / 2, z, parts.mod, 8);
+    const sj = new THREE.Mesh(new THREE.SphereGeometry(0.95, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), M(0xc7ccd2, { metalness: 0.9, roughness: 0.25 }));
+    sj.scale.set(1, 0.55, 1); sj.position.set(x, MT + 0.01, z); parts.mod.add(sj);                     // soldadura
   });
-  const modSilk = canvasTex(480, 1220, (g, w, h) => {
-    const P = (x, z) => [(x - (MX - MW / 2)) * 20, (z - (MZ - ML / 2)) * 20];
-    g.clearRect(0, 0, w, h);
-    g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 3;
-    [[40, 40], [440, 40], [40, 1180], [440, 1180]].forEach(p => { g.beginPath(); g.arc(p[0], p[1], 20, 0, Math.PI * 2); g.stroke(); });
-    const wt = 'rgba(245,248,245,.92)', F = s => `700 ${s}px Rajdhani, Arial, sans-serif`;
-    let [x, y] = P(92.0, 100.4); rotText(g, 'VIN', x, y, F(30), wt);
-    [x, y] = P(97.08, 100.4); rotText(g, 'GND', x, y, F(30), wt);
-    [x, y] = P(86, 109); rotText(g, 'ZERO 4mA', x, y, F(28), wt);
-    [x, y] = P(102.5, 109); rotText(g, 'SPAN 20mA', x, y, F(28), wt);
-    [x, y] = P(89.33, 135); rotText(g, 'VCC', x, y, F(30), wt);
-    [x, y] = P(94.41, 135); rotText(g, 'OUT', x, y, F(30), wt);
-    [x, y] = P(99.49, 135); rotText(g, 'GND', x, y, F(30), wt);
-    [x, y] = P(86.4, 122); rotText(g, 'V → I', x, y, '800 46px Rajdhani, Arial, sans-serif', wt);
-    [x, y] = P(90.6, 122); rotText(g, '0-5V ⟶ 4-20mA', x, y, F(30), wt);
-    [x, y] = P(104.2, 122); rotText(g, 'POWER  LOOP', x, y, F(22), wt);
+  // componentes SMD (x, z, ancho x, largo z, alto, tipo)
+  const SMD = [];
+  const r0805 = (x, z, rot) => SMD.push([x, z, rot ? 1.25 : 2.0, rot ? 2.0 : 1.25, 0.5, 'R']);
+  [108.6, 111.4, 114.2, 117.0, 119.8, 122.6].forEach(z => r0805(85.6, z));     // columna izquierda R13…R16, R8, R7
+  [104.6, 107.2].forEach(z => r0805(102.8, z));                                 // R2, R3 junto al IC
+  r0805(91.0, 104.4); r0805(93.8, 104.4, false);                               // R1, R17
+  [[93.2, 124.6], [96.6, 124.6], [100.0, 124.6]].forEach(([x, z]) => r0805(x, z)); // R9, R10, R4
+  r0805(93.2, 128.6); r0805(96.6, 128.6, true);                                 // R5, R6
+  SMD.push([99.6, 118.2, 2.0, 1.25, 0.9, 'C']);                                // C1
+  SMD.push([96.2, 118.2, 2.0, 1.25, 0.9, 'C']);                                // C2
+  const modSilk = canvasTex(MW * PPM, ML * PPM, (g, w, h) => {
+    // máscara verde con pistas
+    g.fillStyle = '#1E824C'; g.fillRect(0, 0, w, h);
+    g.strokeStyle = 'rgba(70,170,105,.55)'; g.lineCap = 'round'; g.lineJoin = 'round';
+    const tr = (pts, lw) => { g.lineWidth = lw || 7; g.beginPath(); pts.forEach((p, k) => { const [x, y] = P(p[0], p[1]); k ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke(); };
+    tr([[92.0, 96.2], [92.0, 101], [88.5, 104], [88.5, 125], [89.6, 130]]);
+    tr([[97.08, 96.2], [97.08, 102], [96.5, 106.5]]);
+    tr([[85.6, 108.6], [87.4, 106.5], [93.5, 106.5]], 5); tr([[85.6, 122.6], [90.5, 122.6], [93.2, 124.6]], 5);
+    tr([[102.8, 104.6], [101, 106.5]], 5); tr([[96.5, 110.5], [96.5, 116.2], [96.2, 118.2]], 5);
+    tr([[99.6, 118.2], [101, 121], [101, 129.5]], 9); tr([[101, 136], [104.8, 138.5], [104.8, 141]], 9);
+    tr([[99.49, 143], [99.49, 140], [104.8, 141]], 9); tr([[89.6, 130], [89.6, 135.4], [89.33, 143]], 8);
+    tr([[94.41, 143], [94.41, 131], [96.6, 128.6]], 8); tr([[93.2, 124.6], [93.2, 128.6]], 5);
+    tr([[100.0, 124.6], [103.2, 119.2]], 5);
+    // pads estañados
+    g.fillStyle = '#c9cdd2';
+    SMD.forEach(([x, z, sx, sz]) => {
+      const [px, py] = P(x, z), along = sx > sz;
+      const pw = along ? 0.9 : sx + 0.3, ph = along ? sz + 0.3 : 0.9, off = (along ? sx : sz) / 2;
+      [-1, 1].forEach(s => g.fillRect(px + (along ? s * off : 0) * PPM - pw * PPM / 2, py + (along ? 0 : s * off) * PPM - ph * PPM / 2, pw * PPM, ph * PPM));
+    });
+    // barrenos de montaje
+    [[85, 105.2], [104.8, 105.2], [85, 147.8], [104.8, 147.8]].forEach(([x, z]) => {
+      const [px, py] = P(x, z);
+      g.fillStyle = '#c9cdd2'; g.beginPath(); g.arc(px, py, 2.4 * PPM, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#0c120e'; g.beginPath(); g.arc(px, py, 1.6 * PPM, 0, Math.PI * 2); g.fill();
+    });
+    // anillos de los pines
+    MPINS.forEach(([x, z]) => { const [px, py] = P(x, z); g.fillStyle = '#c9cdd2'; g.beginPath(); g.arc(px, py, 1.25 * PPM, 0, Math.PI * 2); g.fill(); });
+    // serigrafía
+    const wt = 'rgba(246,248,246,.94)', F = (s, wgt) => `${wgt || 700} ${s}px Arial, Helvetica, sans-serif`;
+    const tx = (t, x, z, s, al, rot) => { const [px, py] = P(x, z); g.save(); g.translate(px, py); if (rot) g.rotate(rot); g.fillStyle = wt; g.font = F(s); g.textAlign = al || 'center'; g.textBaseline = 'middle'; g.fillText(t, 0, 0); g.restore(); };
+    g.strokeStyle = wt; g.lineWidth = 3;
+    SMD.forEach(([x, z, sx, sz]) => { const [px, py] = P(x, z); g.strokeRect(px - (sx / 2 + 0.75) * PPM, py - (sz / 2 + 0.55) * PPM, (sx + 1.5) * PPM, (sz + 1.1) * PPM); });
+    tx('GND', 92.0, 99.6, 26); tx('IN+', 97.08, 99.6, 26);
+    ['R13', 'R14', 'R15', 'R16', 'R8', 'R7'].forEach((t, k) => tx(t, 83.4, 108.6 + k * 2.8, 18, 'left'));
+    tx('R2', 105.4, 104.6, 18); tx('R3', 105.4, 107.2, 18); tx('R1', 91.0, 102.4, 18);
+    tx('IC2', 99.9, 112.6, 20); tx('C1', 99.6, 116.3, 18); tx('R4', 100.0, 126.6, 18); tx('R10', 96.6, 126.6, 18);
+    tx('Q1', 87.6, 130.2, 18); tx('D2', 87.6, 135.4, 18); tx('Power', 103.4, 116.6, 18);
+    // texto vertical del módulo
+    '电压转电流模块'.split('').forEach((c, k) => tx(c, 83.6, 128.4 + k * 2.55, 40));
+    // recuadro del conector de salida
+    const [bx, by] = P(86.6, 137.2); g.strokeRect(bx, by, 15.6 * PPM, 9.8 * PPM);
+    tx('GND', 89.33, 139.0, 26); tx('OUT', 94.41, 139.0, 26); tx('VCC', 99.49, 139.0, 26);
+    tx('电流上限', 102.6, 110.4, 22, 'center', Math.PI / 2);
   });
   const mtGeo = new THREE.PlaneGeometry(MW, ML); mtGeo.rotateX(-Math.PI / 2);
-  const modTop = new THREE.Mesh(mtGeo, new THREE.MeshBasicMaterial({ map: modSilk.tex, transparent: true, depthWrite: false }));
-  modTop.position.set(MX, MT + 0.02, MZ); parts.mod.add(modTop);
-  [[86, 101], [102.5, 101]].forEach(([x, z]) => {                       // trimpots multivuelta (ZERO / SPAN)
-    box(7, 7.5, 9.5, MAT.trim, x, MT + 3.75, z, parts.mod);
-    cyl(1.1, 0.8, gold, x, MT + 7.9, z - 3, parts.mod, 14);
-    box(1.9, 0.25, 0.35, M(0x6b5a2a), x, MT + 8.35, z - 3, parts.mod);
+  const modTop = new THREE.Mesh(mtGeo, new THREE.MeshStandardMaterial({ map: modSilk.tex, roughness: 0.42, metalness: 0.04, polygonOffset: true, polygonOffsetFactor: -1 }));
+  modTop.position.set(MX, MT + 0.005, MZ); parts.mod.add(modTop);
+  // resistencias / capacitores SMD
+  const smdBlack = M(0x1b1b1b, { roughness: 0.5 }), smdCap = M(0xb48a5a, { roughness: 0.55 }), smdEnd = M(0xd4d8dc, { metalness: 0.85, roughness: 0.3 });
+  SMD.forEach(([x, z, sx, sz, hgt, t]) => {
+    const along = sx > sz;
+    box(along ? sx - 0.7 : sx, hgt, along ? sz : sz - 0.7, t === 'C' ? smdCap : smdBlack, x, MT + hgt / 2, z, parts.mod);
+    [-1, 1].forEach(s => box(along ? 0.35 : sx, hgt + 0.02, along ? sz : 0.35, smdEnd, x + (along ? s * (sx / 2 - 0.17) : 0), MT + hgt / 2, z + (along ? 0 : s * (sz / 2 - 0.17)), parts.mod));
   });
-  box(4, 1.6, 8.7, MAT.black, 95.6, MT + 0.8, 118, parts.mod);           // SOIC del convertidor
-  for (let k = 0; k < 7; k++) [-1, 1].forEach(s => box(0.5, 0.35, 0.4, metal, 95.6 + s * 2.35, MT + 0.2, 114.2 + k * 1.27, parts.mod));
-  box(6.5, 2.3, 6.1, MAT.black, 101.5, MT + 1.15, 126.5, parts.mod);      // regulador DPAK
-  box(5.4, 0.4, 2.4, metal, 101.5, MT + 0.2, 122.4, parts.mod);
-  for (let k = 0; k < 7; k++) box(2, 0.6, 1.25, M(0x2a2d31), 88.6, MT + 0.3, 110 + k * 2.6, parts.mod);
-  for (let k = 0; k < 4; k++) box(1.25, 0.6, 2, M(0xb48a5a), 99.8 + k * 1.8, MT + 0.3, 113, parts.mod);
-  const modPwr = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.6, 0.9), M(0x330000, { emissive: 0xff2d2d, emissiveIntensity: 1.6 }));
-  modPwr.position.set(104.2, MT + 0.35, 116.2); parts.mod.add(modPwr);
+  // trimpots multivuelta 3296W (W104): ZERO y SPAN
+  const w104 = canvasTex(97, 190, (g, w, h) => {
+    g.fillStyle = '#1D6FA5'; g.fillRect(0, 0, w, h);
+    g.save(); g.translate(w / 2, h * 0.62); g.rotate(-Math.PI / 2);
+    g.fillStyle = '#f2f5f8'; g.font = '700 30px Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('W104', 0, 0);
+    g.restore();
+  });
+  [[87.1, 99.0], [101.8, 99.0]].forEach(([x, z]) => {
+    box(4.83, 10, 9.53, MAT.trim, x, MT + 5, z, parts.mod);
+    const lab = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 9.2), new THREE.MeshStandardMaterial({ map: w104.tex, roughness: 0.42 }));
+    lab.geometry.rotateX(-Math.PI / 2); lab.position.set(x, MT + 10.01, z); parts.mod.add(lab);
+    cyl(1.15, 0.9, gold, x, MT + 10.4, z - 3.3, parts.mod, 16);
+    box(1.9, 0.25, 0.35, M(0x6b5a2a), x, MT + 10.9, z - 3.3, parts.mod);
+  });
+  // IC2 (SOIC-14), horizontal
+  box(8.65, 1.5, 3.9, M(0x1a1a1a, { roughness: 0.45 }), 96.5, MT + 0.85, 108.6, parts.mod);
+  for (let k = 0; k < 7; k++) [-1, 1].forEach(s => box(0.42, 0.3, 1.1, metal, 92.69 + k * 1.27, MT + 0.25, 108.6 + s * 2.4, parts.mod));
+  // Q1 (SOT-23) y D2
+  box(1.3, 1.0, 2.9, smdBlack, 89.6, MT + 0.5, 130.2, parts.mod);
+  [[90.6, 129.25], [90.6, 131.15], [88.6, 130.2]].forEach(([x, z]) => box(0.7, 0.2, 0.45, metal, x, MT + 0.1, z, parts.mod));
+  box(1.25, 0.7, 2.0, M(0x2a2a2a), 89.6, MT + 0.35, 135.4, parts.mod);
+  // regulador DPAK con aleta metálica hacia −z, y diodo SMA
+  box(6.5, 2.3, 6.1, M(0x161616, { roughness: 0.42 }), 101.0, MT + 1.15, 133.3, parts.mod);
+  box(5.4, 0.5, 2.0, metal, 101.0, MT + 0.25, 129.4, parts.mod);
+  [99.0, 103.0].forEach(x => box(0.75, 0.4, 2.2, metal, x, MT + 0.2, 137.4, parts.mod));
+  box(2.6, 2.0, 4.3, M(0x161616), 104.8, MT + 1.0, 140.8, parts.mod);
+  box(2.62, 2.02, 0.5, M(0x9aa0a6), 104.8, MT + 1.0, 139.0, parts.mod);
+  // LED de encendido (Power) y LED del lazo
+  const modPwr = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.6, 2.0), M(0x330000, { emissive: 0xff2d2d, emissiveIntensity: 1.6 }));
+  modPwr.position.set(103.2, MT + 0.3, 119.2); parts.mod.add(modPwr);
   const modPwrGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: dotTex, color: 0xff3b3b, transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending }));
-  modPwrGlow.position.set(104.2, MT + 1.2, 116.2); modPwrGlow.scale.set(7, 7, 1); parts.mod.add(modPwrGlow);
+  modPwrGlow.position.set(103.2, MT + 1.2, 119.2); modPwrGlow.scale.set(7, 7, 1); parts.mod.add(modPwrGlow);
   const modLedMat = M(0x2a1408, { emissive: 0xd47a46, emissiveIntensity: 0.1 });
-  const modLed = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.6, 0.9), modLedMat); modLed.position.set(104.2, MT + 0.35, 127.8); parts.mod.add(modLed);
+  const modLed = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.6, 2.0), modLedMat); modLed.position.set(89.6, MT + 0.3, 135.4); parts.mod.add(modLed);
   const modGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: dotTex, color: 0xd47a46, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
-  modGlow.position.set(104.2, MT + 1.4, 127.8); modGlow.scale.set(8, 8, 1); parts.mod.add(modGlow);
+  modGlow.position.set(89.6, MT + 1.3, 135.4); modGlow.scale.set(8, 8, 1); parts.mod.add(modGlow);
 
   // clema de 1 polo (solo la señal OUT 4-20 mA), montada sobre el pin OUT · entrada del cable hacia +z
   const modTermMat = MAT.tblock.clone();
   const modTerm = new THREE.Group(); modTerm.position.set(94.41, MT, 142.99); parts.mod.add(modTerm);
   const termPick = [
-    box(5.0, 8.2, 9.8, modTermMat, 0, 4.1, -0.3, modTerm),
-    box(5.0, 2.6, 5.4, modTermMat, 0, 9.5, -2.5, modTerm),
+    box(5.0, 7.2, 8.6, modTermMat, 0, 3.6, 0.2, modTerm),
+    box(5.0, 2.0, 4.6, modTermMat, 0, 8.2, -1.8, modTerm),
   ];
-  cyl(1.75, 0.6, metal, 0, 10.9, -2.5, modTerm, 20);
-  box(3.0, 0.25, 0.5, M(0x2a2d33), 0, 11.25, -2.5, modTerm);
-  box(3.6, 3.4, 0.4, M(0x050608), 0, 4.4, 4.62, modTerm);                 // boca del cable
-  box(2.6, 2.2, 0.3, metal, 0, 4.4, 4.5, modTerm);
-  box(4.2, 0.9, 0.6, metal, 0, 0.45, 4.1, modTerm);
+  cyl(1.75, 0.6, metal, 0, 9.4, -1.8, modTerm, 20);
+  box(3.0, 0.25, 0.5, M(0x2a2d33), 0, 9.75, -1.8, modTerm);
+  box(3.6, 3.2, 0.4, M(0x050608), 0, 3.9, 4.52, modTerm);                 // boca del cable
+  box(2.6, 2.0, 0.3, metal, 0, 3.9, 4.4, modTerm);
+  box(4.2, 0.9, 0.6, metal, 0, 0.45, 4.0, modTerm);
+
+  /* ---------- detalles de la placa principal ---------- */
+  // bandas de color de las resistencias (leídas de la placa armada)
+  const BC = { k: 0x141414, n: 0x6b3a1e, r: 0xc62828, o: 0xe8711a, y: 0xf2c919, g: 0x2e9d3e, b: 0x1f5fbf, v: 0x7b3fb5, s: 0x8a8f96, au: 0xc9a64a };
+  const RVAL = {
+    '10k': ['n', 'k', 'k', 'r', 'n'], '1k': ['n', 'k', 'k', 'n', 'n'], '4.7k': ['y', 'v', 'k', 'n', 'n'], '6.8k': ['b', 's', 'k', 'n', 'n'],
+    '15k': ['n', 'g', 'o', 'au'],
+  };
+  const RMAP = { R1: '10k', R2: '10k', R3: '1k', R4: '10k', R5: '4.7k', R6: '10k', R7: '4.7k', R8: '1k', R9: '10k', R12: '10k', R13: '15k', R14: '6.8k' };
+  const bandMat = {};
+  const bm = k => bandMat[k] || (bandMat[k] = M(BC[k], k === 'au' ? { metalness: 0.8, roughness: 0.3 } : { roughness: 0.5 }));
+  const carbonMat = M(0xD8C7A0, { roughness: 0.55 });
+  Object.entries(RMAP).forEach(([ref, val]) => {
+    const body = meshesOf(ref).find(m => m.material === MAT.res); if (!body) return;
+    if (val === '15k') body.material = carbonMat;                 // R13 es de carbón (cuerpo beige)
+    const bb = body.geometry.boundingBox, L = bb.max.x - bb.min.x, rad = (bb.max.y - bb.min.y) / 2;
+    const cy = (bb.max.y + bb.min.y) / 2, cz = (bb.max.z + bb.min.z) / 2;
+    const code = RVAL[val], pos = code.length === 5 ? [0.2, 0.31, 0.42, 0.53, 0.8] : [0.24, 0.38, 0.52, 0.78];
+    code.forEach((c, k) => {
+      const ring = new THREE.Mesh(new THREE.CylinderGeometry(rad * 1.035, rad * 1.035, L * 0.07, 20), bm(c));
+      ring.rotation.z = Math.PI / 2; ring.position.set(bb.min.x + L * pos[k], cy, cz); inst[ref].add(ring);
+    });
+  });
+  // capacitores de lenteja 104 (C1, C3, C4)
+  const t104 = canvasTex(128, 128, (g, w, h) => {
+    g.clearRect(0, 0, w, h);
+    g.fillStyle = '#1a1a1a'; g.beginPath(); g.arc(w / 2, 38, 6, 0, Math.PI * 2); g.fill();
+    g.font = '700 46px Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('104', w / 2, 76);
+  });
+  const discMat = M(0xD4552B, { roughness: 0.45 });
+  ['C1', 'C3', 'C4'].forEach(ref => {
+    const body = meshesOf(ref).find(m => m.material === MAT.disc); if (!body) return;
+    body.material = discMat;
+    const bb = body.geometry.boundingBox, d = Math.min(bb.max.x - bb.min.x, bb.max.y - bb.min.y);
+    const c = V((bb.max.x + bb.min.x) / 2, (bb.max.y + bb.min.y) / 2, 0);
+    [1, -1].forEach(s => {
+      const p = new THREE.Mesh(new THREE.PlaneGeometry(d * 0.82, d * 0.82), new THREE.MeshBasicMaterial({ map: t104.tex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
+      p.position.set(c.x, c.y, s > 0 ? bb.max.z + 0.03 : bb.min.z - 0.03); if (s < 0) p.rotation.y = Math.PI; inst[ref].add(p);
+    });
+  });
+  // capacitor grande (C2): cuerpo moldeado café rojizo, brillante, sobre patas largas
+  (() => {
+    if (!inst.C2) return;
+    inst.C2.visible = false;
+    const shp = new THREE.Shape(), Lc = 13, Hc = 8.6, R = 2.6;
+    shp.moveTo(-Lc / 2 + R, -Hc / 2); shp.lineTo(Lc / 2 - R, -Hc / 2); shp.quadraticCurveTo(Lc / 2, -Hc / 2, Lc / 2, -Hc / 2 + R);
+    shp.lineTo(Lc / 2, Hc / 2 - R); shp.quadraticCurveTo(Lc / 2, Hc / 2, Lc / 2 - R, Hc / 2); shp.lineTo(-Lc / 2 + R, Hc / 2);
+    shp.quadraticCurveTo(-Lc / 2, Hc / 2, -Lc / 2, Hc / 2 - R); shp.lineTo(-Lc / 2, -Hc / 2 + R); shp.quadraticCurveTo(-Lc / 2, -Hc / 2, -Lc / 2 + R, -Hc / 2);
+    const geo = new THREE.ExtrudeGeometry(shp, { depth: 3.2, bevelEnabled: true, bevelThickness: 0.9, bevelSize: 0.9, bevelSegments: 4, curveSegments: 10 });
+    geo.translate(0, 0, -1.6); geo.computeVertexNormals();
+    const capMat = M(0x74271A, { roughness: 0.3, metalness: 0.02, envMapIntensity: 0.9 });
+    const cap = new THREE.Mesh(geo, capMat);
+    const cz = (69.04 + 76.54) / 2, base = TOP + 5.2;
+    cap.rotation.y = Math.PI / 2; cap.position.set(95.35, base + Hc / 2 + 0.9, cz); kic.add(cap);
+    // patas: de los pads a la base del cuerpo, un poco abiertas hacia afuera
+    [[69.04, -1], [76.54, 1]].forEach(([z, s]) => {
+      const pts = [V(95.35, TOP - 0.2, z), V(95.35, TOP + 1.6, z), V(95.35, base - 0.4, z + s * 1.4), V(95.35, base + 1.6, z + s * 1.4)];
+      const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 16, 0.3, 6, false), metal); kic.add(m);
+    });
+  })();
+  // porta-integrados DIP-14 (300 mil) del LM324: se queda en la placa y el LM324 sale de él en la vista explotada
+  const SCX = 141.53, SCZ = 98.96;
+  const sockMat = M(0x1C1C1C, { roughness: 0.6, envMapIntensity: 0.5 }), sockDark = M(0x050505), sockMetal = M(0xd8b04a, { metalness: 0.9, roughness: 0.3 });
+  const sockPick = [];
+  [137.72, 145.34].forEach(x => {
+    sockPick.push(box(2.6, SOCKH, 17.8, sockMat, x, TOP + SOCKH / 2, SCZ));
+    for (let k = 0; k < 7; k++) {
+      const z = 91.34 + k * 2.54;
+      box(1.35, 0.06, 1.35, sockDark, x, TOP + SOCKH + 0.02, z);                    // embudo de contacto
+      box(0.55, 0.07, 0.55, sockMetal, x, TOP + SOCKH + 0.03, z);
+      if (k < 6) box(2.62, 0.07, 0.22, sockDark, x, TOP + SOCKH + 0.025, z + 1.27);  // separación entre celdas
+    }
+  });
+  sockPick.push(box(5.0, SOCKH - 0.8, 1.5, sockMat, SCX, TOP + (SOCKH - 0.8) / 2, SCZ - 8.15));
+  [-1, 1].forEach(s => sockPick.push(box(1.7, SOCKH - 0.8, 1.5, sockMat, SCX + s * 1.65, TOP + (SOCKH - 0.8) / 2, SCZ + 8.15)));  // muesca del pin 1
+  sockPick.push(box(5.0, 1.6, 1.0, sockMat, SCX, TOP + 0.8, SCZ));
 
   /* ---------- cables hacia el PLC / fuente ---------- */
   const pickables = [];
@@ -2062,6 +2207,7 @@ function init3D() {
   termPick.forEach(m => { m.userData.ch = 3; m.userData.block = 'mod'; pickables.push(m); });
   meshesOf('LM2596').concat(meshesOf('J5')).forEach(m => { m.userData.block = 'pwr'; pickables.push(m); });
   espPick.forEach(m => { m.userData.block = 'esp'; pickables.push(m); });
+  sockPick.forEach(m => { m.userData.block = 'ana'; pickables.push(m); });
   meshesOf('U2').concat(meshesOf('U3')).forEach(m => { m.userData.block = 'ana'; pickables.push(m); });
 
   /* ---------- ondas BLE ---------- */

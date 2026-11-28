@@ -1,5 +1,16 @@
 # Historial de cambios
 
+## [2.2] · 2026-11-28
+
+### Cambiado
+- **Transmisor 4–20 mA** rehecho según la placa armada: componentes SMD con pads estañados, IC2 SOIC-14, Q1, regulador DPAK, diodo, LED *Power*, trimpots 3296W con marca W104, pistas y serigrafía (电压转电流模块, GND · IN+, GND · OUT · VCC).
+- **Capacitor grande (C2)**: cuerpo moldeado café rojizo, brillante y con bordes redondeados, sobre patas largas.
+
+### Agregado
+- **Bandas de color** en las 12 resistencias según su valor (10 k, 1 k, 4.7 k, 6.8 k y 15 k); R13 con cuerpo beige de carbón.
+- Marca **104** en los tres capacitores de lenteja.
+- **Porta-integrados DIP-14** para el LM324; en la vista explotada el LM324 sale del zócalo.
+
 ## [2.1] · 2026-11-28
 
 ### Agregado

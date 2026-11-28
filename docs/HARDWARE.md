@@ -39,14 +39,15 @@ Son los mismos cuatro bloques numerados en el visor 3D de la app.
 
 ### 3 · Etapa analógica LM324
 
-- Cada PWM pasa por un **filtro RC** (constante de tiempo ≈ 0.1 s) y un amplificador del **LM324** (DIP-14) para dar un voltaje de CD estable.
+- Cada PWM pasa por un **filtro RC** (constante de tiempo ≈ 0.1 s) y un amplificador del **LM324** (DIP-14, montado en **porta-integrados** de 300 mil) para dar un voltaje de CD estable.
 - El regulador **LM7810** (TO-220) da el riel estable de esta etapa.
-- Resistencias de película metálica de precisión para fijar las ganancias.
+- Resistencias de película metálica de precisión (1 %, cinco bandas) para fijar las ganancias; R13 es de carbón (cuatro bandas).
+- Capacitores cerámicos de lenteja **104** (100 nF) de desacoplo.
 
 ### 4 · Transmisor 4–20 mA
 
-- Convertidor **V→I** (módulo verde integrado sobre la placa) alimentado por **AO3 (0–5 V)**.
-- Trimpots multivuelta **ZERO** (ajuste de 4 mA) y **SPAN** (ajuste de 20 mA).
+- Módulo convertidor voltaje → corriente (电压转电流模块, PCB verde) alimentado por **AO3 (0–5 V)**: amplificador SOIC-14 (IC2), transistor Q1, regulador DPAK, LED *Power*.
+- Trimpots multivuelta 3296W **W104** (100 kΩ): **ZERO** (ajuste de 4 mA) y **SPAN** (ajuste de 20 mA).
 - Conexión con la placa principal: **VIN / GND** de entrada y **VCC / GND** de salida con **pines soldados**.
 - La señal de corriente sale por una **clema de 1 polo** (`OUT · 4–20 mA`).
 
@@ -79,11 +80,23 @@ Es el voltaje que entrega cada salida con PWM al 100 %. La app lo usa para conve
 | Referencia | Componente |
 |---|---|
 | U1 | ESP32 NodeMCU-32S (38 pines, USB-C) en zócalos hembra 1×19 |
-| U2 | LM324N, amplificador operacional cuádruple (DIP-14) |
+| U2 | LM324N, amplificador operacional cuádruple (DIP-14) en porta-integrados DIP-14 |
 | U3 | LM7810, regulador lineal (TO-220) |
 | — | Módulo buck LM2596 |
 | — | Módulo transmisor V→I 0–5 V → 4–20 mA |
-| R1–R9, R12–R14 | Resistencias axiales de película metálica (DIN0207) |
-| C1, C3, C4 | Capacitores cerámicos de disco |
-| C2 | Capacitor de película |
+| R1–R9, R12–R14 | Resistencias axiales (DIN0207), valores abajo |
+| C1, C3, C4 | Capacitores cerámicos de lenteja 104 (100 nF) |
+| C2 | Capacitor moldeado café rojizo (el grande, junto a DAIKIN) |
 | J1, J2, J4, J5 | Borneras de tornillo 5.08 mm |
+
+## Resistencias
+
+Valores leídos de las bandas de la placa armada.
+
+| Referencia | Valor | Bandas | Tipo |
+|---|---|---|---|
+| R1, R2, R4, R6, R9, R12 | 10 kΩ | café · negro · negro · rojo · café | Película metálica 1 % |
+| R3, R8 | 1 kΩ | café · negro · negro · café · café | Película metálica 1 % |
+| R5, R7 | 4.7 kΩ | amarillo · violeta · negro · café · café | Película metálica 1 % |
+| R14 | 6.8 kΩ | azul · gris · negro · café · café | Película metálica 1 % |
+| R13 | 15 kΩ | café · verde · naranja · dorado | Carbón 5 % (cuerpo beige) |
