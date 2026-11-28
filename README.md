@@ -1,36 +1,139 @@
-# Esp32-Control-Voltage-PLC
+<div align="center">
 
-Control BLE de señales industriales **0-10 V, 0.5-4.5 V, 0-5 V y 4-20 mA** con ESP32, para pruebas con PLC.
+# PLC Signal Lab · ESP32
 
-`index.html` es una sola página lista para GitHub Pages (Web Bluetooth necesita HTTPS: Chrome en Android, Chrome / Edge en la laptop).
+**Generador de señales industriales controlado por Bluetooth LE para pruebas de PLC**
 
-## PCB integrada
+0–10 V · 0.5–4.5 V · 0–5 V · 4–20 mA
 
-| Bloque | Componentes |
+![ESP32](https://img.shields.io/badge/ESP32-NodeMCU--32S-1C1C1C?logo=espressif&logoColor=white)
+![MicroPython](https://img.shields.io/badge/firmware-MicroPython-2B2728?logo=micropython&logoColor=white)
+![Web Bluetooth](https://img.shields.io/badge/Web%20Bluetooth-Chrome%20%2F%20Edge-0097E6?logo=bluetooth&logoColor=white)
+![Three.js](https://img.shields.io/badge/3D-Three.js%20r128-D47A46?logo=threedotjs&logoColor=white)
+![KiCad](https://img.shields.io/badge/PCB-KiCad-314CB0?logo=kicad&logoColor=white)
+![GitHub Pages](https://img.shields.io/badge/deploy-GitHub%20Pages-222?logo=github)
+
+<img src="docs/img/app_oscuro.jpg" alt="Interfaz de PLC Signal Lab en modo oscuro con el visor 3D de la PCB" width="900">
+
+</div>
+
+---
+
+## Descripción
+
+**PLC Signal Lab** es una herramienta de laboratorio para probar entradas analógicas de PLC sin necesidad de sensores reales. Una **PCB integrada** con una ESP32 genera señales de voltaje y de corriente estándar de la industria, y una **aplicación web** (una sola página, sin instalación) las controla desde el celular o la laptop por **Bluetooth LE**.
+
+Con ella se puede:
+
+- Fijar con precisión cualquier valor dentro del rango de cada salida y dejarlo estable el tiempo que dure la prueba.
+- Simular fallas típicas de un transmisor de 0.5–4.5 V (cable roto, corto a Vcc) para comprobar las alarmas del PLC.
+- Calibrar cada salida contra un multímetro y guardar la corrección en la propia ESP32.
+- Llevar las salidas a un **estado seguro** con un botón de PARO o automáticamente si se pierde la conexión.
+
+## Autor
+
+**Fernando Isaí Hernández González**
+Estudiante de 5.º semestre de **Ingeniería en Mecatrónica**
+**Tecnológico de Monterrey, Campus San Luis Potosí**
+GitHub: [ferisai06](https://github.com/ferisai06)
+
+## Características
+
+| | |
 |---|---|
-| 1 · Alimentación | Bornera J5 (+24 V / GND) → módulo buck DC-DC LM2596 |
-| 2 · ESP32 BLE | ESP32 NodeMCU-32S (38 pines, USB-C) en zócalos, con `plc_ble.py`, servicio Nordic UART `ESP32-PLC` |
-| 3 · Etapa analógica | LM324 (DIP-14), regulador LM7810 (TO-220), resistencias de precisión → J1 0-10 V · J2 0.5-4.5 V · J4 0-5 V |
-| 4 · Transmisor 4-20 mA | Convertidor V→I alimentado por AO3 (0-5 V), trimpots ZERO / SPAN; VCC/GND con pines soldados y clema de 1 polo para la señal |
+| **4 salidas analógicas** | AO1 0–10 V · AO2 0.5–4.5 V · AO3 0–5 V · lazo de corriente 4–20 mA |
+| **Control BLE** | Web Bluetooth API con el servicio Nordic UART del firmware `plc_ble.py` (MicroPython) |
+| **Canal 4–20 mA** | Deslizador, valor exacto en mA o en % (`12` o `50%`), atajos 4 / 8 / 12 / 16 / 20 mA |
+| **Seguridad** | Botón PARO, estado seguro configurable al desconectarse (inmediato, 2, 5, 10 o 30 s) |
+| **Calibración** | Asistente pedido vs. medido con ajuste lineal, verificación y exportación a CSV |
+| **Simulación de fallas** | Cable roto (0 V) y corto a Vcc en la salida de 0.5–4.5 V |
+| **Pantalla encendida** | Screen Wake Lock API para que Android no corte el Bluetooth en pruebas largas |
+| **Modo demo** | Simulador de la ESP32 en el navegador para probar la interfaz sin la placa |
+| **Visor 3D** | Modelo real de la PCB (STEP de KiCad + LM2596 + ESP32), bloques numerados, vista explotada y valores en vivo |
+| **Tema claro / oscuro** | Sigue al sistema y se recuerda en el navegador |
 
-## La app
+## Capturas
 
-- Conexión por **Web Bluetooth** con el firmware MicroPython `plc_ble.py` (mismo protocolo: `S1..S3`, `E`, `R`, `C`, `X`, `K`, `M`, `D`, `GET`, `STOP`, `BYE`).
-- **Canal 4-20 mA**: deslizador, valor exacto en mA o en % (`12` o `50%`), atajos 4 / 8 / 12 / 16 / 20 mA. La corriente se fija moviendo AO3 con la calibración `I = m·V + c` que ya guarda la ESP32, así que **no hace falta cambiar el firmware**.
-- **Modo claro / oscuro** (botón sol/luna; por defecto sigue al sistema y se recuerda en el navegador).
-- **Screen Wake Lock** para que Android no corte el Bluetooth en pruebas largas.
-- **Visor 3D** con la geometría real del `.STEP` de KiCad (placa, cobre con los grabados DAIKIN / HIAPA / flama, pads, borneras, resistencias, LM324, LM7810) y de los `.STEP` del LM2596 y de la ESP32 NodeMCU-32S, con colores de la placa física. Bloques numerados con su ficha, vista explotada y valores en vivo sobre cada bornera.
+| Modo claro | Canal 4–20 mA |
+|---|---|
+| <img src="docs/img/app_claro.jpg" alt="Interfaz en modo claro" width="480"> | <img src="docs/img/canal_4_20mA.jpg" alt="Tarjeta de control del canal 4-20 mA" width="420"> |
 
-## Regenerar el modelo 3D
+| Vista superior de la PCB | Vista explotada · transmisor 4–20 mA |
+|---|---|
+| <img src="docs/img/vista_superior.jpg" alt="Vista superior del modelo 3D de la PCB" width="480"> | <img src="docs/img/vista_explotada.jpg" alt="Vista explotada con la ficha del transmisor 4-20 mA" width="420"> |
 
-Si cambias la PCB, exporta de nuevo el `.STEP` desde KiCad y:
+## Arquitectura
 
-```bash
-pip install cadquery-ocp numpy
-python tools/step2glb.py placa.step placa.glb
-python tools/step2glb.py LM2596.step lm2596.glb
-python tools/step2glb.py NodeMCU-32S.stp esp32.glb 0.1 0.6
-python tools/pack.py placa.glb pcb3d.bin pcb3d.json LM2596=lm2596.glb ESP32=esp32.glb
+```mermaid
+flowchart LR
+    subgraph Navegador["Celular / laptop (Chrome o Edge)"]
+        APP["index.html<br/>Web Bluetooth · Wake Lock · Three.js"]
+    end
+    subgraph PCB["PCB integrada"]
+        PWR["J5 +24 V → Buck LM2596"]
+        ESP["ESP32 NodeMCU-32S<br/>plc_ble.py"]
+        RC["Filtros RC"]
+        AMP["LM324 + LM7810"]
+        VI["Transmisor V→I"]
+    end
+    APP <-- "BLE · Nordic UART<br/>comandos de texto" --> ESP
+    PWR --> ESP
+    ESP -- "PWM 5 kHz<br/>GPIO25/26/27" --> RC --> AMP
+    AMP -- "AO1 0–10 V · J1" --> PLC[(PLC)]
+    AMP -- "AO2 0.5–4.5 V · J2" --> PLC
+    AMP -- "AO3 0–5 V · J4" --> PLC
+    AMP -- "AO3" --> VI -- "4–20 mA" --> PLC
 ```
 
-Luego reemplaza `PCB3D_B64` (el `.bin` en base64) y `PCB3D_MAN` (el `.json`) en `index.html`.
+La ESP32 genera tres señales PWM; cada una pasa por un filtro RC y un amplificador del LM324 para obtener un voltaje de CD estable. El transmisor V→I toma AO3 y lo convierte en un lazo de 4–20 mA, por eso **la corriente se controla moviendo AO3** con la calibración `I = m·V + c` que guarda la ESP32.
+
+Más detalle en [docs/HARDWARE.md](docs/HARDWARE.md).
+
+## Inicio rápido
+
+1. Carga `plc_ble.py` en la ESP32 con MicroPython. Aparece en Bluetooth como **`ESP32-PLC`**.
+2. Alimenta la placa con **24 V DC** en la bornera J5.
+3. Abre la página publicada en GitHub Pages desde **Chrome en Android** o **Chrome / Edge** en la laptop:
+   `https://ferisai06.github.io/Esp32-Control-Voltage-PLC/`
+4. Toca **Conectar** y elige `ESP32-PLC`.
+5. Mueve los deslizadores, usa los atajos o toca el número para escribir el valor exacto.
+
+> Web Bluetooth necesita HTTPS (GitHub Pages lo da) y no funciona en iPhone ni en Firefox. Sin la placa, usa el botón **Demo**.
+
+Guía completa, incluida la calibración: [docs/GUIA_DE_USO.md](docs/GUIA_DE_USO.md).
+
+## Documentación
+
+| Documento | Contenido |
+|---|---|
+| [docs/HARDWARE.md](docs/HARDWARE.md) | Bloques de la PCB, borneras, rangos, mapa de pines, estados seguros |
+| [docs/PROTOCOLO_BLE.md](docs/PROTOCOLO_BLE.md) | UUIDs, comandos y respuestas entre la app y el firmware |
+| [docs/GUIA_DE_USO.md](docs/GUIA_DE_USO.md) | Conexión, control de salidas, 4–20 mA, fallas, seguridad y calibración |
+| [docs/MODELO_3D.md](docs/MODELO_3D.md) | Cómo se genera el visor 3D a partir de los archivos STEP |
+| [CHANGELOG.md](CHANGELOG.md) | Historial de versiones |
+
+## Estructura del repositorio
+
+```
+Esp32-Control-Voltage-PLC/
+├── index.html          # Aplicación web completa (HTML + CSS + JS + modelo 3D incrustado)
+├── tools/
+│   ├── step2glb.py     # Tesela un .STEP y lo exporta a GLB (OpenCASCADE)
+│   └── pack.py         # Empaqueta las mallas en el formato compacto del visor
+├── docs/               # Documentación técnica y capturas
+├── CHANGELOG.md
+└── README.md
+```
+
+## Tecnologías
+
+- **Hardware:** ESP32 (NodeMCU-32S), LM324, LM7810, buck LM2596, transmisor V→I, PCB fresada diseñada en KiCad.
+- **Firmware:** MicroPython, BLE con servicio Nordic UART (NUS).
+- **App web:** HTML, CSS y JavaScript sin dependencias de compilación; Web Bluetooth API, Screen Wake Lock API, Three.js r128.
+- **Modelo 3D:** OpenCASCADE (`cadquery-ocp`) para teselar los STEP de KiCad, LM2596 y ESP32.
+
+## Despliegue
+
+El sitio se publica con **GitHub Pages** desde la rama `main` (raíz del repositorio). Cada cambio en `index.html` sobre `main` se publica en uno o dos minutos. Si el navegador muestra la versión anterior, recarga sin caché (Ctrl + Shift + R).
+
+> El firmware `plc_ble.py` no está incluido todavía en este repositorio.

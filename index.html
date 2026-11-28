@@ -8,6 +8,7 @@
 if(t!=='light'&&t!=='dark')t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';
 document.documentElement.dataset.theme=t;var m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='light'?'#DDE2E7':'#0D1117';})();</script>
 <meta name="description" content="Control por Bluetooth (BLE) de las salidas 0-10 V, 0.5-4.5 V, 0-5 V y 4-20 mA de la PCB integrada con ESP32 para pruebas con PLC.">
+<meta name="author" content="Fernando Isaí Hernández González">
 <title>PLC Signal Lab · ESP32</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230D1117'/%3E%3Cpath d='M10 40 L22 40 L28 18 L36 46 L42 30 L54 30' fill='none' stroke='%23D47A46' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -461,6 +462,9 @@ html[data-theme=light] .guide ol,html[data-theme=light] .cal-note{color:#33404c}
 html[data-theme=light] .fbtn{color:#a40e26}
 html[data-theme=light] .fbtn.okf{color:#1a7f37}
 html[data-theme=light] .fbtn.on{color:#fff}
+.credit{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line2);color:var(--muted);line-height:1.6}
+.credit b{color:var(--text)}
+.credit a{color:var(--cu)}
 </style>
 </head>
 <body data-mode="idle">
@@ -594,6 +598,7 @@ html[data-theme=light] .fbtn.on{color:#fff}
         <li>El canal <b>4-20 mA</b> fija la corriente del transmisor V→I moviendo AO3 con su calibración (<code>I = m·V + c</code>). Escribe mA o % (por ejemplo <code>12</code> o <code>50%</code>). Calíbralo en la pestaña <code>AO3 → 4-20 mA</code>.</li>
         <li>En la vista 3D toca los números <b>1-4</b> para ver cada bloque de la PCB, o usa <b>Vista explotada</b>.</li>
       </ol>
+      <p class="foot credit">Desarrollado por <b>Fernando Isaí Hernández González</b> · Ingeniería en Mecatrónica, 5.º semestre · Tecnológico de Monterrey, Campus San Luis Potosí · <a href="https://github.com/ferisai06/Esp32-Control-Voltage-PLC" target="_blank" rel="noopener">Repositorio</a></p>
       <p class="foot">24 V → LM2596 · PWM 5 kHz → filtro RC → LM324 · V→I 4-20 mA · Web Bluetooth (Chrome / Edge)</p>
     </section>
   </section>

@@ -1,0 +1,89 @@
+# Hardware · PCB integrada
+
+[← Volver al README](../README.md)
+
+La placa reúne en una sola PCB fresada (diseñada en KiCad) la alimentación, la ESP32, la etapa analógica y el transmisor de corriente. Antes eran módulos sueltos cableados.
+
+<img src="img/vista_superior.jpg" alt="Vista superior del modelo 3D de la PCB" width="760">
+
+## Datos generales
+
+| Parámetro | Valor |
+|---|---|
+| Dimensiones | ≈ 112 × 117 mm, FR4 de 1.5 mm, 4 barrenos de montaje |
+| Fabricación | Fresado en dos caras, sin antisolder |
+| Cara superior | Grabados en cobre expuesto: «DAIKIN», «HIAPA», isotipo de la flama y rótulos de borneras |
+| Cara inferior | Pistas por aislamiento en plano de cobre |
+| Alimentación | 24 V DC |
+
+## Bloques funcionales
+
+Son los mismos cuatro bloques numerados en el visor 3D de la app.
+
+### 1 · Alimentación 24 V + buck LM2596
+
+- **J5** (bornera de 2 polos): `+24` y `GND`.
+- **Módulo DC-DC LM2596** (buck ajustable, PCB azul) montado sobre pines (`IN+`, `IN-`, `OUT+`, `OUT-`). Baja el voltaje para alimentar la ESP32 y la lógica.
+
+### 2 · ESP32 NodeMCU-32S
+
+- ESP32-WROOM-32, 38 pines, USB-C, montada en **zócalos hembra** (se puede retirar para programarla).
+- Corre `plc_ble.py` (MicroPython) y se anuncia por BLE como **`ESP32-PLC`**.
+- Genera tres señales **PWM de 5 kHz**:
+
+| Salida | GPIO | Amplificador |
+|---|---|---|
+| AO1 | GPIO25 | LM324 · pin 1 |
+| AO2 | GPIO26 | LM324 · pin 7 |
+| AO3 | GPIO27 | LM324 · pin 14 |
+
+### 3 · Etapa analógica LM324
+
+- Cada PWM pasa por un **filtro RC** (constante de tiempo ≈ 0.1 s) y un amplificador del **LM324** (DIP-14) para dar un voltaje de CD estable.
+- El regulador **LM7810** (TO-220) da el riel estable de esta etapa.
+- Resistencias de película metálica de precisión para fijar las ganancias.
+
+### 4 · Transmisor 4–20 mA
+
+- Convertidor **V→I** (módulo verde integrado sobre la placa) alimentado por **AO3 (0–5 V)**.
+- Trimpots multivuelta **ZERO** (ajuste de 4 mA) y **SPAN** (ajuste de 20 mA).
+- Conexión con la placa principal: **VIN / GND** de entrada y **VCC / GND** de salida con **pines soldados**.
+- La señal de corriente sale por una **clema de 1 polo** (`OUT · 4–20 mA`).
+
+Relación ideal: `I = 3.2 · V + 4` (0 V → 4 mA, 5 V → 20 mA). La relación real se mide y se guarda en la ESP32 (ver [calibración](GUIA_DE_USO.md#calibración)).
+
+## Borneras y rangos
+
+| Bornera | Rótulo en cobre | Salida | Rango | Estado seguro |
+|---|---|---|---|---|
+| J1 | `0 - 10v` · GND / VCC | AO1 | 0 – 10 V | 0 V |
+| J2 | `0.5 - 4.5v` · GND / VCC | AO2 | 0.5 – 4.5 V | 0.5 V |
+| J4 | `NTC` · GND / SIG / VCC | AO3 (en SIG) | 0 – 5 V | 0 V |
+| Clema 1 polo | `4 - 20mA` | Lazo de corriente | 4 – 20 mA | ≈ 4 mA |
+| J5 | `+24` / `GND` | Alimentación | 24 V DC | — |
+
+En AO2 se consideran **falla baja** los valores < 0.5 V (cable roto) y **falla alta** los valores > 4.5 V (corto a Vcc), igual que en un transmisor ratiométrico real. En el lazo 4–20 mA se marca falla por debajo de 3.8 mA y por encima de 20.5 mA.
+
+## Voltaje máximo por canal (VMAX)
+
+Es el voltaje que entrega cada salida con PWM al 100 %. La app lo usa para convertir el voltaje pedido en ciclo de trabajo, y se puede medir y guardar desde la tarjeta de calibración.
+
+| Salida | VMAX de fábrica |
+|---|---|
+| AO1 | 10.29 V |
+| AO2 | 4.88 V |
+| AO3 | 5.21 V |
+
+## Lista de componentes principales
+
+| Referencia | Componente |
+|---|---|
+| U1 | ESP32 NodeMCU-32S (38 pines, USB-C) en zócalos hembra 1×19 |
+| U2 | LM324N, amplificador operacional cuádruple (DIP-14) |
+| U3 | LM7810, regulador lineal (TO-220) |
+| — | Módulo buck LM2596 |
+| — | Módulo transmisor V→I 0–5 V → 4–20 mA |
+| R1–R9, R12–R14 | Resistencias axiales de película metálica (DIN0207) |
+| C1, C3, C4 | Capacitores cerámicos de disco |
+| C2 | Capacitor de película |
+| J1, J2, J4, J5 | Borneras de tornillo 5.08 mm |
