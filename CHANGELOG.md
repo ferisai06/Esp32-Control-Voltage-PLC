@@ -1,5 +1,10 @@
 # Historial de cambios
 
+## [2.4] · 2026-11-28
+
+### Corregido
+- Colores de las 12 resistencias según el marcado del autor sobre el visor (470 Ω, 1 k, 4.7 k, 6.8 k, 10 k y 15 k). La tabla de `docs/HARDWARE.md` refleja el mapeo final.
+
 ## [2.3] · 2026-11-28
 
 ### Corregido

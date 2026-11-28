@@ -95,15 +95,15 @@ Mapeo real de la placa armada. Vista superior con las borneras (`0.5 - 4.5v`, `0
 
 | Posición | Ref. | Valor | Bandas | Cuerpo |
 |---|---|---|---|---|
-| Fila superior 1 (izquierda) | R5 | 1 kΩ | café · negro · rojo · dorado | Azul (película metálica) |
-| Fila superior 2 | R3 | 10 kΩ | café · negro · naranja · dorado | Azul |
-| Fila superior 3 | R4 | 15 kΩ | café · verde · naranja · dorado | Azul |
-| Fila superior 4 | R7 | 6.8 kΩ | café · café · negro · dorado · azul (5 bandas) | Azul |
-| Fila superior 5 | R8 | 10 kΩ | café · negro · naranja · dorado | Azul |
-| Fila superior 6 (junto al LM2596) | R9 | 1 kΩ | café · negro · rojo · dorado | Azul |
+| Fila superior 1 (izquierda) | R5 | 470 Ω | amarillo · morado · café · dorado | Azul (película metálica) |
+| Fila superior 2 | R3 | 1 kΩ | café · negro · rojo · dorado | Azul |
+| Fila superior 3 | R4 | 10 kΩ | café · negro · naranja · dorado | Azul |
+| Fila superior 4 | R7 | 4.7 kΩ | amarillo · morado · rojo · dorado | Azul |
+| Fila superior 5 | R8 | 1 kΩ | café · negro · rojo · dorado | Azul |
+| Fila superior 6 (junto al LM2596) | R9 | 10 kΩ | café · negro · naranja · dorado | Azul |
 | Vertical junto a `0.5 - 4.5v` | R2 | 10 kΩ | café · negro · naranja · dorado | Azul |
-| Horizontal, sobre el LM324 | R6 | 4.7 kΩ | amarillo · morado · rojo · dorado | Azul |
-| Vertical junto a `0 - 10v` | R1 | 4.7 kΩ | amarillo · morado · rojo · dorado | Azul |
-| Vertical a la derecha de `NTC` | R12 | 1 kΩ | café · negro · rojo · dorado | Azul |
-| Vertical bajo el LM7810 | R14 | 1 kΩ | café · negro · rojo · dorado | Azul |
-| Vertical pegada a la ESP32 | R13 | 1 kΩ | café · negro · rojo · dorado | Beige (carbón) |
+| Horizontal, sobre el LM324 | R6 | 10 kΩ | café · negro · naranja · dorado | Azul |
+| Vertical junto a `0 - 10v` | R1 | 10 kΩ | café · negro · naranja · dorado | Azul |
+| Vertical a la derecha de `NTC` | R12 | 10 kΩ | café · negro · naranja · dorado | Azul |
+| Vertical bajo el LM7810 | R14 | 6.8 kΩ | café · café · negro · dorado · azul (5 bandas) | Azul |
+| Vertical pegada a la ESP32 | R13 | 15 kΩ | café · verde · naranja · dorado | Beige (carbón) |

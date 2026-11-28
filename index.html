@@ -2012,6 +2012,7 @@ function init3D() {
   const BC = { cafe: 0x6b3e26, negro: 0x1a1a1a, rojo: 0xd62828, naranja: 0xf77f00, amarillo: 0xfcbf49, morado: 0x7b2cbf,
     verde: 0x2a9d8f, azul: 0x1d4ed8, dorado: 0xd4af37 };
   const RVAL = {
+    '470': ['amarillo', 'morado', 'cafe', 'dorado'],
     '1k': ['cafe', 'negro', 'rojo', 'dorado'],
     '4.7k': ['amarillo', 'morado', 'rojo', 'dorado'],
     '10k': ['cafe', 'negro', 'naranja', 'dorado'],
@@ -2019,10 +2020,10 @@ function init3D() {
     '6.8k': ['cafe', 'cafe', 'negro', 'dorado', 'azul'],              // única de 5 bandas
   };
   const RMAP = {
-    R5: '1k', R3: '10k', R4: '15k', R7: '6.8k', R8: '10k', R9: '1k',   // fila superior, posiciones 1 → 6
-    R2: '10k', R6: '4.7k',                                             // junto a 0.5-4.5v · horizontal
-    R1: '4.7k', R12: '1k',                                             // junto a 0-10v · derecha de NTC
-    R14: '1k', R13: '1k',                                              // bajo el LM7810 · beige junto al ESP32
+    R5: '470', R3: '1k', R4: '10k', R7: '4.7k', R8: '1k', R9: '10k',   // fila superior, posiciones 1 → 6
+    R2: '10k', R6: '10k',                                              // junto a 0.5-4.5v · horizontal
+    R1: '10k', R12: '10k',                                             // junto a 0-10v · derecha de NTC
+    R14: '6.8k', R13: '15k',                                           // bajo el LM7810 · beige junto al ESP32
   };
   const CARBON = { R13: true };                                        // única con cuerpo beige de carbón
   const bandMat = {};
