@@ -90,6 +90,18 @@ Con el campo **Modelo** vacío, la app elige sola el **Flash estable más recien
 
 La capa gratuita de Google AI Studio basta para la app: en la lista de claves debe decir **Nivel gratuito**. No configures la facturación si no quieres pagos.
 
+### Errores frecuentes de Gemini
+
+| Mensaje | Qué significa | Qué hace la app / qué hacer |
+|---|---|---|
+| `HTTP 503 · high demand` | Los servidores de ese modelo están saturados; en la capa gratuita se atiende al final | Reintenta y, en automático, pasa al siguiente Flash de tu key (p. ej. *lite*). Si todo está saturado, espera unos minutos. |
+| `tiempo de espera agotado` | Google tardó demasiado en responder (normalmente por saturación) | Igual que el 503. La app pide respuestas "sin pensar" para que sean rápidas. |
+| `HTTP 429` | Llegaste al límite gratuito por minuto o por día | Espera un poco; mientras tanto se usa el intérprete local. |
+| `HTTP 404 · no longer available` | Google retiró ese modelo | En automático cambia solo al modelo sugerido. Si lo elegiste a mano, borra el campo **Modelo**. |
+| `HTTP 400` / `HTTP 403` | Key inválida, de otro proyecto o sin permiso | Revisa la key en AI Studio o crea una nueva. |
+
+En el uso normal, cualquiera de estos errores hace que la app use el intérprete local para ese comando, así que la demo sigue funcionando.
+
 ## Seguridad y privacidad
 
 - **Las keys se guardan solo en el navegador** donde se escriben (localStorage), nunca en el repositorio. Quien comparta la computadora o el navegador podría verlas: usa keys con límite de gasto.

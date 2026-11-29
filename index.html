@@ -3524,7 +3524,7 @@ async function aiFetch(url, opt, ms) {
     }
     return await r.json();
   } catch (e) {
-    if (e.name === 'AbortError') throw new Error(L('tiempo de espera agotado', 'timed out'));
+    if (e.name === 'AbortError') { const er = new Error(L('tiempo de espera agotado', 'timed out')); er.timeout = true; throw er; }
     if (e instanceof TypeError) throw new Error(L('sin conexión con el servicio (red o permiso CORS)', 'cannot reach the service (network or CORS permission)'));
     throw e;
   } finally { clearTimeout(to); }
@@ -3556,47 +3556,84 @@ async function askOllama(text, c) {
   }, 60000);                                                      // la primera llamada carga el modelo en memoria
   return parseAIJson(j && j.message && j.message.content);
 }
-const gmRank = n => {                                            // prioridad: Flash estable más nuevo
-  const v = (n.match(/gemini-(\d+(?:\.\d+)?)/) || [0, 0])[1];
-  const bad = /(lite|image|tts|audio|live|embed|exp|preview|thinking|8b|vision|learnlm|nano)/.test(n);
-  return (/flash/.test(n) ? 1000 : 0) + (bad ? 0 : 500) + parseFloat(v) * 10;
+const gmRank = n => {                                            // prioridad: Flash estable más nuevo → Flash anterior → Flash lite
+  const v = parseFloat((n.match(/gemini-(\d+(?:\.\d+)?)/) || [0, 0])[1]);
+  const odd = /(image|tts|audio|live|embed|exp|preview|thinking|8b|vision|learnlm|nano)/.test(n);
+  return (/flash/.test(n) ? 1000 : 0) + (odd ? 0 : /lite/.test(n) ? 300 : 500) + v * 10;
 };
-async function geminiModels(key) {
+let gmCache = null;                                              // { key, list } de la sesión
+async function geminiModels(key, fresh) {
+  if (!fresh && gmCache && gmCache.key === key) return gmCache.list;
   const j = await aiFetch(`${GEMINI_API}/models?pageSize=1000`, { method: 'GET', headers: { 'x-goog-api-key': key } }, 12000);
-  return (j.models || []).filter(m => (m.supportedGenerationMethods || []).includes('generateContent'))
+  const list = (j.models || []).filter(m => (m.supportedGenerationMethods || []).includes('generateContent'))
     .map(m => m.name.replace(/^models\//, '')).filter(n => /^gemini-/.test(n)).sort((a, b) => gmRank(b) - gmRank(a));
+  gmCache = { key, list };
+  return list;
 }
 function saveGeminiAuto(c, model) {
   c.gemini.auto = model;
   const st = aiCfg(); if (st.gemini.key === c.gemini.key) { st.gemini.auto = model; store.set('ai', st); }
 }
-async function geminiCall(text, c, model, withSchema) {
-  const gen = { responseMimeType: 'application/json', temperature: 0 };
-  if (withSchema) gen.responseSchema = GEMINI_SCHEMA;
-  const j = await aiFetch(`${GEMINI_API}/models/${encodeURIComponent(model)}:generateContent`, {
-    method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': c.gemini.key },
-    body: JSON.stringify({ systemInstruction: { parts: [{ text: aiSystem() }] }, contents: [{ role: 'user', parts: [{ text }] }], generationConfig: gen }),
-  }, 20000);
-  const part = j && j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts && j.candidates[0].content.parts[0];
-  return parseAIJson(part && part.text);
-}
-async function askGemini(text, c) {
-  let model = c.gemini.model || c.gemini.auto;
-  if (!model) { const list = await geminiModels(c.gemini.key); if (!list.length) throw new Error(L('la key no tiene modelos Gemini disponibles', 'the key has no Gemini models available')); model = list[0]; saveGeminiAuto(c, model); }
-  for (let attempt = 0; attempt < 3; attempt++) {
-    try { return await geminiCall(text, c, model, true); }
-    catch (e) {
-      if (e.status === 400 && attempt === 0) { try { return await geminiCall(text, c, model, false); } catch (e2) { e = e2; } }
-      if (e.status !== 404 || c.gemini.model) throw e;            // con modelo elegido a mano no se cambia solo
-      // modelo retirado: usa el que sugiere Google o vuelve a detectar el más reciente
-      const sug = (e.detail || e.message).match(/models\/(gemini-[\w.\-]+)/g) || [];
-      const next = sug.map(x => x.replace('models/', '')).find(n => n !== model);
-      if (next) model = next;
-      else { const list = await geminiModels(c.gemini.key); const alt = list.find(n => n !== model); if (!alt) throw e; model = alt; }
-      saveGeminiAuto(c, model);
-    }
+// variantes de la petición: sin "pensar" y con esquema → sin ajuste de pensamiento → solo JSON
+const GM_VARIANTS = [{ schema: true, think: true }, { schema: true, think: false }, { schema: false, think: false }];
+async function geminiCall(text, c, model, ms) {
+  let lastErr = null;
+  for (const v of GM_VARIANTS) {
+    const gen = { responseMimeType: 'application/json', temperature: 0, maxOutputTokens: 600 };
+    if (v.schema) gen.responseSchema = GEMINI_SCHEMA;
+    if (v.think) gen.thinkingConfig = { thinkingBudget: 0 };
+    try {
+      const j = await aiFetch(`${GEMINI_API}/models/${encodeURIComponent(model)}:generateContent`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': c.gemini.key },
+        body: JSON.stringify({ systemInstruction: { parts: [{ text: aiSystem() }] }, contents: [{ role: 'user', parts: [{ text }] }], generationConfig: gen }),
+      }, ms);
+      const parts = j && j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts || [];
+      const part = parts.filter(x => x.text && !x.thought).pop();
+      return parseAIJson(part && part.text);
+    } catch (e) { lastErr = e; if (e.status !== 400) throw e; }  // 400: el modelo no acepta algún ajuste → siguiente variante
   }
-  throw new Error(L('no se encontró un modelo Gemini que responda', 'no responding Gemini model found'));
+  throw lastErr;
+}
+const gmBusy = e => e.status === 429 || e.status === 500 || e.status === 503 || e.status === 504 || e.timeout;
+async function askGemini(text, c) {
+  const t0 = performance.now(), budget = 45000;
+  let cands;
+  if (c.gemini.model) cands = [c.gemini.model];
+  else {
+    const list = await geminiModels(c.gemini.key);
+    if (!list.length) throw new Error(L('la key no tiene modelos Gemini disponibles', 'the key has no Gemini models available'));
+    const flashes = list.filter(n => /flash/.test(n));
+    cands = [...new Set([c.gemini.auto, ...(flashes.length ? flashes : list)].filter(Boolean))].slice(0, 4);
+  }
+  const tried = []; let lastErr = null;
+  for (let i = 0; i < cands.length; i++) {
+    const model = cands[i];
+    for (let rep = 0; rep < 2; rep++) {                           // un reintento si el servidor está ocupado
+      const left = budget - (performance.now() - t0);
+      if (left < 3000) break;
+      try {
+        const r = await geminiCall(text, c, model, Math.min(25000, left));
+        if (!c.gemini.model && c.gemini.auto !== model) saveGeminiAuto(c, model);
+        return r;
+      } catch (e) {
+        lastErr = e;
+        if (e.status === 401 || e.status === 403) throw e;
+        if (e.status === 404 && !c.gemini.model) {                 // modelo retirado: prueba el que sugiere Google
+          const sug = ((e.detail || e.message).match(/models\/(gemini-[\w.\-]+)/g) || []).map(x => x.replace('models/', '')).find(n => n !== model && !cands.includes(n));
+          if (sug) cands.splice(i + 1, 0, sug);
+          break;
+        }
+        if (gmBusy(e)) { if (rep === 0 && !e.timeout) { await sleep(1200); continue; } break; }
+        throw e;
+      }
+    }
+    tried.push(model);
+  }
+  if (lastErr && gmBusy(lastErr)) {
+    const err = new Error(L(`Google está saturado ahora (${tried.join(', ')}). Es temporal: intenta en unos minutos o elige otro modelo.`, `Google is overloaded right now (${tried.join(', ')}). It is temporary: try again in a few minutes or pick another model.`));
+    err.status = lastErr.status; throw err;
+  }
+  throw lastErr || new Error(L('no se encontró un modelo Gemini que responda', 'no responding Gemini model found'));
 }
 async function askAI(text, c) {
   if (c.provider === 'openrouter') return askOpenRouter(text, c);
@@ -3677,7 +3714,7 @@ OLLAMA_ORIGINS=${origin}</pre>`;
 }
 async function fillGeminiModels() {
   const k = $('#aiGmKey') ? $('#aiGmKey').value.trim() : ''; if (!k) return;
-  try { const list = await geminiModels(k); const dl = $('#aiGmList'); if (dl) dl.innerHTML = list.map(n => `<option value="${escapeHtml(n)}">`).join(''); } catch (e) { /* key inválida o sin red */ }
+  try { const list = await geminiModels(k, true); const dl = $('#aiGmList'); if (dl) dl.innerHTML = list.map(n => `<option value="${escapeHtml(n)}">`).join(''); } catch (e) { /* key inválida o sin red */ }
 }
 let orModels = null;
 async function fillOpenRouterModels() {
@@ -3716,6 +3753,7 @@ async function testAI() {
     if (c.provider === 'ollama') hint = L(' · ¿Ollama está abierto, el modelo descargado y OLLAMA_ORIGINS configurado?', ' · Is Ollama running, the model downloaded and OLLAMA_ORIGINS set?');
     if (e.status === 401 || e.status === 403) hint = L(' · revisa la key', ' · check the key');
     if (e.status === 402) hint = L(' · sin saldo en la cuenta', ' · no credit on the account');
+    if (e.status === 429) hint = L(' · llegaste al límite gratuito por minuto o por día; espera un poco', ' · free-tier per-minute or daily limit reached; wait a bit');
     renderAIDialog({ cls: 'bad', txt: '✕ ' + e.message + hint });
   }
 }

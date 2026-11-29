@@ -1,5 +1,11 @@
 # Historial de cambios
 
+## [3.1.2] · 2026-11-29
+
+### Corregido
+- **Gemini saturado (503 / tiempo de espera)**: las peticiones piden respuesta sin "pensar" (más rápidas), reintentan una vez y, en modo automático, pasan al siguiente Flash disponible de la key (p. ej. *lite*). Si todo está saturado se muestra un mensaje claro y se usa el intérprete local.
+- La prueba de conexión explica el error 429 (límite gratuito alcanzado).
+
 ## [3.1.1] · 2026-11-29
 
 ### Corregido
