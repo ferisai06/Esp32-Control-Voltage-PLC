@@ -29,7 +29,7 @@ Con ella se puede:
 - Simular fallas típicas de un transmisor de 0.5–4.5 V (cable roto, corto a Vcc) para comprobar las alarmas del PLC.
 - Calibrar cada salida contra un multímetro y guardar la corrección en la propia ESP32.
 - Llevar las salidas a un **estado seguro** con un botón de PARO o automáticamente si se pierde la conexión.
-- Dar órdenes **por voz o texto, en español o inglés** (*«Simula 3.5 bar en un sensor de 0 a 10 bar»*, *«Set 12 milliamps»*), interpretadas por **Gemini** o por un intérprete local, siempre validadas y confirmadas por una persona.
+- Dar órdenes **por voz o texto, en español o inglés** (*«Simula 3.5 bar en un sensor de 0 a 10 bar»*, *«Set 12 milliamps»*), interpretadas por la IA que prefieras (**OpenRouter** con Claude, GPT, Qwen, DeepSeek…; **Ollama** en tu computadora, o **Gemini**) o por un intérprete local, siempre validadas y confirmadas por una persona.
 - Programar **rutinas escalonadas** (subida, ida y vuelta, 5 puntos) y verlas en una **gráfica en vivo**.
 
 ## Autor
@@ -52,7 +52,8 @@ GitHub: [ferisai06](https://github.com/ferisai06)
 | **Pantalla encendida** | Screen Wake Lock API para que Android no corte el Bluetooth en pruebas largas |
 | **Modo demo** | ESP32 virtual en el navegador (firmware emulado a 5 Hz) para presentar todo sin la placa |
 | **Comandante de seguridad** | Máquina de estados con latch `SAFE_STOP → IDLE → ARMED → RUNNING`, perfiles de carga y atajos <kbd>Espacio</kbd> / <kbd>Esc</kbd> para SAFE STOP |
-| **Voz + IA** | Reconocimiento de voz y lectura (TTS) en `es-MX` / `en-US`; Gemini 2.5 Flash con esquema JSON o intérprete local; validador determinista con códigos `E_…` |
+| **Voz + IA** | Reconocimiento de voz y lectura (TTS) en `es-MX` / `en-US`; validador determinista con códigos `E_…` |
+| **Varios motores de IA** | Local (sin red), OpenRouter (una key para Claude, GPT, Qwen, DeepSeek, Llama, Gemini…), Ollama (modelo en tu computadora) o Gemini; con prueba de conexión y respaldo automático |
 | **Rutinas programables** | Inicio, final, salto, tiempo entre saltos, patrón y repetición, con vista previa, progreso, pausa y SAFE STOP |
 | **Gráfica en vivo** | Señal, objetivo y banda del perfil de los últimos 60 s |
 | **Bitácora de auditoría** | Cada comando, validación y cambio de estado, exportable a CSV |
@@ -130,7 +131,8 @@ Guía completa, incluida la calibración: [docs/GUIA_DE_USO.md](docs/GUIA_DE_USO
 | [docs/HARDWARE.md](docs/HARDWARE.md) | Bloques de la PCB, borneras, rangos, mapa de pines, estados seguros |
 | [docs/PROTOCOLO_BLE.md](docs/PROTOCOLO_BLE.md) | UUIDs, comandos y respuestas entre la app y el firmware |
 | [docs/GUIA_DE_USO.md](docs/GUIA_DE_USO.md) | Conexión, control de salidas, 4–20 mA, fallas, seguridad y calibración |
-| [docs/COMANDANTE_IA.md](docs/COMANDANTE_IA.md) | Máquina de estados, perfiles, validador, voz, Gemini, rutinas, gráfica y bitácora |
+| [docs/COMANDANTE_IA.md](docs/COMANDANTE_IA.md) | Máquina de estados, perfiles, validador, voz, rutinas, gráfica y bitácora |
+| [docs/MOTORES_IA.md](docs/MOTORES_IA.md) | Cómo configurar OpenRouter, Ollama o Gemini, y qué hace el intérprete local |
 | [docs/MODELO_3D.md](docs/MODELO_3D.md) | Cómo se genera el visor 3D a partir de los archivos STEP |
 | [CHANGELOG.md](CHANGELOG.md) | Historial de versiones |
 
@@ -152,7 +154,7 @@ Esp32-Control-Voltage-PLC/
 - **Hardware:** ESP32 (NodeMCU-32S), LM324 en porta-integrados, LM7810, buck LM2596, transmisor V→I, PCB fresada diseñada en KiCad.
 - **Firmware:** MicroPython, BLE con servicio Nordic UART (NUS).
 - **App web:** HTML, CSS y JavaScript sin dependencias de compilación; Web Bluetooth API, Screen Wake Lock API, Web Speech API (reconocimiento y síntesis), Three.js r128.
-- **IA:** Gemini 2.5 Flash con salida JSON estructurada (opcional, con la API key del usuario) e intérprete local determinista.
+- **IA:** OpenRouter, Ollama o Gemini con salida JSON estructurada (opcional, con la key del usuario) e intérprete local determinista de respaldo.
 - **Modelo 3D:** OpenCASCADE (`cadquery-ocp`) para teselar los STEP de KiCad, LM2596 y ESP32.
 
 ## Despliegue

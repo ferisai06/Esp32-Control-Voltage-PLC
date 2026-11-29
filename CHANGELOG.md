@@ -1,5 +1,16 @@
 # Historial de cambios
 
+## [3.1] · 2026-11-29
+
+### Agregado
+- **Varios motores de IA** para el comandante por voz: *Local* (sin red), **OpenRouter** (una key para Claude, GPT, Qwen, DeepSeek, Llama, Gemini, Mistral…; lista de modelos en vivo, marca los gratuitos), **Ollama** (modelo en la propia computadora, lista de modelos instalados) y Gemini.
+- Diálogo **Motor de IA** con prueba de conexión, mensajes de diagnóstico y la línea `OLLAMA_ORIGINS` lista para copiar.
+- Respaldo automático al intérprete local si el motor falla, anotado en la bitácora; la bitácora y la tarjeta de confirmación muestran qué motor interpretó cada comando.
+- Guía `docs/MOTORES_IA.md`.
+
+### Cambiado
+- La key de Gemini de la versión anterior se migra sola a la nueva configuración.
+
 ## [3.0] · 2026-11-28
 
 ### Agregado

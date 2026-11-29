@@ -6,13 +6,13 @@
 
 ## Principio de diseño
 
-**La IA nunca actúa directamente sobre el hardware.** Cualquier comando, venga de la voz, del texto, de un preset o de Gemini, recorre la misma cadena determinista:
+**La IA nunca actúa directamente sobre el hardware.** Cualquier comando, venga de la voz, del texto, de un preset o de cualquier motor de IA, recorre la misma cadena determinista:
 
 ```mermaid
 flowchart LR
-    V["Voz / texto / preset"] --> I{"¿API key?"}
-    I -- sí --> G["Gemini 2.5 Flash<br/>JSON con esquema"]
-    I -- no / falla --> P["Intérprete local<br/>(regex ES/EN)"]
+    V["Voz / texto / preset"] --> I{"Motor elegido"}
+    I -- "OpenRouter / Ollama / Gemini" --> G["IA externa o local<br/>JSON con esquema"]
+    I -- "Local o si falla" --> P["Intérprete local<br/>(regex ES/EN)"]
     G --> J["JSON: intent + valores"]
     P --> J
     J -- "stop" --> X["SAFE_STOP inmediato"]
@@ -23,7 +23,7 @@ flowchart LR
     H -- "humano confirma<br/>(solo en ARMADO)" --> R["Revalidación → S1/S2/S3 por BLE"]
 ```
 
-- Gemini solo devuelve un JSON con `intent` (`set_output`, `run_routine`, `stop` o `unknown`). No calcula voltajes ni corrientes.
+- La IA solo devuelve un JSON con `intent` (`set_output`, `run_routine`, `stop` o `unknown`). No calcula voltajes ni corrientes.
 - El código convierte las unidades a enteros (mV o µA), valida contra el perfil declarado y muestra el resultado.
 - Antes de ejecutar pide una confirmación humana en pantalla y vuelve a validar.
 - La única excepción es **`stop`**, que ejecuta `SAFE_STOP` al instante.
@@ -98,12 +98,17 @@ Ejemplo: *«Simula 3.5 bar en un sensor de 0 a 10 bar»* en el perfil 0–10 V �
 - **En el visor 3D** la etapa activa (LM324 o transmisor) se resalta en azul, con una etiqueta flotante del paso actual.
 - **Por voz:** *«Haz una rutina de 3 a 7 volts con saltos de 0.5 volts cada 2 segundos»* o *«Run a step routine from 3 to 7 volts in 0.5 V steps every 2 seconds»* llenan el formulario y piden confirmación.
 
-## Gemini
+## Motores de IA
 
-- **Modelo:** `gemini-2.5-flash` vía `generativelanguage.googleapis.com`, con `responseMimeType: application/json`, `responseSchema` y `temperature: 0`.
-- **Prompt:** acepta comandos en español o inglés en cualquier momento y devuelve `rationale` en el idioma activo de la interfaz.
-- **API key:** se configura con el botón de llave de la barra superior y se guarda **solo en este navegador** (localStorage). Con key, el texto de cada comando se envía a Google.
-- **Respaldo:** sin key, o si Gemini no responde, se usa el **intérprete local determinista** (expresiones regulares en ES/EN), que entiende valores con unidad, rangos de sensor, rutinas y paros.
+El motor que interpreta los comandos se elige con el botón de **llave** de la barra superior:
+- **Local:** reglas dentro de la página; sin red ni cuenta.
+- **OpenRouter:** una key para Claude, GPT, Qwen, DeepSeek, Llama, Gemini…
+- **Ollama:** modelo en tu propia computadora; gratis y sin internet.
+- **Gemini:** Google `gemini-2.5-flash`.
+
+Todos usan el mismo prompt (acepta español o inglés y devuelve `rationale` en el idioma activo) y el mismo esquema JSON, con `temperature: 0`.
+
+Si el motor falla, la app pasa al intérprete local y lo anota en la bitácora. Guía de configuración paso a paso: **[MOTORES_IA.md](MOTORES_IA.md)**.
 
 Esquema de respuesta:
 

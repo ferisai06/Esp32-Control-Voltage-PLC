@@ -32,7 +32,7 @@ La app arranca en **PARO SEGURO** (`SAFE_STOP`): ninguna salida se mueve, ni man
 
 - **Hablar:** toca el micrófono y di el comando. **Escribir:** escríbelo y pulsa **Interpretar** o Enter.
 - **Idioma:** se aceptan comandos en español o inglés; el reconocimiento usa el idioma activo (`ES | EN` en la barra superior).
-- **Gemini:** pon tu API key con el botón de llave para usarlo. Sin key se usa el intérprete local.
+- **Motor de IA:** con el botón de llave eliges *Local*, *OpenRouter*, *Ollama* o *Gemini* y pruebas la conexión. Si el motor falla, la app usa el intérprete local. Pasos en [MOTORES_IA.md](MOTORES_IA.md).
 - **Confirmación:** la tarjeta muestra el valor calculado, el porcentaje, el canal y el entero que se enviará, y la app lo lee en voz alta. Pulsa **Confirmar** (solo en ARMADO).
 - **Bloqueos:** si el comando excede el perfil, la tarjeta muestra **BLOQUEADO** con su código (`E_OUT_OF_RANGE`, `E_PROFILE_MISMATCH`, …).
 - **Presets:** los tres botones *Demo* prueban la IA sin hablar.

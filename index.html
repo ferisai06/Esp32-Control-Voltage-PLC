@@ -594,6 +594,20 @@ dialog.keydlg p{margin:0 0 12px;font-size:13px;color:var(--muted);line-height:1.
 dialog.keydlg a{color:var(--cu)}
 dialog.keydlg input{width:100%;height:42px;padding:0 12px;border-radius:10px;border:1px solid var(--line2);background:#0D1117;font:600 14px var(--mono);outline:none}
 .kd-act{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+dialog.keydlg{width:min(520px,calc(100% - 28px))}
+.kd-tabs{margin:2px 0 12px;width:100%;justify-content:flex-start}
+.kd-tabs button{flex:1}
+.kd-f{display:block;margin-top:10px}
+.kd-f span{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
+.kd-quick{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.kd-quick .chip{height:28px;font-family:var(--ui)}
+.kd-hint,.kd-priv{display:block;margin-top:8px;font-size:11.5px;color:var(--dim);line-height:1.45}
+.kd-code{margin:10px 0 0;padding:9px 11px;border-radius:10px;background:#0D1117;border:1px solid var(--line);font:600 12px/1.6 var(--mono);color:#9fd6f5;white-space:pre-wrap;word-break:break-all}
+.kd-status{min-height:18px;margin-top:10px;font:600 12.5px/1.45 var(--mono);color:var(--muted)}
+.kd-status.live{color:#9fd6f5} .kd-status.ok{color:#aff5b4} .kd-status.warn{color:#f2d58a} .kd-status.bad{color:#ffb4ad}
+#aiEngine{cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
+html[data-theme=light] .kd-code{background:#F7F8FA;color:#005f99}
+html[data-theme=light] .kd-status.ok{color:#1a7f37} html[data-theme=light] .kd-status.bad{color:#cf222e} html[data-theme=light] .kd-status.warn{color:#7d5600} html[data-theme=light] .kd-status.live{color:#005f99}
 
 html[data-theme=light] .ai-input input,html[data-theme=light] .rt-in,html[data-theme=light] .rt-preview,html[data-theme=light] .audit-list,html[data-theme=light] dialog.keydlg input{background:#F7F8FA}
 html[data-theme=light] .rt-bar{background:#d2d8de}
@@ -618,7 +632,7 @@ html[data-theme=light] .lab-flow span.on,html[data-theme=light] .lang button.on{
   <div class="pill" id="pill" data-s="idle"><i></i><span id="pillTxt">Sin conexión</span></div>
   <button class="labchip" id="labChip" type="button" data-s="SAFE_STOP" title="Estado del comandante de seguridad"><i></i><span>PARO SEGURO</span></button>
   <div class="lang" id="langSw" role="group" aria-label="Idioma"><button type="button" data-l="es">ES</button><button type="button" data-l="en">EN</button></div>
-  <button class="btn ghost icon" id="btnKey" type="button" aria-label="API key de Gemini" title="API key de Gemini"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/></svg></button>
+  <button class="btn ghost icon" id="btnKey" type="button" aria-label="Motor de IA" title="Motor de IA (local, OpenRouter, Ollama, Gemini)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/></svg></button>
   <button class="btn ghost icon" id="btnTheme" type="button" aria-label="Cambiar a modo claro" title="Modo claro / oscuro"><svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
   <button class="btn ghost" id="btnDemo" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 5v14l11-7z" stroke-linejoin="round"/></svg><span>Demo</span></button>
   <button class="btn primary" id="btnConn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7l10 10-5 5V2l5 5L7 17"/></svg><span>Conectar</span></button>
@@ -826,12 +840,7 @@ html[data-theme=light] .lab-flow span.on,html[data-theme=light] .lang button.on{
 
 <button class="estop" id="estop" type="button" aria-label="Paro: llevar todas las salidas a estado seguro">PARO</button>
 <div class="toasts" id="toasts"></div>
-<dialog class="keydlg" id="keyDlg">
-  <h3>API key de Gemini</h3>
-  <p data-en="Optional. With a key, commands are interpreted by &lt;b&gt;gemini-2.5-flash&lt;/b&gt;; without it, the deterministic local interpreter is used. The key is stored &lt;b&gt;only in this browser&lt;/b&gt; (localStorage) and the text of each command is sent to Google. Get one at &lt;a href=&quot;https://aistudio.google.com/app/apikey&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;Google AI Studio&lt;/a&gt;.">Opcional. Con una key, los comandos los interpreta <b>gemini-2.5-flash</b>; sin ella se usa el intérprete local determinista. La key se guarda <b>solo en este navegador</b> (localStorage) y el texto de cada comando se envía a Google. Consíguela en <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener">Google AI Studio</a>.</p>
-  <input id="keyIn" type="password" autocomplete="off" spellcheck="false" placeholder="AIza…" aria-label="API key">
-  <div class="kd-act"><button class="btn sm ghost" id="keyClear" type="button">Quitar key</button><button class="btn sm" id="keyClose" type="button">Cerrar</button><button class="btn sm primary" id="keySave" type="button">Guardar</button></div>
-</dialog>
+<dialog class="keydlg" id="keyDlg" data-noi18n></dialog>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -3179,7 +3188,7 @@ function init3D() {
    Laboratorio: comandante de seguridad, voz + IA, rutinas programables
    ---------------------------------------------------------------------
    Arquitectura determinista:
-   · La IA (Gemini) o el intérprete local SOLO proponen un JSON.
+   · La IA (OpenRouter, Ollama, Gemini) o el intérprete local SOLO proponen un JSON.
    · Este código convierte unidades a enteros (mV / µA), valida contra el
      perfil activo y pide confirmación humana. `stop` actúa al instante.
    · Máquina de estados con latch: SAFE_STOP → IDLE → ARMED → RUNNING.
@@ -3386,8 +3395,46 @@ function localParse(text) {
   return out;
 }
 
-/* ---------- Gemini (solo interpreta; nunca ejecuta) ---------- */
+/* ---------- Motores de IA (solo interpretan; nunca ejecutan) ----------
+   local      · reglas dentro de la página (sin red, siempre disponible)
+   openrouter · una key para Claude, GPT, Qwen, DeepSeek, Llama, Gemini… (internet)
+   ollama     · modelo en la propia computadora (http://localhost:11434, sin internet)
+   gemini     · Google Gemini directo (internet)
+   Cualquier respuesta pasa por el mismo validador; si el motor falla se usa el local. */
 const GEMINI_MODEL = 'gemini-2.5-flash';
+const AI_DEF = {
+  provider: 'local',
+  openrouter: { key: '', model: 'openrouter/auto' },
+  ollama: { url: 'http://localhost:11434', model: 'qwen2.5:3b' },
+  gemini: { key: '' },
+};
+function aiCfg() {
+  let c = store.get('ai', null);
+  if (!c) {                                                       // migra la key de Gemini de la versión anterior
+    c = JSON.parse(JSON.stringify(AI_DEF));
+    const old = store.get('gemini_key', '');
+    if (old) { c.gemini.key = old; c.provider = 'gemini'; }
+  }
+  for (const k of ['openrouter', 'ollama', 'gemini']) c[k] = Object.assign({}, AI_DEF[k], c[k] || {});
+  if (!['local', 'openrouter', 'ollama', 'gemini'].includes(c.provider)) c.provider = 'local';
+  return c;
+}
+const AI_NAME = { local: 'Local', openrouter: 'OpenRouter', ollama: 'Ollama', gemini: 'Gemini' };
+function aiLabel(c) {
+  c = c || aiCfg();
+  if (c.provider === 'local') return L('Intérprete local (sin IA externa)', 'Local interpreter (no external AI)');
+  if (c.provider === 'openrouter') return 'OpenRouter · ' + c.openrouter.model;
+  if (c.provider === 'ollama') return 'Ollama · ' + c.ollama.model;
+  return 'Gemini · ' + GEMINI_MODEL;
+}
+function aiReady(c) {
+  if (c.provider === 'openrouter') return !!c.openrouter.key && !!c.openrouter.model;
+  if (c.provider === 'gemini') return !!c.gemini.key;
+  if (c.provider === 'ollama') return !!c.ollama.url && !!c.ollama.model;
+  return false;
+}
+
+// esquema para Gemini (formato OpenAPI de Google)
 const GEMINI_SCHEMA = {
   type: 'OBJECT',
   properties: {
@@ -3410,38 +3457,226 @@ const GEMINI_SCHEMA = {
   },
   required: ['intent', 'rationale'],
 };
-function geminiSystem() {
+// el mismo esquema en JSON Schema estándar (OpenRouter / Ollama)
+const nul = t => ({ type: [t, 'null'] });
+const JSON_SCHEMA = {
+  type: 'object', additionalProperties: false,
+  properties: {
+    intent: { type: 'string', enum: ['set_output', 'run_routine', 'stop', 'unknown'] },
+    value: nul('number'), unit: nul('string'), sensor_min: nul('number'), sensor_max: nul('number'), sensor_unit: nul('string'),
+    profile_hint: { type: ['string', 'null'], enum: ['0-10V', '0-5V', '0.5-4.5V', '4-20mA', null] },
+    routine: {
+      type: ['object', 'null'], additionalProperties: false,
+      properties: { start: nul('number'), end: nul('number'), step: nul('number'), dwell_s: nul('number'),
+        pattern: { type: 'string', enum: ['ramp_up', 'up_down', 'five_point'] }, loop: { type: 'boolean' }, unit: nul('string') },
+      required: ['start', 'end', 'step', 'dwell_s', 'pattern', 'loop', 'unit'],
+    },
+    rationale: { type: 'string' },
+  },
+  required: ['intent', 'value', 'unit', 'sensor_min', 'sensor_max', 'sensor_unit', 'profile_hint', 'routine', 'rationale'],
+};
+function aiSystem() {
   const p = LAB.prof;
   return `You are the command interpreter of "PLC Signal Lab", an ESP32 industrial signal generator (0-10 V, 0-5 V, 0.5-4.5 V outputs and a 4-20 mA loop) used to test PLC analog inputs.
 Accept natural commands in Spanish OR English at any time (e.g. "Simula 3.5 bar en un sensor de 0 a 10 bar", "Haz una rutina de 3 a 7 volts con saltos de 0.5 volts cada 2 segundos", "Set 12 milliamps", "Run a step routine from 3 to 7 volts in 0.5V steps every 2 seconds", "Emergency stop", "Paro").
-Return ONLY the JSON that matches the schema. You never control hardware: deterministic code converts units, validates against the active load profile and asks a human to confirm.
+You never control hardware: deterministic code converts units, validates against the active load profile and asks a human to confirm.
 Rules:
 - intent "stop" for any stop / emergency / halt / paro / alto request.
-- intent "set_output": copy the number and unit exactly as said (V, mV, mA, uA, %, bar, psi, kPa, MPa, C, F). If the user gives a sensor/transmitter range (e.g. "sensor de 0 a 10 bar"), fill sensor_min, sensor_max and sensor_unit. Do NOT convert to volts or milliamps yourself.
+- intent "set_output": copy the number and unit as said (V, mV, mA, uA, %, bar, psi, kPa, MPa, C, F). Numbers said in words become digits ("tres punto cinco" = 3.5). "half / la mitad" = 50 %. If the user gives a sensor/transmitter range (e.g. "sensor de 0 a 10 bar"), fill sensor_min, sensor_max and sensor_unit. Do NOT convert to volts or milliamps yourself.
 - intent "run_routine": fill routine {start, end, step, dwell_s (seconds), pattern: ramp_up | up_down (ida y vuelta / histéresis) | five_point (0-25-50-75-100 %), loop (true for bucle / continuo / loop), unit}.
-- If the user mentions a load profile (e.g. "perfil 0-5 V"), set profile_hint. Never invent values that were not said; use null.
+- If the user mentions a load profile (e.g. "perfil 0-5 V"), set profile_hint to one of 0-10V, 0-5V, 0.5-4.5V, 4-20mA. Never invent values that were not said; use null.
 - intent "unknown" if the request is not about outputs, routines or stopping.
-- Write "rationale" in ${LANG === 'en' ? 'English' : 'Spanish (Mexico)'}: one short sentence explaining what you understood.
+- "rationale": one short sentence in ${LANG === 'en' ? 'English' : 'Spanish (Mexico)'} explaining what you understood.
+Answer with ONE JSON object only (no markdown, no extra text) with exactly these keys:
+{"intent":"set_output|run_routine|stop|unknown","value":number|null,"unit":string|null,"sensor_min":number|null,"sensor_max":number|null,"sensor_unit":string|null,"profile_hint":string|null,"routine":{"start":number|null,"end":number|null,"step":number|null,"dwell_s":number|null,"pattern":"ramp_up|up_down|five_point","loop":boolean,"unit":string|null}|null,"rationale":string}
 Active profile declared by the user: ${p.label} (${p.kind === 'V' ? 'voltage' : 'current'} output).`;
 }
-async function askGemini(text, key) {
-  const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 15000);
+// extrae el objeto JSON aunque el modelo lo envuelva en texto o en ```json
+function parseAIJson(txt) {
+  if (txt && typeof txt === 'object') return normAI(txt);
+  let s = String(txt || '').trim().replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/, '');
+  const a = s.indexOf('{'), b = s.lastIndexOf('}');
+  if (a < 0 || b <= a) throw new Error(L('la respuesta no trae JSON', 'the answer has no JSON'));
+  return normAI(JSON.parse(s.slice(a, b + 1)));
+}
+function normAI(o) {
+  const num = v => (v === null || v === undefined || v === '' ? null : isFinite(+v) ? +v : null);
+  const out = { intent: ['set_output', 'run_routine', 'stop', 'unknown'].includes(o.intent) ? o.intent : 'unknown', rationale: String(o.rationale || '') };
+  ['value', 'sensor_min', 'sensor_max'].forEach(k => { out[k] = num(o[k]); });
+  ['unit', 'sensor_unit', 'profile_hint'].forEach(k => { out[k] = o[k] == null ? null : String(o[k]); });
+  if (o.routine && typeof o.routine === 'object') {
+    const r = o.routine;
+    out.routine = { start: num(r.start), end: num(r.end), step: num(r.step), dwell_s: num(r.dwell_s),
+      pattern: ['ramp_up', 'up_down', 'five_point'].includes(r.pattern) ? r.pattern : 'ramp_up', loop: !!r.loop, unit: r.unit == null ? null : String(r.unit) };
+  }
+  return out;
+}
+async function aiFetch(url, opt, ms) {
+  const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), ms);
   try {
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`, {
-      method: 'POST', signal: ctl.signal,
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: geminiSystem() }] },
-        contents: [{ role: 'user', parts: [{ text }] }],
-        generationConfig: { responseMimeType: 'application/json', responseSchema: GEMINI_SCHEMA, temperature: 0 },
-      }),
-    });
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    const j = await r.json();
-    const part = j && j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts && j.candidates[0].content.parts[0];
-    if (!part || !part.text) throw new Error('respuesta vacía');
-    return JSON.parse(part.text);
+    const r = await fetch(url, Object.assign({ signal: ctl.signal }, opt));
+    if (!r.ok) {
+      let msg = 'HTTP ' + r.status;
+      try { const j = await r.json(); const m = j && (j.error && (j.error.message || j.error) || j.message); if (m) msg += ' · ' + String(m).slice(0, 140); } catch (e) {}
+      const err = new Error(msg); err.status = r.status; throw err;
+    }
+    return await r.json();
+  } catch (e) {
+    if (e.name === 'AbortError') throw new Error(L('tiempo de espera agotado', 'timed out'));
+    if (e instanceof TypeError) throw new Error(L('sin conexión con el servicio (red o permiso CORS)', 'cannot reach the service (network or CORS permission)'));
+    throw e;
   } finally { clearTimeout(to); }
+}
+async function askOpenRouter(text, c) {
+  const body = { model: c.openrouter.model, temperature: 0, max_tokens: 400,
+    messages: [{ role: 'system', content: aiSystem() }, { role: 'user', content: text }] };
+  const send = b => aiFetch('https://openrouter.ai/api/v1/chat/completions', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + c.openrouter.key, 'X-Title': 'PLC Signal Lab' },
+    body: JSON.stringify(b),
+  }, 25000);
+  let j;
+  try { j = await send(Object.assign({ response_format: { type: 'json_schema', json_schema: { name: 'plc_command', strict: true, schema: JSON_SCHEMA } } }, body)); }
+  catch (e) {
+    // algunos modelos no aceptan json_schema: se repite pidiendo JSON por instrucciones
+    if (e.status === 400 || e.status === 404 || e.status === 422) j = await send(body); else throw e;
+  }
+  const msg = j && j.choices && j.choices[0] && j.choices[0].message;
+  if (!msg) throw new Error(L('respuesta vacía', 'empty answer'));
+  return parseAIJson(msg.content);
+}
+async function askOllama(text, c) {
+  const base = c.ollama.url.replace(/\/+$/, '');
+  const j = await aiFetch(base + '/api/chat', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ model: c.ollama.model, stream: false, format: JSON_SCHEMA, options: { temperature: 0 },
+      messages: [{ role: 'system', content: aiSystem() }, { role: 'user', content: text }] }),
+  }, 60000);                                                      // la primera llamada carga el modelo en memoria
+  return parseAIJson(j && j.message && j.message.content);
+}
+async function askGemini(text, c) {
+  const j = await aiFetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': c.gemini.key },
+    body: JSON.stringify({
+      systemInstruction: { parts: [{ text: aiSystem() }] },
+      contents: [{ role: 'user', parts: [{ text }] }],
+      generationConfig: { responseMimeType: 'application/json', responseSchema: GEMINI_SCHEMA, temperature: 0 },
+    }),
+  }, 20000);
+  const part = j && j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts && j.candidates[0].content.parts[0];
+  return parseAIJson(part && part.text);
+}
+async function askAI(text, c) {
+  if (c.provider === 'openrouter') return askOpenRouter(text, c);
+  if (c.provider === 'ollama') return askOllama(text, c);
+  if (c.provider === 'gemini') return askGemini(text, c);
+  throw new Error('local');
+}
+
+/* ---------- diálogo "Motor de IA" ---------- */
+let aiDraft = null;
+function openAIDialog() {
+  aiDraft = aiCfg();
+  renderAIDialog();
+  const dlg = $('#keyDlg'); if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+}
+function readAIDialog() {
+  const d = aiDraft, v = id => { const e = document.getElementById(id); return e ? e.value.trim() : ''; };
+  if (d.provider === 'openrouter') { d.openrouter.key = v('aiOrKey'); d.openrouter.model = v('aiOrModel') || AI_DEF.openrouter.model; }
+  if (d.provider === 'ollama') { d.ollama.url = v('aiOlUrl') || AI_DEF.ollama.url; d.ollama.model = v('aiOlModel') || AI_DEF.ollama.model; }
+  if (d.provider === 'gemini') d.gemini.key = v('aiGmKey');
+}
+function renderAIDialog(status) {
+  const d = aiDraft, dlg = $('#keyDlg');
+  const tab = (id, label) => `<button type="button" data-p="${id}" class="${d.provider === id ? 'on' : ''}">${label}</button>`;
+  const origin = location.origin && location.origin !== 'null' ? location.origin : 'https://ferisai06.github.io';
+  let body = '';
+  if (d.provider === 'local') body = `<p>${L('Usa las reglas que vienen dentro de la página: no necesita internet ni cuenta. Entiende frases con número y unidad («pon 12 miliamperios», «3.5 bar en un sensor de 0 a 10 bar»), rutinas y paros. Para frases libres o números dichos con palabras, elige una IA.',
+    'Uses the rules built into the page: no internet or account needed. It understands phrases with a number and unit ("set 12 milliamps", "3.5 bar on a 0 to 10 bar sensor"), routines and stops. For free phrasing or numbers said in words, pick an AI.')}</p>`;
+  if (d.provider === 'openrouter') body = `<p>${L('Una sola key para elegir entre Claude, GPT, Qwen, DeepSeek, Llama, Gemini y más. Se paga por uso (fracciones de centavo por comando) y hay modelos gratuitos con límite.',
+    'One key to choose among Claude, GPT, Qwen, DeepSeek, Llama, Gemini and more. Pay per use (fractions of a cent per command); some models are free with limits.')} <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">${L('Crear key', 'Create key')}</a></p>
+    <label class="kd-f"><span>API key</span><input id="aiOrKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-or-…" value="${escapeHtml(d.openrouter.key)}"></label>
+    <label class="kd-f"><span>${L('Modelo', 'Model')}</span><input id="aiOrModel" type="text" autocomplete="off" spellcheck="false" list="aiOrList" value="${escapeHtml(d.openrouter.model)}"></label>
+    <datalist id="aiOrList"></datalist>
+    <div class="kd-quick">${[['openrouter/auto', 'auto'], ['anthropic/', 'Claude'], ['openai/', 'GPT'], ['qwen/', 'Qwen'], ['deepseek/', 'DeepSeek'], ['google/', 'Gemini'], ['meta-llama/', 'Llama'], ['mistralai/', 'Mistral']].map(([m, t]) => `<button type="button" class="chip" data-m="${m}">${t}</button>`).join('')}</div>
+    <small class="kd-hint">${L('Toca una familia y elige el modelo en la lista (o escribe su nombre). «auto» deja que OpenRouter elija.', 'Tap a family and pick the model from the list (or type its name). "auto" lets OpenRouter choose.')}</small>`;
+  if (d.provider === 'ollama') body = `<p>${L('La IA corre en esta computadora: gratis, privada y sin internet. Instala Ollama, descarga un modelo y permite esta página una sola vez (pasos en la documentación). No funciona desde el celular.',
+    'The AI runs on this computer: free, private and offline. Install Ollama, download a model and allow this page once (steps in the docs). It does not work from a phone.')} <a href="https://github.com/ferisai06/Esp32-Control-Voltage-PLC/blob/main/docs/MOTORES_IA.md#ollama" target="_blank" rel="noopener">${L('Ver pasos', 'See steps')}</a></p>
+    <label class="kd-f"><span>${L('Dirección', 'Address')}</span><input id="aiOlUrl" type="text" autocomplete="off" spellcheck="false" value="${escapeHtml(d.ollama.url)}"></label>
+    <label class="kd-f"><span>${L('Modelo', 'Model')}</span><input id="aiOlModel" type="text" autocomplete="off" spellcheck="false" list="aiOlList" value="${escapeHtml(d.ollama.model)}"></label>
+    <datalist id="aiOlList"></datalist>
+    <pre class="kd-code">ollama pull qwen2.5:3b
+OLLAMA_ORIGINS=${origin}</pre>`;
+  if (d.provider === 'gemini') body = `<p>${L('Google Gemini (gemini-2.5-flash) directo, con respuesta JSON estructurada.', 'Google Gemini (gemini-2.5-flash) directly, with structured JSON output.')} <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener">${L('Crear key', 'Create key')}</a></p>
+    <label class="kd-f"><span>API key</span><input id="aiGmKey" type="password" autocomplete="off" spellcheck="false" placeholder="AIza…" value="${escapeHtml(d.gemini.key)}"></label>`;
+  const priv = d.provider === 'local' ? '' : d.provider === 'ollama'
+    ? L('El texto de cada comando se queda en esta computadora.', 'The text of each command stays on this computer.')
+    : L('La key se guarda solo en este navegador y el texto de cada comando se envía al proveedor. Si el proveedor falla, la app usa el intérprete local.', 'The key is stored only in this browser and the text of each command is sent to the provider. If the provider fails, the app uses the local interpreter.');
+  dlg.innerHTML = `<h3>${L('Motor de IA', 'AI engine')}</h3>
+    <div class="seg kd-tabs">${tab('local', L('Local', 'Local'))}${tab('openrouter', 'OpenRouter')}${tab('ollama', 'Ollama')}${tab('gemini', 'Gemini')}</div>
+    <div class="kd-body">${body}</div>
+    ${priv ? `<small class="kd-priv">${priv}</small>` : ''}
+    <div class="kd-status ${status ? status.cls : ''}" id="aiStatus">${status ? escapeHtml(status.txt) : ''}</div>
+    <div class="kd-act">
+      ${d.provider !== 'local' ? `<button class="btn sm" id="aiTest" type="button">${L('Probar conexión', 'Test connection')}</button>` : ''}
+      <button class="btn sm ghost" id="aiClose" type="button">${L('Cerrar', 'Close')}</button>
+      <button class="btn sm primary" id="aiSave" type="button">${L('Guardar', 'Save')}</button>
+    </div>`;
+  $$('.kd-tabs button', dlg).forEach(b => b.addEventListener('click', () => { readAIDialog(); aiDraft.provider = b.dataset.p; renderAIDialog(); }));
+  $$('.kd-quick .chip', dlg).forEach(b => b.addEventListener('click', () => {
+    const inp = $('#aiOrModel'); inp.value = b.dataset.m; inp.focus();
+    if (b.dataset.m.endsWith('/')) { try { inp.showPicker && inp.showPicker(); } catch (er) {} }
+  }));
+  $('#aiClose').addEventListener('click', () => dlg.close());
+  $('#aiSave').addEventListener('click', () => {
+    readAIDialog(); store.set('ai', aiDraft); dlg.close(); renderLab();
+    const c = aiCfg();
+    if (c.provider !== 'local' && !aiReady(c)) toast(L('Falta la key o el modelo: mientras tanto se usa el intérprete local.', 'Key or model missing: the local interpreter is used meanwhile.'), 'warn', 4000);
+    else toast(L('Motor de IA: ', 'AI engine: ') + aiLabel(c), 'ok');
+    audit('state', 'Motor de IA → ' + aiLabel(c), 'AI engine → ' + aiLabel(c), { src: 'ui' });
+  });
+  const tb = $('#aiTest'); if (tb) tb.addEventListener('click', testAI);
+  if (d.provider === 'openrouter') fillOpenRouterModels();
+  if (d.provider === 'ollama') fillOllamaModels();
+}
+let orModels = null;
+async function fillOpenRouterModels() {
+  try {
+    if (!orModels) {
+      const j = await aiFetch('https://openrouter.ai/api/v1/models', { method: 'GET' }, 12000);
+      orModels = (j.data || []).map(m => ({ id: m.id, free: /:free$/.test(m.id) || (m.pricing && +m.pricing.prompt === 0 && +m.pricing.completion === 0) }));
+      orModels.sort((a, b) => a.id.localeCompare(b.id));
+    }
+    const dl = $('#aiOrList'); if (!dl) return;
+    dl.innerHTML = '<option value="openrouter/auto">' + orModels.map(m => `<option value="${escapeHtml(m.id)}">${m.free ? L('gratis', 'free') : ''}</option>`).join('');
+  } catch (e) { /* sin lista: se puede escribir el modelo a mano */ }
+}
+async function fillOllamaModels() {
+  try {
+    const base = ($('#aiOlUrl') ? $('#aiOlUrl').value.trim() : aiDraft.ollama.url).replace(/\/+$/, '');
+    const j = await aiFetch(base + '/api/tags', { method: 'GET' }, 4000);
+    const dl = $('#aiOlList'); if (dl) dl.innerHTML = (j.models || []).map(m => `<option value="${escapeHtml(m.name)}">`).join('');
+  } catch (e) { /* Ollama apagado o sin permiso */ }
+}
+async function testAI() {
+  readAIDialog();
+  const c = aiDraft;
+  if (!aiReady(c)) { renderAIDialog({ cls: 'bad', txt: L('Completa la key / dirección y el modelo.', 'Fill in the key / address and the model.') }); return; }
+  const st = $('#aiStatus'); st.className = 'kd-status live'; st.textContent = L('Probando…', 'Testing…');
+  const t0 = performance.now();
+  try {
+    const r = await askAI(L('Pon doce miliamperios', 'Set twelve milliamps'), c);
+    const ms = Math.round(performance.now() - t0);
+    const ok = r.intent === 'set_output' && Math.abs((r.value || 0) - 12) < 0.01;
+    renderAIDialog({ cls: ok ? 'ok' : 'warn', txt: (ok ? '✓ ' : '⚠ ') + L(`Responde en ${ms} ms · entendió: ${r.intent} ${r.value ?? ''} ${r.unit ?? ''}`, `Answers in ${ms} ms · understood: ${r.intent} ${r.value ?? ''} ${r.unit ?? ''}`)
+      + (ok ? '' : L(' (esperado: set_output 12 mA; prueba otro modelo)', ' (expected: set_output 12 mA; try another model)')) });
+  } catch (e) {
+    let hint = '';
+    if (c.provider === 'ollama') hint = L(' · ¿Ollama está abierto, el modelo descargado y OLLAMA_ORIGINS configurado?', ' · Is Ollama running, the model downloaded and OLLAMA_ORIGINS set?');
+    if (e.status === 401 || e.status === 403) hint = L(' · revisa la key', ' · check the key');
+    if (e.status === 402) hint = L(' · sin saldo en la cuenta', ' · no credit on the account');
+    renderAIDialog({ cls: 'bad', txt: '✕ ' + e.message + hint });
+  }
 }
 
 /* ---------- voz: lectura (TTS) y reconocimiento ---------- */
@@ -3601,14 +3836,16 @@ async function submitCommand(text, src) {
   text = String(text || '').trim();
   if (!text || busy) return;
   busy = true; $('#aiSend').disabled = true;
-  const key = store.get('gemini_key', '');
+  const c = aiCfg();
   let cmd = null, engine = 'local';
   try {
-    if (key) {
-      setLive(L('Consultando a Gemini…', 'Asking Gemini…'), 'live');
-      try { cmd = await askGemini(text, key); engine = 'Gemini'; }
+    if (c.provider !== 'local' && aiReady(c)) {
+      const name = AI_NAME[c.provider];
+      setLive(L(`Consultando a ${name}…`, `Asking ${name}…`), 'live');
+      try { cmd = await askAI(text, c); engine = aiLabel(c); }
       catch (e) {
-        toast(L('Gemini no respondió (' + e.message + '). Uso el intérprete local.', 'Gemini did not answer (' + e.message + '). Using the local interpreter.'), 'warn', 4200);
+        toast(L(`${name} no respondió (${e.message}). Uso el intérprete local.`, `${name} did not answer (${e.message}). Using the local interpreter.`), 'warn', 4500);
+        audit('ai', `${name} falló: ${e.message} → intérprete local`, `${name} failed: ${e.message} → local interpreter`, { src: 'sys' });
       }
     }
     if (!cmd) cmd = localParse(text);
@@ -3897,7 +4134,7 @@ function renderLab() {
   $('#hudLab').dataset.s = st; $('#hudLabTxt').textContent = stTxt(st) + ' · ' + p.label;
   $('#rtUnitInfo').textContent = L(`Perfil ${p.label} · AO${CH[p.ch].id}`, `Profile ${p.label} · AO${CH[p.ch].id}`);
   $('#liveSub').textContent = `${p.label} · AO${CH[p.ch].id} · ${S.mode === 'demo' ? L('ESP32 virtual 5 Hz', 'virtual ESP32 5 Hz') : L('estimada', 'estimated')}`;
-  $('#aiEngine').textContent = store.get('gemini_key', '') ? 'Gemini · ' + GEMINI_MODEL : L('Intérprete local (sin API key)', 'Local interpreter (no API key)');
+  $('#aiEngine').textContent = (() => { const c = aiCfg(); return c.provider !== 'local' && !aiReady(c) ? L('Local (falta configurar ', 'Local (finish setting up ') + AI_NAME[c.provider] + ')' : aiLabel(c); })();
   $('#aiTts').classList.toggle('on', LAB.tts); $('#aiTts').setAttribute('aria-pressed', LAB.tts ? 'true' : 'false');
   if (V3.ok && V3.setLab) V3.setLab({ state: st, block: p.block });
   if (LAB.pending && !$('#aiConfirm').hidden) {                    // refresca el estado de la tarjeta de confirmación
@@ -3931,12 +4168,9 @@ function buildLab() {
   $('#rtStop').addEventListener('click', () => labSafeStop('SAFE STOP desde rutinas', 'SAFE STOP from routines', 'ui'));
   $('#auditCsv').addEventListener('click', exportAudit);
   $('#auditClear').addEventListener('click', () => { if (!LAB.audit.length || !confirm(L('¿Borrar la bitácora?', 'Clear the audit log?'))) return; LAB.audit = []; store.set('audit', []); renderAudit(); });
-  // API key de Gemini (solo en este navegador)
-  const dlg = $('#keyDlg');
-  $('#btnKey').addEventListener('click', () => { $('#keyIn').value = store.get('gemini_key', ''); if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); });
-  $('#keySave').addEventListener('click', () => { store.set('gemini_key', $('#keyIn').value.trim()); dlg.close(); renderLab(); toast(store.get('gemini_key', '') ? L('API key guardada en este navegador', 'API key saved in this browser') : L('Sin API key: se usa el intérprete local', 'No API key: using the local interpreter'), 'ok'); });
-  $('#keyClear').addEventListener('click', () => { store.set('gemini_key', ''); $('#keyIn').value = ''; dlg.close(); renderLab(); });
-  $('#keyClose').addEventListener('click', () => dlg.close());
+  // motor de IA (local, OpenRouter, Ollama o Gemini); las keys se guardan solo en este navegador
+  $('#btnKey').addEventListener('click', openAIDialog);
+  $('#aiEngine').addEventListener('click', openAIDialog);
   // atajos físicos de seguridad: Escape siempre; Espacio fuera de campos de texto
   document.addEventListener('keydown', e => {
     const tg = e.target, typing = tg && (tg.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName));
@@ -3967,6 +4201,7 @@ function onLangChange() {
   const lc = LAB.lastConfirm; if (lc && !$('#aiConfirm').hidden) showConfirm(lc.cmd, lc.cmd.intent === 'stop' ? lc.v : validate(lc.cmd), lc.text, lc.engine);
   $('#cards').dataset.latched = L('PARO SEGURO activo: las salidas no se mueven hasta que pulses Rearmar en el Comandante de seguridad.', 'SAFE STOP latched: outputs will not move until you press Rearm in the Safety commander.');
   if (V3.ok && V3.setLang) V3.setLang();
+  if ($('#keyDlg').open && aiDraft) { readAIDialog(); renderAIDialog(); }
 }
 
 /* =====================================================================
