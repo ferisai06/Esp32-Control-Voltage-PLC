@@ -1,5 +1,10 @@
 # Historial de cambios
 
+## [3.1.1] · 2026-11-29
+
+### Corregido
+- **Gemini** ya no usa un modelo fijo: elige solo el Flash estable más reciente que ofrezca la key y, si Google retira el modelo (404), cambia al sugerido o vuelve a detectar el más nuevo. El diálogo permite además elegir el modelo a mano y la prueba de conexión muestra cuál respondió.
+
 ## [3.1] · 2026-11-29
 
 ### Agregado

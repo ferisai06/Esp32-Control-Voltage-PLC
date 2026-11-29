@@ -104,7 +104,7 @@ El motor que interpreta los comandos se elige con el botón de **llave** de la b
 - **Local:** reglas dentro de la página; sin red ni cuenta.
 - **OpenRouter:** una key para Claude, GPT, Qwen, DeepSeek, Llama, Gemini…
 - **Ollama:** modelo en tu propia computadora; gratis y sin internet.
-- **Gemini:** Google `gemini-2.5-flash`.
+- **Gemini:** Google, con el modelo Flash más reciente detectado automáticamente (capa gratuita de AI Studio).
 
 Todos usan el mismo prompt (acepta español o inglés y devuelve `rationale` en el idioma activo) y el mismo esquema JSON, con `temperature: 0`.
 

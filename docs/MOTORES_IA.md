@@ -83,10 +83,12 @@ Si la prueba dice *«sin conexión con el servicio»*:
 
 ## Gemini
 
-1. Crea una key en [Google AI Studio](https://aistudio.google.com/app/apikey).
+1. Crea una key en [Google AI Studio](https://aistudio.google.com/app/apikey) con **Crear clave de API**: ponle un nombre y elige o crea un proyecto.
 2. Abre **Motor de IA → Gemini**, pega la key, pulsa **Probar conexión** y luego **Guardar**.
 
-Usa `gemini-2.5-flash` con respuesta JSON estructurada.
+Con el campo **Modelo** vacío, la app elige sola el **Flash estable más reciente** que ofrezca tu key: consulta la lista de modelos de Google y descarta las variantes *lite*, *preview* o experimentales. Si Google retira ese modelo (error 404), la app usa el que Google sugiere o vuelve a detectar el más nuevo, y lo guarda. También puedes escribir o elegir un modelo a mano; en ese caso la app no lo cambia sola.
+
+La capa gratuita de Google AI Studio basta para la app: en la lista de claves debe decir **Nivel gratuito**. No configures la facturación si no quieres pagos.
 
 ## Seguridad y privacidad
 

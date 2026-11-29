@@ -3401,12 +3401,13 @@ function localParse(text) {
    ollama     · modelo en la propia computadora (http://localhost:11434, sin internet)
    gemini     · Google Gemini directo (internet)
    Cualquier respuesta pasa por el mismo validador; si el motor falla se usa el local. */
-const GEMINI_MODEL = 'gemini-2.5-flash';
+// Gemini: el modelo se elige solo (el Flash estable más reciente que ofrezca la key), porque Google retira modelos con el tiempo
+const GEMINI_API = 'https://generativelanguage.googleapis.com/v1beta';
 const AI_DEF = {
   provider: 'local',
   openrouter: { key: '', model: 'openrouter/auto' },
   ollama: { url: 'http://localhost:11434', model: 'qwen2.5:3b' },
-  gemini: { key: '' },
+  gemini: { key: '', model: '', auto: '' },          // model vacío = automático; auto = último modelo detectado
 };
 function aiCfg() {
   let c = store.get('ai', null);
@@ -3425,7 +3426,7 @@ function aiLabel(c) {
   if (c.provider === 'local') return L('Intérprete local (sin IA externa)', 'Local interpreter (no external AI)');
   if (c.provider === 'openrouter') return 'OpenRouter · ' + c.openrouter.model;
   if (c.provider === 'ollama') return 'Ollama · ' + c.ollama.model;
-  return 'Gemini · ' + GEMINI_MODEL;
+  return 'Gemini · ' + (c.gemini.model || c.gemini.auto || L('automático', 'automatic'));
 }
 function aiReady(c) {
   if (c.provider === 'openrouter') return !!c.openrouter.key && !!c.openrouter.model;
@@ -3517,8 +3518,9 @@ async function aiFetch(url, opt, ms) {
     const r = await fetch(url, Object.assign({ signal: ctl.signal }, opt));
     if (!r.ok) {
       let msg = 'HTTP ' + r.status;
-      try { const j = await r.json(); const m = j && (j.error && (j.error.message || j.error) || j.message); if (m) msg += ' · ' + String(m).slice(0, 140); } catch (e) {}
-      const err = new Error(msg); err.status = r.status; throw err;
+      let full = '';
+      try { const j = await r.json(); const m = j && (j.error && (j.error.message || j.error) || j.message); if (m) { full = String(m); msg += ' · ' + full.slice(0, 160); } } catch (e) {}
+      const err = new Error(msg); err.status = r.status; err.detail = full; throw err;
     }
     return await r.json();
   } catch (e) {
@@ -3554,17 +3556,47 @@ async function askOllama(text, c) {
   }, 60000);                                                      // la primera llamada carga el modelo en memoria
   return parseAIJson(j && j.message && j.message.content);
 }
-async function askGemini(text, c) {
-  const j = await aiFetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`, {
+const gmRank = n => {                                            // prioridad: Flash estable más nuevo
+  const v = (n.match(/gemini-(\d+(?:\.\d+)?)/) || [0, 0])[1];
+  const bad = /(lite|image|tts|audio|live|embed|exp|preview|thinking|8b|vision|learnlm|nano)/.test(n);
+  return (/flash/.test(n) ? 1000 : 0) + (bad ? 0 : 500) + parseFloat(v) * 10;
+};
+async function geminiModels(key) {
+  const j = await aiFetch(`${GEMINI_API}/models?pageSize=1000`, { method: 'GET', headers: { 'x-goog-api-key': key } }, 12000);
+  return (j.models || []).filter(m => (m.supportedGenerationMethods || []).includes('generateContent'))
+    .map(m => m.name.replace(/^models\//, '')).filter(n => /^gemini-/.test(n)).sort((a, b) => gmRank(b) - gmRank(a));
+}
+function saveGeminiAuto(c, model) {
+  c.gemini.auto = model;
+  const st = aiCfg(); if (st.gemini.key === c.gemini.key) { st.gemini.auto = model; store.set('ai', st); }
+}
+async function geminiCall(text, c, model, withSchema) {
+  const gen = { responseMimeType: 'application/json', temperature: 0 };
+  if (withSchema) gen.responseSchema = GEMINI_SCHEMA;
+  const j = await aiFetch(`${GEMINI_API}/models/${encodeURIComponent(model)}:generateContent`, {
     method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': c.gemini.key },
-    body: JSON.stringify({
-      systemInstruction: { parts: [{ text: aiSystem() }] },
-      contents: [{ role: 'user', parts: [{ text }] }],
-      generationConfig: { responseMimeType: 'application/json', responseSchema: GEMINI_SCHEMA, temperature: 0 },
-    }),
+    body: JSON.stringify({ systemInstruction: { parts: [{ text: aiSystem() }] }, contents: [{ role: 'user', parts: [{ text }] }], generationConfig: gen }),
   }, 20000);
   const part = j && j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts && j.candidates[0].content.parts[0];
   return parseAIJson(part && part.text);
+}
+async function askGemini(text, c) {
+  let model = c.gemini.model || c.gemini.auto;
+  if (!model) { const list = await geminiModels(c.gemini.key); if (!list.length) throw new Error(L('la key no tiene modelos Gemini disponibles', 'the key has no Gemini models available')); model = list[0]; saveGeminiAuto(c, model); }
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try { return await geminiCall(text, c, model, true); }
+    catch (e) {
+      if (e.status === 400 && attempt === 0) { try { return await geminiCall(text, c, model, false); } catch (e2) { e = e2; } }
+      if (e.status !== 404 || c.gemini.model) throw e;            // con modelo elegido a mano no se cambia solo
+      // modelo retirado: usa el que sugiere Google o vuelve a detectar el más reciente
+      const sug = (e.detail || e.message).match(/models\/(gemini-[\w.\-]+)/g) || [];
+      const next = sug.map(x => x.replace('models/', '')).find(n => n !== model);
+      if (next) model = next;
+      else { const list = await geminiModels(c.gemini.key); const alt = list.find(n => n !== model); if (!alt) throw e; model = alt; }
+      saveGeminiAuto(c, model);
+    }
+  }
+  throw new Error(L('no se encontró un modelo Gemini que responda', 'no responding Gemini model found'));
 }
 async function askAI(text, c) {
   if (c.provider === 'openrouter') return askOpenRouter(text, c);
@@ -3584,7 +3616,7 @@ function readAIDialog() {
   const d = aiDraft, v = id => { const e = document.getElementById(id); return e ? e.value.trim() : ''; };
   if (d.provider === 'openrouter') { d.openrouter.key = v('aiOrKey'); d.openrouter.model = v('aiOrModel') || AI_DEF.openrouter.model; }
   if (d.provider === 'ollama') { d.ollama.url = v('aiOlUrl') || AI_DEF.ollama.url; d.ollama.model = v('aiOlModel') || AI_DEF.ollama.model; }
-  if (d.provider === 'gemini') d.gemini.key = v('aiGmKey');
+  if (d.provider === 'gemini') { const k = v('aiGmKey'); if (k !== d.gemini.key) d.gemini.auto = ''; d.gemini.key = k; d.gemini.model = v('aiGmModel'); }
 }
 function renderAIDialog(status) {
   const d = aiDraft, dlg = $('#keyDlg');
@@ -3607,8 +3639,11 @@ function renderAIDialog(status) {
     <datalist id="aiOlList"></datalist>
     <pre class="kd-code">ollama pull qwen2.5:3b
 OLLAMA_ORIGINS=${origin}</pre>`;
-  if (d.provider === 'gemini') body = `<p>${L('Google Gemini (gemini-2.5-flash) directo, con respuesta JSON estructurada.', 'Google Gemini (gemini-2.5-flash) directly, with structured JSON output.')} <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener">${L('Crear key', 'Create key')}</a></p>
-    <label class="kd-f"><span>API key</span><input id="aiGmKey" type="password" autocomplete="off" spellcheck="false" placeholder="AIza…" value="${escapeHtml(d.gemini.key)}"></label>`;
+  if (d.provider === 'gemini') body = `<p>${L('Google Gemini directo, con respuesta JSON estructurada. Funciona con la capa gratuita de Google AI Studio.', 'Google Gemini directly, with structured JSON output. Works with the Google AI Studio free tier.')} <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener">${L('Crear key', 'Create key')}</a></p>
+    <label class="kd-f"><span>API key</span><input id="aiGmKey" type="password" autocomplete="off" spellcheck="false" placeholder="AIza…" value="${escapeHtml(d.gemini.key)}"></label>
+    <label class="kd-f"><span>${L('Modelo', 'Model')}</span><input id="aiGmModel" type="text" autocomplete="off" spellcheck="false" list="aiGmList" placeholder="${escapeHtml(L('automático', 'automatic') + (d.gemini.auto ? ' · ' + d.gemini.auto : ''))}" value="${escapeHtml(d.gemini.model)}"></label>
+    <datalist id="aiGmList"></datalist>
+    <small class="kd-hint">${L('Déjalo vacío para que la app use el Flash más reciente de tu key y se adapte cuando Google retire un modelo.', 'Leave it empty so the app uses the newest Flash of your key and adapts when Google retires a model.')}</small>`;
   const priv = d.provider === 'local' ? '' : d.provider === 'ollama'
     ? L('El texto de cada comando se queda en esta computadora.', 'The text of each command stays on this computer.')
     : L('La key se guarda solo en este navegador y el texto de cada comando se envía al proveedor. Si el proveedor falla, la app usa el intérprete local.', 'The key is stored only in this browser and the text of each command is sent to the provider. If the provider fails, the app uses the local interpreter.');
@@ -3638,6 +3673,11 @@ OLLAMA_ORIGINS=${origin}</pre>`;
   const tb = $('#aiTest'); if (tb) tb.addEventListener('click', testAI);
   if (d.provider === 'openrouter') fillOpenRouterModels();
   if (d.provider === 'ollama') fillOllamaModels();
+  if (d.provider === 'gemini') fillGeminiModels();
+}
+async function fillGeminiModels() {
+  const k = $('#aiGmKey') ? $('#aiGmKey').value.trim() : ''; if (!k) return;
+  try { const list = await geminiModels(k); const dl = $('#aiGmList'); if (dl) dl.innerHTML = list.map(n => `<option value="${escapeHtml(n)}">`).join(''); } catch (e) { /* key inválida o sin red */ }
 }
 let orModels = null;
 async function fillOpenRouterModels() {
@@ -3668,7 +3708,8 @@ async function testAI() {
     const r = await askAI(L('Pon doce miliamperios', 'Set twelve milliamps'), c);
     const ms = Math.round(performance.now() - t0);
     const ok = r.intent === 'set_output' && Math.abs((r.value || 0) - 12) < 0.01;
-    renderAIDialog({ cls: ok ? 'ok' : 'warn', txt: (ok ? '✓ ' : '⚠ ') + L(`Responde en ${ms} ms · entendió: ${r.intent} ${r.value ?? ''} ${r.unit ?? ''}`, `Answers in ${ms} ms · understood: ${r.intent} ${r.value ?? ''} ${r.unit ?? ''}`)
+    const mdl = c.provider === 'gemini' ? ' · ' + (c.gemini.model || c.gemini.auto) : '';
+    renderAIDialog({ cls: ok ? 'ok' : 'warn', txt: (ok ? '✓ ' : '⚠ ') + L(`Responde en ${ms} ms${mdl} · entendió: ${r.intent} ${r.value ?? ''} ${r.unit ?? ''}`, `Answers in ${ms} ms${mdl} · understood: ${r.intent} ${r.value ?? ''} ${r.unit ?? ''}`)
       + (ok ? '' : L(' (esperado: set_output 12 mA; prueba otro modelo)', ' (expected: set_output 12 mA; try another model)')) });
   } catch (e) {
     let hint = '';
