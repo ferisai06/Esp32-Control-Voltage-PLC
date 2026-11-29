@@ -476,7 +476,7 @@ html[data-theme=light] .fbtn.on{color:#fff}
   font:700 11.5px var(--mono);letter-spacing:.06em;color:var(--muted)}
 .labchip i{width:9px;height:9px;border-radius:50%;background:#6e7681}
 .labchip[data-s=SAFE_STOP]{color:#ffb4ad;border-color:rgba(248,81,73,.55)} .labchip[data-s=SAFE_STOP] i{background:var(--bad);animation:blink .7s infinite alternate}
-.labchip[data-s=IDLE]{color:#c9d1d9} .labchip[data-s=IDLE] i{background:#8b949e}
+.labchip[data-s=IDLE]{color:#aff5b4;border-color:rgba(63,185,80,.5)} .labchip[data-s=IDLE] i{background:var(--ok)}
 .labchip[data-s=ARMED]{color:#f2d58a;border-color:rgba(227,179,65,.55)} .labchip[data-s=ARMED] i{background:var(--warn)}
 .labchip[data-s=RUNNING]{color:#9fd6f5;border-color:rgba(0,151,230,.6)} .labchip[data-s=RUNNING] i{background:var(--blue);animation:ping 1.2s infinite}
 .hud-chip.labhud[data-s=SAFE_STOP]{border-color:rgba(248,81,73,.55);color:#ffb4ad}
@@ -486,7 +486,7 @@ html[data-theme=light] .fbtn.on{color:#fff}
 
 .lab-state{--sc:var(--bad);position:relative;z-index:1;padding:13px 14px;border-radius:14px;border:1px solid color-mix(in srgb,var(--sc) 55%,transparent);
   background:linear-gradient(180deg,color-mix(in srgb,var(--sc) 14%,transparent),transparent);transition:border-color .3s,background .3s}
-.lab-state[data-s=IDLE]{--sc:#8b949e} .lab-state[data-s=ARMED]{--sc:var(--warn)} .lab-state[data-s=RUNNING]{--sc:var(--blue)}
+.lab-state[data-s=IDLE]{--sc:var(--ok)} .lab-state[data-s=ARMED]{--sc:var(--warn)} .lab-state[data-s=RUNNING]{--sc:var(--blue)}
 .ls-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .ls-badge{display:flex;align-items:center;gap:10px}
 .ls-badge i{width:14px;height:14px;border-radius:50%;background:var(--sc);box-shadow:0 0 14px var(--sc)}
@@ -630,7 +630,7 @@ html[data-theme=light] .lab-flow span.on,html[data-theme=light] .lang button.on{
   </div>
   <div class="spacer"></div>
   <div class="pill" id="pill" data-s="idle"><i></i><span id="pillTxt">Sin conexión</span></div>
-  <button class="labchip" id="labChip" type="button" data-s="SAFE_STOP" title="Estado del comandante de seguridad"><i></i><span>PARO SEGURO</span></button>
+  <button class="labchip" id="labChip" type="button" data-s="SAFE_STOP" title="Estado del comandante de seguridad"><i></i><span>PARO TOTAL</span></button>
   <div class="lang" id="langSw" role="group" aria-label="Idioma"><button type="button" data-l="es">ES</button><button type="button" data-l="en">EN</button></div>
   <button class="btn ghost icon" id="btnKey" type="button" aria-label="Motor de IA" title="Motor de IA (local, OpenRouter, Ollama, Gemini)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/></svg></button>
   <button class="btn ghost icon" id="btnTheme" type="button" aria-label="Cambiar a modo claro" title="Modo claro / oscuro"><svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
@@ -651,7 +651,7 @@ html[data-theme=light] .lab-flow span.on,html[data-theme=light] .lang button.on{
     <div class="hud">
       <div class="hud-chip"><i class="dot"></i><span id="hudDev">Sin dispositivo</span></div>
       <div class="hud-chip">FW <b id="hudFw">—</b></div>
-      <div class="hud-chip labhud" id="hudLab" data-s="SAFE_STOP"><i class="dot"></i><span id="hudLabTxt">PARO SEGURO</span></div>
+      <div class="hud-chip labhud" id="hudLab" data-s="SAFE_STOP"><i class="dot"></i><span id="hudLabTxt">PARO TOTAL</span></div>
       <div class="hud-chip" id="hudSafe">Al desconectar: seguro · 5 s</div>
     </div>
     <div class="stage-tools">
@@ -673,24 +673,23 @@ html[data-theme=light] .lab-flow span.on,html[data-theme=light] .lang button.on{
     </div>
 
     <section class="card lab" id="labCard">
-      <div class="sec-head"><h2>Comandante de seguridad</h2><span class="sub">Perfil de carga · máquina de estados con latch</span></div>
+      <div class="sec-head"><h2>Comandante de seguridad</h2><span class="sub">Salida activa · máquina de estados con latch</span></div>
       <div class="lab-state" id="labState" data-s="SAFE_STOP">
         <div class="ls-top">
-          <div class="ls-badge"><i></i><b id="labStateTxt">PARO SEGURO</b></div>
+          <div class="ls-badge"><i></i><b id="labStateTxt">PARO TOTAL</b></div>
           <div class="ls-actions">
             <button class="btn sm warnb ls-rearm" id="labRearm" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></svg><span>Rearmar</span></button>
-            <button class="btn sm primary" id="labArm" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0"/></svg><span>Armar</span></button>
-            <button class="btn sm ghost" id="labDisarm" type="button" hidden><span>Desarmar</span></button>
+            <button class="btn sm" id="labReset" type="button" title="Salidas a su mínimo: AO1 0 V · AO2 0.5 V · AO3 0 V (lazo ≈ 4 mA)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg><span>Reset (mínimos)</span></button>
           </div>
         </div>
         <p class="ls-msg" id="labStateMsg"></p>
-        <div class="lab-flow" id="labFlow"><span data-s="SAFE_STOP">SAFE_STOP</span><em>→</em><span data-s="IDLE">IDLE</span><em>→</em><span data-s="ARMED">ARMED</span><em>→</em><span data-s="RUNNING">RUNNING</span></div>
+        <div class="lab-flow" id="labFlow"><span data-s="SAFE_STOP">SAFE_STOP</span><em>→</em><span data-s="IDLE">IDLE</span><em>⇄</em><span data-s="RUNNING">RUNNING</span></div>
       </div>
       <div class="set-row lab-prof">
-        <div><b>Perfil de carga activo</b><small id="labProfInfo"></small></div>
+        <div><b>Salida activa</b><small id="labProfInfo"></small></div>
         <div class="seg" id="labProf"></div>
       </div>
-      <p class="lab-keys"><kbd>Espacio</kbd> o <kbd>Esc</kbd> = SAFE STOP inmediato desde cualquier pantalla</p>
+      <p class="lab-keys"><b>PARO</b>, <kbd>Espacio</kbd> o <kbd>Esc</kbd> = todo a 0 V al instante · <b>Reset</b> = salidas a su mínimo</p>
     </section>
 
     <section class="card ai" id="aiCard">
@@ -704,11 +703,11 @@ html[data-theme=light] .lab-flow span.on,html[data-theme=light] .lang button.on{
       <div class="ai-live" id="aiLive"></div>
       <div class="chips ai-presets" id="aiPresets"><span class="ai-pl">Demo</span>
         <button class="chip" type="button" data-p="1">3.5 bar · sensor 0–10 bar</button>
-        <button class="chip" type="button" data-p="2">Rutina 3–7 V cada 2 s</button>
-        <button class="chip" type="button" data-p="3">Bloqueo: 9 V en perfil 0–5 V</button>
+        <button class="chip" type="button" data-p="2">Rutina 3–7 V cada 2 s · salida 0–10 V</button>
+        <button class="chip" type="button" data-p="3">Bloqueo: 9 V en la salida 0–5 V</button>
       </div>
       <div class="ai-confirm" id="aiConfirm" hidden></div>
-      <p class="ai-note">La IA solo interpreta. El código convierte a enteros (mV / µA), valida contra el perfil y te pide confirmar. «Paro» actúa al instante.</p>
+      <p class="ai-note">La IA solo interpreta. El código convierte a enteros (mV / µA), valida contra la salida elegida y te pide confirmar. «Paro» y «reset» actúan al instante.</p>
     </section>
 
     <section class="card rt" id="rtCard">
@@ -728,7 +727,7 @@ html[data-theme=light] .lab-flow span.on,html[data-theme=light] .lang button.on{
       <div class="rt-actions">
         <button class="btn sm primary" id="rtRun" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 5v14l11-7z" stroke-linejoin="round"/></svg><span>Ejecutar rutina</span></button>
         <button class="btn sm" id="rtPause" type="button" disabled>Pausar</button>
-        <button class="btn sm warnb" id="rtStop" type="button">SAFE STOP</button>
+        <button class="btn sm warnb" id="rtStop" type="button">Reset</button>
       </div>
       <div class="rt-prog" id="rtProg" hidden><div class="rt-bar"><i></i></div><span id="rtProgTxt"></span></div>
     </section>
@@ -821,12 +820,13 @@ html[data-theme=light] .lab-flow span.on,html[data-theme=light] .lang button.on{
 
     <section class="card guide">
       <div class="sec-head"><h2>Guía rápida</h2></div>
-      <ol data-en="&lt;li&gt;Run &lt;code&gt;plc_ble.py&lt;/code&gt; on the ESP32 (it shows up as &lt;code&gt;ESP32-PLC&lt;/code&gt;).&lt;/li&gt;&lt;li&gt;Tap &lt;b&gt;Connect&lt;/b&gt; and pick &lt;code&gt;ESP32-PLC&lt;/code&gt; in Chrome's list, or use &lt;b&gt;Demo&lt;/b&gt; (virtual ESP32).&lt;/li&gt;&lt;li&gt;Everything starts in &lt;b&gt;SAFE STOP&lt;/b&gt;: press &lt;b&gt;Rearm&lt;/b&gt;, pick the load profile and press &lt;b&gt;Arm&lt;/b&gt; for voice commands and routines.&lt;/li&gt;&lt;li&gt;Move a slider, use the shortcuts or tap the number to type the voltage. The value stays until you change it.&lt;/li&gt;&lt;li&gt;Say or type commands in Spanish or English (&lt;code&gt;Set 12 milliamps&lt;/code&gt;, &lt;code&gt;3.5 bar on a 0 to 10 bar sensor&lt;/code&gt;). They are validated against the profile and need your confirmation.&lt;/li&gt;&lt;li&gt;&lt;b&gt;STOP&lt;/b&gt;, &lt;kbd&gt;Space&lt;/kbd&gt; or &lt;kbd&gt;Esc&lt;/kbd&gt; put AO1 0 V · AO2 0.5 V · AO3 0 V (loop ≈ 4 mA) and latch SAFE STOP.&lt;/li&gt;&lt;li&gt;The &lt;b&gt;4-20 mA&lt;/b&gt; channel sets the V→I transmitter current by moving AO3 with its calibration (&lt;code&gt;I = m·V + c&lt;/code&gt;).&lt;/li&gt;&lt;li&gt;In the 3D view tap numbers &lt;b&gt;1-4&lt;/b&gt; to see each PCB block, or use &lt;b&gt;Exploded view&lt;/b&gt;.&lt;/li&gt;">
+      <ol data-en="&lt;li&gt;Run &lt;code&gt;plc_ble.py&lt;/code&gt; on the ESP32 (it shows up as &lt;code&gt;ESP32-PLC&lt;/code&gt;).&lt;/li&gt;&lt;li&gt;Tap &lt;b&gt;Connect&lt;/b&gt; and pick &lt;code&gt;ESP32-PLC&lt;/code&gt; in Chrome's list, or use &lt;b&gt;Demo&lt;/b&gt; (virtual ESP32).&lt;/li&gt;&lt;li&gt;Everything starts in &lt;b&gt;TOTAL STOP&lt;/b&gt; (all outputs at 0 V): press &lt;b&gt;Rearm&lt;/b&gt; and the system is &lt;b&gt;IDLE&lt;/b&gt;: manual control, voice and routines work, every voice command is confirmed on screen.&lt;/li&gt;&lt;li&gt;Move a slider, use the shortcuts or tap the number to type the voltage. The value stays until you change it.&lt;/li&gt;&lt;li&gt;Say or type commands in Spanish or English (&lt;code&gt;Set 12 milliamps&lt;/code&gt;, &lt;code&gt;3.5 bar on a 0 to 10 bar sensor&lt;/code&gt;). They are validated against the profile and need your confirmation.&lt;/li&gt;&lt;li&gt;&lt;b&gt;STOP&lt;/b&gt;, &lt;kbd&gt;Space&lt;/kbd&gt; or &lt;kbd&gt;Esc&lt;/kbd&gt; put &lt;b&gt;everything at 0 V&lt;/b&gt; (AO2 included; the 4-20 mA loop stays at its ≈ 4 mA minimum) and latch until Rearm. &lt;b&gt;Reset&lt;/b&gt; sends outputs to their minimum (AO2 0.5 V) without latching.&lt;/li&gt;&lt;li&gt;Choose the output by voice: &lt;code&gt;routine from 1 to 4 volts every 2 seconds on the 0 to 5 V output&lt;/code&gt;, &lt;code&gt;set 12 milliamps&lt;/code&gt; (current output).&lt;/li&gt;&lt;li&gt;The &lt;b&gt;4-20 mA&lt;/b&gt; channel sets the V→I transmitter current by moving AO3 with its calibration (&lt;code&gt;I = m·V + c&lt;/code&gt;).&lt;/li&gt;&lt;li&gt;In the 3D view tap numbers &lt;b&gt;1-4&lt;/b&gt; to see each PCB block, or use &lt;b&gt;Exploded view&lt;/b&gt;.&lt;/li&gt;">
         <li>Corre <code>plc_ble.py</code> en la ESP32 (aparece como <code>ESP32-PLC</code>).</li>
         <li>Toca <b>Conectar</b> y elige <code>ESP32-PLC</code> en la lista de Chrome, o usa <b>Demo</b> (ESP32 virtual).</li>
-        <li>Todo arranca en <b>PARO SEGURO</b>: pulsa <b>Rearmar</b>, elige el perfil de la carga y pulsa <b>Armar</b> para usar voz y rutinas.</li>
+        <li>Todo arranca en <b>PARO TOTAL</b> (salidas en 0 V): pulsa <b>Rearmar</b> y el sistema queda <b>LISTO</b>: control manual, voz y rutinas funcionan, y cada comando de voz se confirma en pantalla.</li>
+        <li>Elige la salida por voz: <code>rutina de 1 a 4 volts cada 2 segundos en la salida de 0 a 5 V</code>, <code>pon 12 miliamperios</code> (salida de corriente).</li>
         <li>Mueve el deslizador, usa los atajos o toca el número para escribir el voltaje.</li>
-        <li>El valor se queda fijo hasta que lo cambies. <b>PARO</b>, <kbd>Espacio</kbd> o <kbd>Esc</kbd> ponen AO1 0 V · AO2 0.5 V · AO3 0 V (lazo ≈ 4 mA) y activan el latch.</li>
+        <li>El valor se queda fijo hasta que lo cambies. <b>PARO</b>, <kbd>Espacio</kbd> o <kbd>Esc</kbd> ponen <b>todo en 0 V</b> (también AO2; el lazo 4-20 mA queda en su mínimo ≈ 4 mA) y bloquean hasta Rearmar. <b>Reset</b> lleva las salidas a su mínimo (AO2 0.5 V) sin bloquear.</li>
         <li>Di o escribe comandos en español o inglés (<code>Pon 12 miliamperios</code>, <code>3.5 bar en un sensor de 0 a 10 bar</code>). Se validan contra el perfil y piden tu confirmación.</li>
         <li>El número es el voltaje <b>pedido</b>. Compruébalo con el multímetro y calibra si hace falta.</li>
         <li>El canal <b>4-20 mA</b> fija la corriente del transmisor V→I moviendo AO3 con su calibración (<code>I = m·V + c</code>). Escribe mA o % (por ejemplo <code>12</code> o <code>50%</code>). Calíbralo en la pestaña <code>AO3 → 4-20 mA</code>.</li>
@@ -901,9 +901,23 @@ const EN = {
 "Idioma": "Language",
 "Estado del comandante de seguridad": "Safety commander state",
 "PARO SEGURO": "SAFE STOP",
+"PARO TOTAL": "TOTAL STOP",
 "LISTO": "IDLE",
-"ARMADO": "ARMED",
 "EJECUTANDO": "RUNNING",
+"Salida activa · máquina de estados con latch": "Active output · latched state machine",
+"Salida activa": "Active output",
+"Reset (mínimos)": "Reset (minimums)",
+"Reset": "Reset",
+"Salidas a su mínimo: AO1 0 V · AO2 0.5 V · AO3 0 V (lazo ≈ 4 mA)": "Outputs to their minimum: AO1 0 V · AO2 0.5 V · AO3 0 V (loop ≈ 4 mA)",
+"= todo a 0 V al instante ·": "= everything to 0 V instantly ·",
+"= salidas a su mínimo": "= outputs to their minimum",
+"Rutina 3–7 V cada 2 s · salida 0–10 V": "Routine 3–7 V every 2 s · 0–10 V output",
+"Bloqueo: 9 V en la salida 0–5 V": "Block test: 9 V on the 0–5 V output",
+"La IA solo interpreta. El código convierte a enteros (mV / µA), valida contra la salida elegida y te pide confirmar. «Paro» y «reset» actúan al instante.": "The AI only interprets. The code converts to integers (mV / µA), validates against the chosen output and asks you to confirm. “Stop” and “reset” act instantly.",
+"PARO TOTAL ejecutado: todas las salidas a 0 V.": "TOTAL STOP executed: all outputs at 0 V.",
+"Reset ejecutado: salidas al mínimo.": "Reset executed: outputs to minimum.",
+"PARO TOTAL · 0 V": "TOTAL STOP · 0 V",
+"Interna → transmisor 4-20 mA": "Internal → 4-20 mA transmitter",
 "Modelo 3D de la PCB integrada": "3D model of the integrated PCB",
 "Vista explotada": "Exploded view",
 "Bloques": "Blocks",
@@ -1122,6 +1136,7 @@ const EN = {
 };
 const EN_RX = [
   [/^Bornera (J\d) · GPIO(\d+) · pin (\d+) del LM324$/, "Terminal $1 · GPIO$2 · LM324 pin $3"],
+  [/^Interna → transmisor 4-20 mA · GPIO(\d+) · pin (\d+) del LM324$/, "Internal → 4-20 mA transmitter · GPIO$1 · LM324 pin $2"],
   [/^Al desconectar: seguro · (\d+) s$/, "On disconnect: safe · $1 s"],
   [/^(\d+) en esta pestaña · (\d+) en total$/, "$1 in this tab · $2 total"],
   [/^Punto (\d+) de (\d+)$/, "Point $1 of $2"],
@@ -1243,7 +1258,7 @@ const CH = [
   { id: 2, name: '0.5 – 4.5 V', j: 'J2', gpio: 26, pin: 'pin 7', min: 0.5, max: 4.5, safe: 0.5, gmax: 5,
     color: '#E3B341', glow: 'rgba(227,179,65,.34)', presets: [0.5, 1.5, 2.5, 3.5, 4.5], cal: [0.5, 1.5, 2.5, 3.5, 4.5], vmaxDef: 4.88, faults: true,
     zones: [[0, 0.5, 'badz'], [0.5, 4.5, 'okz'], [4.5, 5, 'badz']] },
-  { id: 3, name: '0 – 5 V', j: 'J4', gpio: 27, pin: 'pin 14', min: 0, max: 5, safe: 0, gmax: 5,
+  { id: 3, name: '0 – 5 V', j: 'V→I', internal: true, gpio: 27, pin: 'pin 14', min: 0, max: 5, safe: 0, gmax: 5,
     color: '#3FB950', glow: 'rgba(63,185,80,.32)', presets: [0, 1, 2, 3, 4, 5], cal: [0, 1, 2, 3, 4, 5], vmaxDef: 5.21 },
 ];
 
@@ -1260,7 +1275,7 @@ S.mod = Object.assign({ m: 3.2, c: 4 }, store.get('mod', {}));
 const modMA = v => S.mod.m * v + S.mod.c;                       // corriente del transmisor 4-20 mA con AO3 = v
 const modFault = ma => (ma < 3.8 ? 'low' : ma > 20.5 ? 'high' : null);
 
-// enlace activo Y sin latch de PARO SEGURO: ningún comando de salida pasa sin esta compuerta
+// enlace activo Y sin latch de PARO TOTAL: ningún comando de salida pasa sin esta compuerta
 const canSend = () => (S.mode === 'connected' || S.mode === 'demo') && LAB.state !== 'SAFE_STOP';
 function outTarget(i) { const c = S.ch[i]; return c.en ? c.sp : CH[i].safe; }
 function dutyOf(i) {
@@ -1269,7 +1284,7 @@ function dutyOf(i) {
   return clamp(vc / c.vmax, 0, 1);
 }
 function faultOf(i) {
-  if (!CH[i].faults || !S.ch[i].en) return null;
+  if (!CH[i].faults || !S.ch[i].en || LAB.state === 'SAFE_STOP') return null;
   const v = S.ch[i].sp;
   if (v < 0.495) return 'low';
   if (v > 4.505) return 'high';
@@ -1343,7 +1358,7 @@ function cardHTML(d, i) {
   return `<article class="card ch" id="ch${i}" data-i="${i}" style="--c:${d.color};--cg:${d.glow};animation-delay:${0.08 * i + 0.1}s">
     <header class="ch-head">
       <div class="ch-tag">AO${d.id}</div>
-      <div class="ch-title"><b>${d.name}</b><span>Bornera ${d.j} · GPIO${d.gpio} · ${d.pin} del LM324</span></div>
+      <div class="ch-title"><b>${d.name}</b><span>${d.internal ? 'Interna → transmisor 4-20 mA' : 'Bornera ' + d.j} · GPIO${d.gpio} · ${d.pin} del LM324</span></div>
       <label class="switch" title="Encender o apagar la salida"><input type="checkbox" class="sw" checked><span class="track"><span class="knob"></span></span><em class="sw-txt">ON</em></label>
     </header>
     <div class="ch-body">
@@ -1395,7 +1410,8 @@ function renderCh(i, bump) {
 
   const f = faultOf(i);
   let st = '';
-  if (!c.en) st = `<span class="badge offb">SALIDA APAGADA → ${fmt(d.safe, 1)} V</span>`;
+  if (LAB.state === 'SAFE_STOP') st = '<span class="badge badb">PARO TOTAL · 0 V</span>';
+  else if (!c.en) st = `<span class="badge offb">SALIDA APAGADA → ${fmt(d.safe, 1)} V</span>`;
   else if (d.faults) st = f === 'low' ? '<span class="badge badb">FALLA BAJA · cable roto</span>'
                        : f === 'high' ? '<span class="badge badb">FALLA ALTA · corto a Vcc</span>'
                        : '<span class="badge okb">SEÑAL VÁLIDA</span>';
@@ -2035,7 +2051,7 @@ function renderCal() {
     $('#calAB').textContent = `a = ${c.a.toFixed(5)} · b = ${c.b >= 0 ? '+' : ''}${c.b.toFixed(4)} V`;
     if (document.activeElement !== $('#vmaxIn')) $('#vmaxIn').value = c.vmax.toFixed(3);
     $('#calCard').style.setProperty('--c', d.color);
-    $('#calNote').innerHTML = L(`Multímetro en <b>V DC</b> en la salida <b>${d.j}</b> (${d.pin} del LM324). La app pone cada voltaje, espera a que se estabilice y tú escribes lo que marca.`, `Multimeter in <b>V DC</b> on output <b>${d.j}</b> (LM324 ${d.pin}). The app sets each voltage, waits for it to settle and you type what it reads.`);
+    $('#calNote').innerHTML = d.internal ? L(`Multímetro en <b>V DC</b> en la entrada <b>VIN</b> del transmisor 4-20 mA (AO3, ${d.pin} del LM324). La app pone cada voltaje, espera a que se estabilice y tú escribes lo que marca.`, `Multimeter in <b>V DC</b> on the <b>VIN</b> input of the 4-20 mA transmitter (AO3, LM324 ${d.pin}). The app sets each voltage, waits for it to settle and you type what it reads.`) : L(`Multímetro en <b>V DC</b> en la salida <b>${d.j}</b> (${d.pin} del LM324). La app pone cada voltaje, espera a que se estabilice y tú escribes lo que marca.`, `Multimeter in <b>V DC</b> on output <b>${d.j}</b> (LM324 ${d.pin}). The app sets each voltage, waits for it to settle and you type what it reads.`);
   }
   $('#calRaw').textContent = mod ? '1 · Medir corriente' : '1 · Medir para calibrar';
   $('#calCorrLbl').textContent = mod ? 'Calibración del módulo' : 'Corrección actual';
@@ -2221,10 +2237,10 @@ function estop() {
   const b = $('#estop'); b.classList.remove('hit'); void b.offsetWidth; b.classList.add('hit');
   if (navigator.vibrate) navigator.vibrate(120);
   const had = linkUp();
-  labSafeStop('PARO de emergencia', 'Emergency STOP', 'ui');
-  toast(had ? L('PARO: AO1 0 V · AO2 0.5 V · AO3 0 V · lazo ≈ 4 mA · latch activo', 'STOP: AO1 0 V · AO2 0.5 V · AO3 0 V · loop ≈ 4 mA · latched')
-    : L('PARO SEGURO activado (sin ESP32 conectada)', 'SAFE STOP latched (no ESP32 connected)'), 'warn', 3200);
-  speak('Paro seguro activado', 'Safe stop activated');
+  labSafeStop('PARO TOTAL', 'TOTAL STOP', 'ui');
+  toast(had ? L('PARO TOTAL: AO1 0 V · AO2 0 V · AO3 0 V (lazo al mínimo ≈ 4 mA) · bloqueado hasta Rearmar', 'TOTAL STOP: AO1 0 V · AO2 0 V · AO3 0 V (loop at its ≈ 4 mA minimum) · latched until Rearm')
+    : L('PARO TOTAL activado (sin ESP32 conectada)', 'TOTAL STOP latched (no ESP32 connected)'), 'warn', 3400);
+  speak('Paro total activado', 'Total stop activated');
 }
 
 /* =====================================================================
@@ -2251,11 +2267,11 @@ const BLOCKS = [
     specs: ['BLE · NUS', 'PWM 5 kHz', 'GPIO25 · 26 · 27'] },
   { id: 'ana', n: 3, short: 'Etapa LM324', title: 'Etapa analógica LM324', sub: 'U2 LM324 en zócalo DIP-14 · U3 LM7810 · resistencias de precisión',
     box: [108, 86, 182, 151], h: 9, at: [141.5, 12, 99], part: 'u2', ch: 0,
-    html: 'Cada PWM pasa por un filtro RC y un amplificador del <b>LM324</b> (DIP-14). El <b>LM7810</b> (TO-220) regula su riel. Salidas en bornera: <b>J1 0–10 V</b>, <b>J2 0.5–4.5 V</b> y <b>J4 0–5 V</b> (SIG).',
-    specs: ['AO1 0–10 V', 'AO2 0.5–4.5 V', 'AO3 0–5 V'] },
+    html: 'Cada PWM pasa por un filtro RC y un amplificador del <b>LM324</b> (DIP-14). El <b>LM7810</b> (TO-220) regula su riel. Salidas en bornera: <b>J1 0–10 V</b> y <b>J2 0.5–4.5 V</b>. <b>AO3 (0–5 V)</b> va por dentro al transmisor 4–20 mA. <b>J4</b> (GND · SIG · VCC) es la entrada para un sensor <b>NTC</b>.',
+    specs: ['AO1 0–10 V · J1', 'AO2 0.5–4.5 V · J2', 'AO3 0–5 V → V→I', 'J4 NTC'] },
   { id: 'mod', n: 4, short: 'Transmisor 4-20 mA', title: 'Transmisor 4–20 mA', sub: 'Módulo convertidor voltaje → corriente (电压转电流模块)',
     box: [82, 92.5, 107, 153.5], h: 21, at: [94.5, 24, 116], part: 'mod', ch: 3,
-    html: 'Convierte <b>AO3 (0–5 V)</b> en un lazo de corriente <b>4–20 mA</b> para el PLC. Trimpots <b>ZERO</b> (4 mA) y <b>SPAN</b> (20 mA). VCC y GND van con pines soldados; la señal sale por su clema de 1 polo <b>4–20 mA</b>.',
+    html: 'Convierte <b>AO3 (0–5 V, interna)</b> en un lazo de corriente <b>4–20 mA</b> para el PLC. Trimpots <b>ZERO</b> (4 mA) y <b>SPAN</b> (20 mA). VCC y GND van con pines soldados; la señal sale por su clema de 1 polo <b>4–20 mA</b>.',
     specs: ['Entrada 0–5 V', 'Clema 1 polo · OUT', 'ZERO / SPAN'] },
 ];
 
@@ -2267,10 +2283,10 @@ const BLOCKS_EN = {
     html: 'Runs <code>plc_ble.py</code> and advertises as <b>ESP32-PLC</b> (Nordic UART service). Generates 5 kHz PWM on GPIO25 / 26 / 27 for the analog stage. The blue LED shows the BLE link.',
     specs: ['BLE · NUS', '5 kHz PWM', 'GPIO25 · 26 · 27'] },
   ana: { short: 'LM324 stage', title: 'LM324 analog stage', sub: 'U2 LM324 in DIP-14 socket · U3 LM7810 · precision resistors',
-    html: 'Each PWM goes through an RC filter and an <b>LM324</b> amplifier (DIP-14). The <b>LM7810</b> (TO-220) regulates its rail. Terminal outputs: <b>J1 0–10 V</b>, <b>J2 0.5–4.5 V</b> and <b>J4 0–5 V</b> (SIG).',
-    specs: ['AO1 0–10 V', 'AO2 0.5–4.5 V', 'AO3 0–5 V'] },
+    html: 'Each PWM goes through an RC filter and an <b>LM324</b> amplifier (DIP-14). The <b>LM7810</b> (TO-220) regulates its rail. Terminal outputs: <b>J1 0–10 V</b> and <b>J2 0.5–4.5 V</b>. <b>AO3 (0–5 V)</b> goes internally to the 4–20 mA transmitter. <b>J4</b> (GND · SIG · VCC) is the input for an <b>NTC</b> sensor.',
+    specs: ['AO1 0–10 V · J1', 'AO2 0.5–4.5 V · J2', 'AO3 0–5 V → V→I', 'J4 NTC'] },
   mod: { short: '4-20 mA transmitter', title: '4–20 mA transmitter', sub: 'Voltage → current converter module',
-    html: 'Converts <b>AO3 (0–5 V)</b> into a <b>4–20 mA</b> current loop for the PLC. <b>ZERO</b> (4 mA) and <b>SPAN</b> (20 mA) trimpots. VCC and GND are soldered pins; the signal leaves through its 1-pole <b>4–20 mA</b> terminal.',
+    html: 'Converts <b>AO3 (0–5 V, internal)</b> into a <b>4–20 mA</b> current loop for the PLC. <b>ZERO</b> (4 mA) and <b>SPAN</b> (20 mA) trimpots. VCC and GND are soldered pins; the signal leaves through its 1-pole <b>4–20 mA</b> terminal.',
     specs: ['0–5 V input', '1-pole terminal · OUT', 'ZERO / SPAN'] },
 };
 const bT = (b, k) => (LANG === 'en' && BLOCKS_EN[b.id] ? BLOCKS_EN[b.id][k] : b[k]);
@@ -2749,9 +2765,10 @@ function init3D() {
   };
   const chTerm = ['J1', 'J2', 'J4'];
   const wireMatCh = CH.map(d => mkWireMat(d.color));
+  const ntcMat = M(0x9aa0a6, { roughness: 0.5 });                // J4: cable del sensor NTC (entrada, sin animación)
   const tailWire = chTerm.map((j, i) => {
     const t = TB[j], k = (t.sig[0] - CX) / 30;
-    const w = outWire(t.sig[0], TOP, k); tube(w, 0.8, wireMatCh[i]);
+    const w = outWire(t.sig[0], TOP, k); tube(w, 0.8, CH[i].internal ? ntcMat : wireMatCh[i]);
     tube(outWire(t.gnd[0], TOP, k), 0.8, gndMat);
     if (t.vcc) tube(outWire(t.vcc[0], TOP, k), 0.8, redMat);
     return w;
@@ -2812,6 +2829,10 @@ function init3D() {
   const LAB_POS = [V(151, 26, 172), V(126, 26, 172), V(177, 26, 172), V(97, 26, 172)];
   const N = 80, chs = [];
   CH.forEach((d, i) => {
+    if (d.internal) {                                             // AO3 no sale por bornera: va al transmisor (su flujo es el del lazo 4-20 mA)
+      meshesOf(chTerm[i]).forEach(m => { m.userData.block = 'ana'; pickables.push(m); });
+      return;
+    }
     const tb = TB[chTerm[i]];
     const pcbPts = PATHS[i].map(p => V(p[0], SY, p[1]));
     pcbPts.push(V(tb.sig[0], TOP + 3.2, tb.sig[1] + 1.5));
@@ -2832,7 +2853,7 @@ function init3D() {
     const lg = new THREE.BufferGeometry().setFromPoints([LAB_POS[i].clone().setY(LAB_POS[i].y - LAB_H / 2), V(tb.sig[0], TOP + 14, tb.sig[1] + 3)]);
     const lm2 = new THREE.LineDashedMaterial({ color: new THREE.Color(d.color), dashSize: 1.2, gapSize: 1, transparent: true, opacity: 0.45 });
     const line = new THREE.Line(lg, lm2); line.computeLineDistances(); kic.add(line);
-    chs.push({ d, lut, ppos, geo, pmat, glow, wireMat: wireMatCh[i], lab, ringMat, ring, termMat, phase: Math.random(), labT: 0, base: new THREE.Color(d.color) });
+    chs.push({ i, d, lut, ppos, geo, pmat, glow, wireMat: wireMatCh[i], lab, ringMat, ring, termMat, phase: Math.random(), labT: 0, base: new THREE.Color(d.color) });
   });
   // corriente del lazo: AO3 → VIN del módulo → convertidor → OUT → PLC
   const modLut = makeLUT([V(137.72, SY, 106.58), V(131, SY, 106.4), V(118, SY, 101), V(101.5, SY, 97.5), V(97.08, SY, 96.2), V(97.08, MT + 0.6, 96.2),
@@ -2876,7 +2897,7 @@ function init3D() {
   const stFill = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), stFillMat); stFill.rotation.x = -Math.PI / 2; kic.add(stFill);
   const stLab = makeLabel(); stLab.spr.scale.set(LAB_W, LAB_H, 1); stLab.spr.visible = false; kic.add(stLab.spr);
   const labS = { state: 'SAFE_STOP', block: 'ana', text: '', val: '', unit: '', n: 0, paused: false, flash: 0 };
-  const stCol = { SAFE_STOP: 0xf85149, IDLE: 0x8b949e, ARMED: 0xe3b341, RUNNING: 0x0097e6 };
+  const stCol = { SAFE_STOP: 0xf85149, IDLE: 0xd47a46, RUNNING: 0x0097e6 };
   V3.setLab = o => { Object.assign(labS, o); stLab.last = ''; };
   V3.labFlash = () => { labS.flash = 1.6; };
 
@@ -3051,8 +3072,8 @@ function init3D() {
     Object.keys(EXP).forEach(p => { parts[p].position.y = EXP[p] * ee; });
     waves.forEach(w => { w.m.position.y = waveC.y + EXP.esp * ee; });
 
-    chs.forEach((c, i) => {
-      const st = S.ch[i], d = c.d;
+    chs.forEach(c => {
+      const i = c.i, st = S.ch[i], d = c.d;
       const n = clamp(st.out / d.gmax, 0, 1), fault = faultOf(i), off = !st.en, active = n > 0.003;
       tmp.copy(fault ? red : c.base);
       c.phase = (c.phase + dt * (active ? 0.03 + 0.18 * n : 0.004)) % 1;
@@ -3098,7 +3119,7 @@ function init3D() {
     const lvl = pwrLvl * (1 + 0.04 * Math.sin(t * 2.7)) + flash;
     modPwrMat.emissiveIntensity = 1.8 * lvl; lmLedMat.emissiveIntensity = 1.8 * lvl;
     modPwrGlow.material.opacity = Math.min(1, 0.55 * lvl); lmLedGlow.material.opacity = Math.min(1, 0.8 * lvl);
-    const mSel = sel === 3;
+    const mSel = sel === 3 || sel === 2;                         // AO3 alimenta al transmisor
     modTermMat.emissive.copy(modCol); modTermMat.emissiveIntensity = mSel ? 0.25 + 0.12 * Math.sin(t * 4) : 0;
     modLab.spr.position.y = LAB_POS[3].y + Math.sin(t * 1.6 + 5) * 0.8;
     const ms = mSel ? 1.08 : 1; modLab.spr.scale.set(LAB_W * ms, LAB_H * ms, 1);
@@ -3128,9 +3149,9 @@ function init3D() {
     // etapa activa (LM324 o transmisor) según el estado del comandante
     {
       const b = BLOCKS.find(x => x.id === labS.block) || BLOCKS[2], [x0, z0, x1, z1] = b.box, eb = EXP[b.part] * ee;
-      const act = labS.state === 'ARMED' || labS.state === 'RUNNING';
+      const act = labS.state === 'IDLE' || labS.state === 'RUNNING';
       labS.flash = Math.max(0, labS.flash - dt);
-      const pulse = labS.state === 'RUNNING' ? (labS.paused ? 0.55 : 0.55 + 0.4 * Math.sin(t * 7)) : 0.5 + 0.15 * Math.sin(t * 2.2);
+      const pulse = labS.state === 'RUNNING' ? (labS.paused ? 0.55 : 0.55 + 0.4 * Math.sin(t * 7)) : 0.32 + 0.1 * Math.sin(t * 2.2);
       const col = labS.flash > 0 ? 0xf85149 : (stCol[labS.state] || 0x0097e6);
       stMat.color.setHex(col); stFillMat.color.setHex(col);
       const op = labS.flash > 0 ? (Math.sin(t * 22) > 0 ? 0.95 : 0.25) * Math.min(1, labS.flash) : act ? pulse : 0;
@@ -3191,7 +3212,7 @@ function init3D() {
    · La IA (OpenRouter, Ollama, Gemini) o el intérprete local SOLO proponen un JSON.
    · Este código convierte unidades a enteros (mV / µA), valida contra el
      perfil activo y pide confirmación humana. `stop` actúa al instante.
-   · Máquina de estados con latch: SAFE_STOP → IDLE → ARMED → RUNNING.
+   · Máquina de estados con latch: SAFE_STOP → IDLE ⇄ RUNNING (rutina).
    ===================================================================== */
 const PROFILES = {
   v10: { id: 'v10', label: '0–10 V', hint: '0-10V', kind: 'V', min: 0, max: 10000, ch: 0, block: 'ana' },
@@ -3200,7 +3221,7 @@ const PROFILES = {
   ma: { id: 'ma', label: '4–20 mA', hint: '4-20mA', kind: 'mA', min: 4000, max: 20000, abs: 20500, ch: 2, block: 'mod' },
 };
 const HW_ABS = 20500;                                            // µA, límite absoluto del lazo
-const STATES = ['SAFE_STOP', 'IDLE', 'ARMED', 'RUNNING'];
+const STATES = ['SAFE_STOP', 'IDLE', 'RUNNING'];
 const LAB = {
   state: 'SAFE_STOP', reason: ['arranque de la app', 'app start'], prof: PROFILES[store.get('prof', 'v10')] || PROFILES.v10,
   run: null, pending: null, audit: store.get('audit', []), tts: store.get('tts', true),
@@ -3212,7 +3233,7 @@ const rawToEng = (p, raw) => raw / 1000;                         // mV → V · 
 const fmtEng = (p, raw, d) => fmt(rawToEng(p, raw), d === undefined ? (p.kind === 'V' ? 2 : 2) : d) + ' ' + unitOf(p);
 const pctOf = (p, raw) => (raw - p.min) / (p.max - p.min) * 100;
 const STATE_TXT = {
-  SAFE_STOP: ['PARO SEGURO', 'SAFE STOP'], IDLE: ['LISTO', 'IDLE'], ARMED: ['ARMADO', 'ARMED'], RUNNING: ['EJECUTANDO', 'RUNNING'],
+  SAFE_STOP: ['PARO TOTAL', 'TOTAL STOP'], IDLE: ['LISTO', 'IDLE'], RUNNING: ['EJECUTANDO', 'RUNNING'],
 };
 const stTxt = s => L(STATE_TXT[s][0], STATE_TXT[s][1]);
 
@@ -3220,16 +3241,15 @@ const stTxt = s => L(STATE_TXT[s][0], STATE_TXT[s][1]);
 function errMsg(code, d) {
   d = d || {};
   const M2 = {
-    E_OUT_OF_RANGE: [`Fuera del perfil activo ${d.prof || ''}: ${d.what || ''} (permitido ${d.lim || ''}).`, `Outside the active profile ${d.prof || ''}: ${d.what || ''} (allowed ${d.lim || ''}).`],
+    E_OUT_OF_RANGE: [`Fuera del rango de la salida ${d.prof || ''}: ${d.what || ''} (permitido ${d.lim || ''}).`, `Outside the range of output ${d.prof || ''}: ${d.what || ''} (allowed ${d.lim || ''}).`],
     E_INVALID_STEP: ['El salto debe ser mayor que 0.', 'Step size must be greater than 0.'],
     E_INVALID_DWELL: ['El tiempo entre saltos debe estar entre 0.2 y 3600 s.', 'Dwell time must be between 0.2 and 3600 s.'],
     E_TOO_MANY_STEPS: [`La rutina tendría ${d.n || '?'} pasos (máximo 400).`, `The routine would have ${d.n || '?'} steps (maximum 400).`],
-    E_UNIT_MISMATCH: [`La unidad ${d.unit || ''} no corresponde al perfil ${d.prof || ''}.`, `Unit ${d.unit || ''} does not match profile ${d.prof || ''}.`],
+    E_UNIT_MISMATCH: [`La unidad ${d.unit || ''} no corresponde a la salida ${d.prof || ''}. Di en qué salida (ej. «en la salida de 0 a 10 V» o «en la de corriente»).`, `Unit ${d.unit || ''} does not match output ${d.prof || ''}. Say which output (e.g. "on the 0 to 10 V output" or "on the current output").`],
     E_NO_SENSOR_RANGE: [`Para ${d.unit || 'esa unidad'} necesito el rango del sensor (ej. "sensor de 0 a 10 bar").`, `For ${d.unit || 'that unit'} I need the sensor range (e.g. "0 to 10 bar sensor").`],
-    E_PROFILE_MISMATCH: [`El comando pide el perfil ${d.want || ''}, pero el perfil declarado es ${d.prof || ''}. Cámbialo en LISTO si la carga realmente es ${d.want || ''}.`, `The command asks for profile ${d.want || ''}, but the declared profile is ${d.prof || ''}. Change it in IDLE if the load really is ${d.want || ''}.`],
     E_HW_LIMIT: [`Excede el límite del hardware (${d.lim || ''}).`, `Exceeds the hardware limit (${d.lim || ''}).`],
-    E_NOT_ARMED: ['El sistema no está ARMADO. Pulsa Armar para ejecutar.', 'The system is not ARMED. Press Arm to execute.'],
-    E_LATCHED: ['PARO SEGURO activo: pulsa Rearmar.', 'SAFE STOP latched: press Rearm.'],
+    E_BUSY: ['Hay una rutina en curso: páusala, usa Reset o PARO.', 'A routine is running: pause it, use Reset or STOP.'],
+    E_LATCHED: ['PARO TOTAL activo: pulsa Rearmar.', 'TOTAL STOP latched: press Rearm.'],
     E_NO_LINK: ['Sin ESP32: conéctala o activa el modo demo.', 'No ESP32: connect it or start the demo mode.'],
     E_PARSE: ['No entendí un valor o una rutina en el comando.', 'I could not find a value or a routine in the command.'],
     E_MISSING: [`Falta ${d.what || 'un dato'} para la rutina.`, `Missing ${d.what || 'a value'} for the routine.`],
@@ -3294,19 +3314,24 @@ function checkRange(p, raw, what) {
   }
   return null;
 }
+// salida que usa un comando: la que nombró el usuario; si habló en mA, la de corriente; si no, la seleccionada
+function outputFor(cmd) {
+  if (cmd.profile_hint && HINT_PROF[cmd.profile_hint]) return PROFILES[HINT_PROF[cmd.profile_hint]];
+  const u = normUnit(cmd.intent === 'run_routine' && cmd.routine ? (cmd.routine.unit || cmd.unit) : cmd.unit);
+  if (u === 'mA' || u === 'uA') return PROFILES.ma;
+  if ((u === 'V' || u === 'mV') && LAB.prof.kind !== 'V') return null;   // pidió volts estando en corriente: que diga la salida
+  return LAB.prof;
+}
 function validate(cmd) {
-  const p = LAB.prof;
   if (!cmd || !cmd.intent || cmd.intent === 'unknown') return { ok: false, code: 'E_PARSE' };
-  if (cmd.intent === 'stop') return { ok: true, plan: { kind: 'stop' } };
-  if (cmd.profile_hint && HINT_PROF[cmd.profile_hint] && HINT_PROF[cmd.profile_hint] !== p.id) {
-    const want = PROFILES[HINT_PROF[cmd.profile_hint]];
-    // si además excede el perfil declarado, el error más claro es fuera de rango
-    if (cmd.intent === 'set_output') {
-      const r = toRaw(p, cmd.value, cmd.unit, sensorOf(cmd));
-      if (!r.code) { const e = checkRange(p, r.raw, L('valor', 'value')); if (e) return Object.assign({ ok: false }, e); }
-    }
-    return { ok: false, code: 'E_PROFILE_MISMATCH', d: { want: want.label, prof: p.label } };
-  }
+  if (cmd.intent === 'stop' || cmd.intent === 'reset') return { ok: true, plan: { kind: cmd.intent } };
+  const p = outputFor(cmd);
+  if (!p) return { ok: false, code: 'E_UNIT_MISMATCH', d: { unit: 'V', prof: LAB.prof.label } };
+  const v = validateOn(cmd, p);
+  if (v.ok) v.plan.prof = p.id;
+  return v;
+}
+function validateOn(cmd, p) {
   if (cmd.intent === 'set_output') {
     const r = toRaw(p, cmd.value, cmd.unit, sensorOf(cmd));
     if (r.code) return { ok: false, code: r.code, d: r.d };
@@ -3356,14 +3381,21 @@ function localParse(text) {
   const U = '(v|volts?|voltios?|mv|ma|miliamperios?|milliamps?|milliamperes?|%|por ciento|percent|bar|psi|kpa|mpa|°c|ºc|c|celsius|grados|°f|f)';
   const out = { intent: 'unknown', rationale: '' };
   if (/\b(paro|para|parar|det[eé]n|detener|alto|emergencia|stop|halt|emergency|abort|apaga todo)\b/.test(t)) {
-    return { intent: 'stop', rationale: L('Paro solicitado: se ejecuta SAFE_STOP de inmediato.', 'Stop requested: SAFE_STOP runs immediately.') };
+    return { intent: 'stop', rationale: L('Paro total solicitado: todas las salidas a 0 V de inmediato.', 'Total stop requested: all outputs to 0 V immediately.') };
   }
-  const hint = (t.match(/(?:perfil|profile)\s*(?:de\s*)?(0\.5\s*[-–a]\s*4\.5|0\s*[-–a]\s*10|0\s*[-–a]\s*5|4\s*[-–a]\s*20)/) ||
-    t.match(/(0\.5\s*[-–]\s*4\.5|0\s*[-–]\s*10|0\s*[-–]\s*5|4\s*[-–]\s*20)\s*(?:v|ma)?\s*(?:profile)/));
+  if (/\b(reset|resetea|reinicia|reiniciar|a m[ií]nimos?|al m[ií]nimo|minimums?|to minimum)\b/.test(t)) {
+    return { intent: 'reset', rationale: L('Reset: salidas a su valor mínimo.', 'Reset: outputs to their minimum value.') };
+  }
+  // salida nombrada: «en la salida de 0 a 5 V», «canal 0.5-4.5», «on the 0 to 10 V output», «en la de corriente»
+  const RG = '(0\\.5\\s*(?:a|-|–|to)\\s*4\\.5|0\\s*(?:a|-|–|to)\\s*10|0\\s*(?:a|-|–|to)\\s*5|4\\s*(?:a|-|–|to)\\s*20)';
+  const hint = t.match(new RegExp(`(?:salida|canal|perfil|output|channel|profile)\\s*(?:de\\s*|of\\s*)?(?:los\\s*|the\\s*)?${RG}`)) ||
+    t.match(new RegExp(`(?:en|on)\\s*(?:la|el|the)\\s*(?:de\\s*)?${RG}\\s*(?:v\\b|volts?\\b|voltios?\\b|ma\\b|output|salida|canal|$)`)) ||
+    t.match(new RegExp(`${RG}\\s*(?:v|ma)?\\s*(?:output|channel|profile)`));
   if (hint) {
-    const h = hint[1].replace(/\s/g, '').replace('a', '-').replace('–', '-');
+    const h = hint[1].replace(/\s/g, '').replace(/a|to/, '-').replace('–', '-');
     out.profile_hint = { '0.5-4.5': '0.5-4.5V', '0-10': '0-10V', '0-5': '0-5V', '4-20': '4-20mA' }[h] || null;
   }
+  if (!out.profile_hint && /(de corriente|la corriente|current output|current loop|lazo|4 ?- ?20 ?ma)/.test(t)) out.profile_hint = '4-20mA';
   const isRoutine = /(rutina|barrido|escal[oó]n|escalones|saltos|routine|sweep|ramp|staircase|steps? routine|hist[eé]resis|hysteresis|5 puntos|five[- ]point|cinco puntos)/.test(t);
   if (isRoutine) {
     const r = {};
@@ -3439,7 +3471,7 @@ function aiReady(c) {
 const GEMINI_SCHEMA = {
   type: 'OBJECT',
   properties: {
-    intent: { type: 'STRING', enum: ['set_output', 'run_routine', 'stop', 'unknown'] },
+    intent: { type: 'STRING', enum: ['set_output', 'run_routine', 'stop', 'reset', 'unknown'] },
     value: { type: 'NUMBER', nullable: true },
     unit: { type: 'STRING', nullable: true, description: 'V, mV, mA, uA, %, bar, psi, kPa, MPa, C, F' },
     sensor_min: { type: 'NUMBER', nullable: true },
@@ -3463,7 +3495,7 @@ const nul = t => ({ type: [t, 'null'] });
 const JSON_SCHEMA = {
   type: 'object', additionalProperties: false,
   properties: {
-    intent: { type: 'string', enum: ['set_output', 'run_routine', 'stop', 'unknown'] },
+    intent: { type: 'string', enum: ['set_output', 'run_routine', 'stop', 'reset', 'unknown'] },
     value: nul('number'), unit: nul('string'), sensor_min: nul('number'), sensor_max: nul('number'), sensor_unit: nul('string'),
     profile_hint: { type: ['string', 'null'], enum: ['0-10V', '0-5V', '0.5-4.5V', '4-20mA', null] },
     routine: {
@@ -3485,12 +3517,13 @@ Rules:
 - intent "stop" for any stop / emergency / halt / paro / alto request.
 - intent "set_output": copy the number and unit as said (V, mV, mA, uA, %, bar, psi, kPa, MPa, C, F). Numbers said in words become digits ("tres punto cinco" = 3.5). "half / la mitad" = 50 %. If the user gives a sensor/transmitter range (e.g. "sensor de 0 a 10 bar"), fill sensor_min, sensor_max and sensor_unit. Do NOT convert to volts or milliamps yourself.
 - intent "run_routine": fill routine {start, end, step, dwell_s (seconds), pattern: ramp_up | up_down (ida y vuelta / histéresis) | five_point (0-25-50-75-100 %), loop (true for bucle / continuo / loop), unit}.
-- If the user mentions a load profile (e.g. "perfil 0-5 V"), set profile_hint to one of 0-10V, 0-5V, 0.5-4.5V, 4-20mA. Never invent values that were not said; use null.
+- intent "reset" for reset / reinicia / "a mínimos": outputs go to their minimum.
+- OUTPUT selection: if the user names which output to use (e.g. "en la salida de 0 a 5 V", "canal 0.5 a 4.5", "en la de 0 a 10", "en la de corriente", "on the current output"), set profile_hint to 0-10V, 0-5V, 0.5-4.5V or 4-20mA. If values are in mA/uA, profile_hint is 4-20mA. A sensor range like "sensor de 0 a 10 bar" is NOT an output. Never invent values that were not said; use null.
 - intent "unknown" if the request is not about outputs, routines or stopping.
 - "rationale": one short sentence in ${LANG === 'en' ? 'English' : 'Spanish (Mexico)'} explaining what you understood.
 Answer with ONE JSON object only (no markdown, no extra text) with exactly these keys:
-{"intent":"set_output|run_routine|stop|unknown","value":number|null,"unit":string|null,"sensor_min":number|null,"sensor_max":number|null,"sensor_unit":string|null,"profile_hint":string|null,"routine":{"start":number|null,"end":number|null,"step":number|null,"dwell_s":number|null,"pattern":"ramp_up|up_down|five_point","loop":boolean,"unit":string|null}|null,"rationale":string}
-Active profile declared by the user: ${p.label} (${p.kind === 'V' ? 'voltage' : 'current'} output).`;
+{"intent":"set_output|run_routine|stop|reset|unknown","value":number|null,"unit":string|null,"sensor_min":number|null,"sensor_max":number|null,"sensor_unit":string|null,"profile_hint":string|null,"routine":{"start":number|null,"end":number|null,"step":number|null,"dwell_s":number|null,"pattern":"ramp_up|up_down|five_point","loop":boolean,"unit":string|null}|null,"rationale":string}
+Currently selected output (used when the user does not name one): ${p.label} (${p.kind === 'V' ? 'voltage' : 'current'}).`;
 }
 // extrae el objeto JSON aunque el modelo lo envuelva en texto o en ```json
 function parseAIJson(txt) {
@@ -3502,7 +3535,7 @@ function parseAIJson(txt) {
 }
 function normAI(o) {
   const num = v => (v === null || v === undefined || v === '' ? null : isFinite(+v) ? +v : null);
-  const out = { intent: ['set_output', 'run_routine', 'stop', 'unknown'].includes(o.intent) ? o.intent : 'unknown', rationale: String(o.rationale || '') };
+  const out = { intent: ['set_output', 'run_routine', 'stop', 'reset', 'unknown'].includes(o.intent) ? o.intent : 'unknown', rationale: String(o.rationale || '') };
   ['value', 'sensor_min', 'sensor_max'].forEach(k => { out[k] = num(o[k]); });
   ['unit', 'sensor_unit', 'profile_hint'].forEach(k => { out[k] = o[k] == null ? null : String(o[k]); });
   if (o.routine && typeof o.routine === 'object') {
@@ -3841,8 +3874,11 @@ function labSafeStop(reasonEs, reasonEn, src) {
     if (cal.phase) { cal.saved = null; finishCal(true); }
     pending.clear();
     S.ch.forEach((c, i) => { c.sp = CH[i].safe; c.raw = false; c.lastValid = CH[i].safe; c.touched = now(); });
+    // PARO TOTAL: STOP del firmware (AO1 0 V, AO3 0 V) y AO2 también a 0 V, sin calibración (su mínimo normal sería 0.5 V)
+    const c2 = S.ch[1]; c2.sp = 0; c2.raw = true;
     renderAll();
     send('STOP', 'STOP');
+    send('R2=0', 'V2');
   }
   LAB.state = 'SAFE_STOP'; LAB.reason = [reasonEs, reasonEn];
   audit('stop', `${reasonEs}${wasRun ? ' · rutina detenida' : ''}`, `${reasonEn}${wasRun ? ' · routine stopped' : ''}`, { src: src || 'sys' });
@@ -3854,33 +3890,50 @@ function rearm() {
   if (!linkUp()) { toast(errMsg('E_NO_LINK'), 'warn'); return; }
   if (LAB.state !== 'SAFE_STOP') return;
   setLab('IDLE', 'rearme manual', 'manual rearm');
-  toast(L('Rearmado: sistema LISTO. Elige el perfil y pulsa Armar para comandos de voz y rutinas.', 'Rearmed: system IDLE. Pick the profile and press Arm for voice commands and routines.'), 'ok', 3600);
+  toast(L('Rearmado: sistema LISTO. Ya puedes mover las salidas, usar la voz y las rutinas.', 'Rearmed: system IDLE. You can now move the outputs, use voice and routines.'), 'ok', 3600);
 }
-function arm() {
-  if (LAB.state === 'SAFE_STOP') { toast(errMsg('E_LATCHED'), 'warn'); return; }
+// Reset: detiene la rutina y lleva cada salida a su mínimo normal (AO1 0 V · AO2 0.5 V · AO3 0 V → lazo ≈ 4 mA), sin latch
+function labReset(src) {
   if (!linkUp()) { toast(errMsg('E_NO_LINK'), 'warn'); return; }
-  if (LAB.state === 'IDLE') { setLab('ARMED', 'perfil ' + LAB.prof.label, 'profile ' + LAB.prof.label); speak('Sistema armado', 'System armed'); }
+  if (LAB.state === 'SAFE_STOP') { toast(errMsg('E_LATCHED'), 'warn'); return; }
+  const wasRun = !!LAB.run;
+  LAB.run = null; LAB.pending = null; $('#aiConfirm').hidden = true;
+  if (cal.phase) { cal.saved = null; finishCal(true); }
+  S.ch.forEach((c, i) => {
+    const d = CH[i];
+    c.sp = d.min; c.raw = false; c.lastValid = d.min; c.touched = now();
+    if (!c.en) { c.en = true; send(`E${d.id}=1`, 'E' + d.id); }
+    send(`S${d.id}=${Math.round(d.min * 1000)}`, 'V' + d.id);
+  });
+  LAB.target = LAB.prof.kind === 'V' ? Math.round(CH[LAB.prof.ch].min * 1000) : Math.round(modMA(0) * 1000);
+  renderAll();
+  if (LAB.state === 'RUNNING') setLab('IDLE', 'reset', 'reset');
+  audit('state', `Reset: salidas al mínimo${wasRun ? ' · rutina detenida' : ''}`, `Reset: outputs to minimum${wasRun ? ' · routine stopped' : ''}`, { src: src || 'ui' });
+  toast(L('Reset: AO1 0 V · AO2 0.5 V · AO3 0 V (lazo ≈ 4 mA)', 'Reset: AO1 0 V · AO2 0.5 V · AO3 0 V (loop ≈ 4 mA)'), 'info', 3200);
+  renderLab(); renderRoutineProgress(); previewRoutine();
 }
-function disarm() {
-  if (LAB.state === 'RUNNING') { toast(L('Detén la rutina primero (Pausa o SAFE STOP).', 'Stop the routine first (Pause or SAFE STOP).'), 'warn'); return; }
-  if (LAB.state === 'ARMED') setLab('IDLE', 'desarme manual', 'manual disarm');
+function useOutput(id, src) {                                   // cambia la salida activa (no durante una rutina)
+  if (LAB.prof.id === id) return true;
+  if (LAB.run) { toast(errMsg('E_BUSY'), 'warn'); return false; }
+  LAB.prof = PROFILES[id]; store.set('prof', id);
+  audit('state', `Salida activa → ${LAB.prof.label}`, `Active output → ${LAB.prof.label}`, { src: src || 'ui' });
+  LAB.hist = []; renderLab();
+  return true;
 }
 function setProfile(id) {
-  if (LAB.state !== 'IDLE') { toast(L('El perfil solo se cambia en LISTO (IDLE).', 'The profile can only be changed in IDLE.'), 'warn'); return; }
-  LAB.prof = PROFILES[id]; store.set('prof', id);
-  audit('state', `Perfil de carga → ${LAB.prof.label}`, `Load profile → ${LAB.prof.label}`, { src: 'ui' });
-  LAB.hist = []; fillRoutineDefaults(); renderLab(); previewRoutine();
+  if (useOutput(id, 'ui')) { fillRoutineDefaults(); previewRoutine(); }
 }
 // los controles manuales también respetan el latch
 function denyMsg() { return linkUp() && LAB.state === 'SAFE_STOP' ? errMsg('E_LATCHED') : L('Conéctate a la ESP32 o activa el modo demo', 'Connect to the ESP32 or start the demo mode'); }
 function manualBlocked(i) {
-  if (LAB.run && i === LAB.prof.ch) { toast(L('Rutina en curso en este canal: páusala o usa SAFE STOP.', 'Routine running on this channel: pause it or use SAFE STOP.'), 'warn'); return true; }
+  if (LAB.run && i === LAB.prof.ch) { toast(L('Rutina en curso en este canal: páusala, usa Reset o PARO.', 'Routine running on this channel: pause it, use Reset or STOP.'), 'warn'); return true; }
   return false;
 }
 
 /* ---------- escritura de salidas (después de validar) ---------- */
-function labWrite(raw) {
-  const p = LAB.prof, i = p.ch, d = CH[i], c = S.ch[i];
+function labWrite(raw, p) {
+  p = p || LAB.prof;
+  const i = p.ch, d = CH[i], c = S.ch[i];
   let mv = raw;
   if (p.kind === 'mA') mv = Math.round((raw / 1000 - S.mod.c) / (S.mod.m || 1) * 1000);
   mv = clamp(mv, Math.round(d.min * 1000), Math.round(d.max * 1000));
@@ -3933,14 +3986,24 @@ async function submitCommand(text, src) {
     // el paro nunca espera confirmación
     if (cmd.intent === 'stop') {
       audit('cmd', `"${text}" → paro`, `"${text}" → stop`, { src, engine });
-      labSafeStop('Paro por comando de voz/texto', 'Stop by voice/text command', src);
-      setLive(L('SAFE_STOP ejecutado.', 'SAFE_STOP executed.'), 'bad');
-      speak('Paro seguro activado', 'Safe stop activated');
+      labSafeStop('Paro total por comando de voz/texto', 'Total stop by voice/text command', src);
+      setLive(L('PARO TOTAL ejecutado: todas las salidas a 0 V.', 'TOTAL STOP executed: all outputs at 0 V.'), 'bad');
+      speak('Paro total activado', 'Total stop activated');
+      return;
+    }
+    if (cmd.intent === 'reset') {
+      audit('cmd', `"${text}" → reset`, `"${text}" → reset`, { src, engine });
+      labReset(src); setLive(L('Reset ejecutado: salidas al mínimo.', 'Reset executed: outputs to minimum.'), 'ok');
+      speak('Reset, salidas al mínimo', 'Reset, outputs to minimum');
       return;
     }
     const v = validate(cmd);
     audit('cmd', `"${text}" → ${cmd.intent}`, `"${text}" → ${cmd.intent}`, { src, engine });
-    if (cmd.intent === 'run_routine') loadRoutineForm(cmd);
+    if (cmd.intent === 'run_routine') {                           // la rutina dictada se carga en el formulario de su salida
+      const po = outputFor(cmd);
+      if (po && po.id !== LAB.prof.id && !LAB.run) useOutput(po.id, src);
+      loadRoutineForm(cmd);
+    }
     if (!v.ok) {
       const msg = errMsg(v.code, v.d), [mEs, mEn] = both(() => errMsg(v.code, v.d));
       audit('block', mEs, mEn, { src, engine, code: v.code });
@@ -3956,7 +4019,7 @@ async function submitCommand(text, src) {
   } finally { busy = false; $('#aiSend').disabled = false; }
 }
 function planText(plan, lang) {
-  const p = LAB.prof, en = lang === 'en';
+  const p = PROFILES[plan.prof] || LAB.prof, en = lang === 'en';
   if (plan.kind === 'set') return `${p.label} → ${fmtEng(p, plan.raw)} (${plan.raw} ${p.kind === 'V' ? 'mV' : 'µA'}) · ${fmt(plan.pct, 1)} %`;
   if (plan.kind === 'routine') {
     const s = plan.steps;
@@ -3967,17 +4030,17 @@ function planText(plan, lang) {
 }
 const sayNum = (v, d) => fmt(v, d).replace(/\.00$/, '');
 function speakPlan(plan) {
-  const p = LAB.prof;
+  const p = PROFILES[plan.prof] || LAB.prof;
   if (plan.kind === 'set') {
     const v = sayNum(rawToEng(p, plan.raw), 2), pc = Math.round(plan.pct);
-    speak(`${v} ${p.kind === 'V' ? 'voltios' : 'miliamperios'}, ${pc} por ciento. ¿Confirmar?`, `${v} ${p.kind === 'V' ? 'volts' : 'milliamps'}, ${pc} percent. Confirm?`);
+    speak(`${v} ${p.kind === 'V' ? 'voltios' : 'miliamperios'}, ${pc} por ciento, en la salida ${p.label.replace('–', ' a ')}. ¿Confirmar?`, `${v} ${p.kind === 'V' ? 'volts' : 'milliamps'}, ${pc} percent, on the ${p.label.replace('–', ' to ')} output. Confirm?`);
   } else if (plan.kind === 'routine') {
     const tot = Math.round(plan.steps.length * plan.dwell_ms / 1000);
-    speak(`Rutina de ${plan.steps.length} pasos, ${tot} segundos. ¿Confirmar?`, `Routine of ${plan.steps.length} steps, ${tot} seconds. Confirm?`);
+    speak(`Rutina de ${plan.steps.length} pasos, ${tot} segundos, en la salida ${p.label.replace('–', ' a ')}. ¿Confirmar?`, `Routine of ${plan.steps.length} steps, ${tot} seconds, on the ${p.label.replace('–', ' to ')} output. Confirm?`);
   }
 }
 function showConfirm(cmd, v, text, engine) {
-  const box = $('#aiConfirm'), p = LAB.prof;
+  const box = $('#aiConfirm'), p = v.ok && v.plan.prof ? PROFILES[v.plan.prof] : (outputFor(cmd) || LAB.prof);
   LAB.lastConfirm = { cmd, v, text, engine };
   LAB.pending = v.ok ? { cmd, plan: v.plan, text, engine } : null;
   let body = '';
@@ -3987,19 +4050,19 @@ function showConfirm(cmd, v, text, engine) {
     const mvAO3 = p.kind === 'mA' ? Math.round((v.plan.raw / 1000 - S.mod.c) / (S.mod.m || 1) * 1000) : null;
     body = `<div class="cf-big">${fmtEng(p, v.plan.raw)}<small>${fmt(v.plan.pct, 1)} %</small></div>
       <div class="cf-grid">
-        <span>${L('Perfil', 'Profile')}</span><b>${p.label}</b>
-        <span>${L('Canal', 'Channel')}</span><b>AO${CH[p.ch].id} · ${CH[p.ch].j}${p.kind === 'mA' ? ' → 4-20 mA' : ''}</b>
+        <span>${L('Salida', 'Output')}</span><b>${p.label}${p.id !== LAB.prof.id ? ' · ' + L('cambia la salida activa', 'switches the active output') : ''}</b>
+        <span>${L('Canal', 'Channel')}</span><b>AO${CH[p.ch].id}${p.kind === 'mA' ? ' → ' + L('transmisor 4-20 mA', '4-20 mA transmitter') : ' · ' + CH[p.ch].j}</b>
         <span>${L('Entero enviado', 'Integer sent')}</span><b>${p.kind === 'V' ? `S${CH[p.ch].id}=${v.plan.raw} mV` : `${v.plan.raw} µA → S3=${mvAO3} mV`}</b>
         ${v.plan.eng ? `<span>${L('Ingeniería', 'Engineering')}</span><b>${escapeHtml(v.plan.eng)}</b>` : ''}
       </div>`;
   } else {
     const s = v.plan.steps, tot = s.length * v.plan.dwell_ms / 1000;
     body = `<div class="cf-big">${s.length} ${L('pasos', 'steps')}<small>${fmt(tot, 1)} s${v.plan.loop ? ' · ' + L('bucle', 'loop') : ''}</small></div>
-      <div class="cf-grid"><span>${L('Perfil', 'Profile')}</span><b>${p.label} · AO${CH[p.ch].id}</b>
+      <div class="cf-grid"><span>${L('Salida', 'Output')}</span><b>${p.label} · AO${CH[p.ch].id}</b>
       <span>${L('Recorrido', 'Path')}</span><b>${s.slice(0, 7).map(r => fmt(rawToEng(p, r), 2)).join(' → ')}${s.length > 7 ? ' …' : ''} ${unitOf(p)}</b></div>`;
   }
-  const can = v.ok && LAB.state === 'ARMED';
-  const why = !v.ok ? '' : LAB.state === 'SAFE_STOP' ? errMsg('E_LATCHED') : LAB.state === 'IDLE' ? errMsg('E_NOT_ARMED') : LAB.state === 'RUNNING' ? L('Hay una rutina en curso.', 'A routine is running.') : '';
+  const can = v.ok && LAB.state === 'IDLE';
+  const why = !v.ok ? '' : LAB.state === 'SAFE_STOP' ? errMsg('E_LATCHED') : LAB.state === 'RUNNING' ? errMsg('E_BUSY') : '';
   box.innerHTML = `<div class="cf-head"><span class="cf-tag ${v.ok ? 'ok' : 'bad'}">${v.ok ? L('VALIDADO', 'VALIDATED') : L('BLOQUEADO', 'BLOCKED')}</span>
       <span class="cf-src">${engine} · ${escapeHtml(cmd.intent)}</span></div>
     <div class="cf-q">“${escapeHtml(text)}”</div>
@@ -4008,12 +4071,12 @@ function showConfirm(cmd, v, text, engine) {
     ${why ? `<div class="cf-note">${why}</div>` : ''}
     <div class="cf-act">
       ${v.ok ? `<button class="btn sm primary" id="cfOk" type="button" ${can ? '' : 'disabled'}>${v.plan.kind === 'routine' ? L('Confirmar y ejecutar rutina', 'Confirm and run routine') : L('Confirmar', 'Confirm')}</button>` : ''}
-      ${v.ok && LAB.state === 'IDLE' ? `<button class="btn sm" id="cfArm" type="button">${L('Armar', 'Arm')}</button>` : ''}
+      ${v.ok && LAB.state === 'SAFE_STOP' ? `<button class="btn sm" id="cfArm" type="button">${L('Rearmar', 'Rearm')}</button>` : ''}
       <button class="btn sm ghost" id="cfNo" type="button">${v.ok ? L('Cancelar', 'Cancel') : L('Cerrar', 'Close')}</button>
     </div>`;
   box.hidden = false;
   const ok = $('#cfOk'); if (ok) ok.addEventListener('click', confirmPending);
-  const ar = $('#cfArm'); if (ar) ar.addEventListener('click', () => { arm(); showConfirm(cmd, v, text, engine); });
+  const ar = $('#cfArm'); if (ar) ar.addEventListener('click', () => { rearm(); showConfirm(cmd, v, text, engine); });
   $('#cfNo').addEventListener('click', () => {
     if (LAB.pending) audit('cancel', 'Comando cancelado por el usuario', 'Command cancelled by the user', { src: 'ui' });
     LAB.pending = null; box.hidden = true;
@@ -4023,13 +4086,14 @@ function both(fn) { const keep = LANG; try { LANG = 'es'; const es = fn(); LANG 
 function escapeHtml(s) { const d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; }
 function confirmPending() {
   const pd = LAB.pending; if (!pd) return;
-  if (LAB.state !== 'ARMED') { toast(LAB.state === 'IDLE' ? errMsg('E_NOT_ARMED') : errMsg('E_LATCHED'), 'warn'); return; }
+  if (LAB.state !== 'IDLE') { toast(LAB.state === 'RUNNING' ? errMsg('E_BUSY') : errMsg('E_LATCHED'), 'warn'); return; }
   if (!linkUp()) { toast(errMsg('E_NO_LINK'), 'warn'); return; }
   const v = validate(pd.cmd);                                       // se revalida al confirmar (el perfil o la calibración pudieron cambiar)
   if (!v.ok) { const m = errMsg(v.code, v.d), [mEs, mEn] = both(() => errMsg(v.code, v.d)); audit('block', mEs, mEn, { code: v.code, src: 'ui' }); toast(`${v.code}: ${m}`, 'bad', 4200); return; }
   LAB.pending = null; $('#aiConfirm').hidden = true;
+  if (v.plan.prof && !useOutput(v.plan.prof, 'ui')) return;
   if (v.plan.kind === 'set') {
-    labWrite(v.plan.raw);
+    labWrite(v.plan.raw, PROFILES[v.plan.prof]);
     audit('exec', planText(v.plan, 'es'), planText(v.plan, 'en'), { src: 'ui', engine: pd.engine });
     toast(L('Ejecutado: ', 'Executed: ') + planText(v.plan, LANG), 'ok');
     speak('Confirmado', 'Confirmed');
@@ -4091,7 +4155,8 @@ function drawMini(plan) {
   if (LAB.run && LAB.run.plan === plan) { const x = w * (LAB.run.i + 0.5) / n; g.fillStyle = cs.getPropertyValue('--cu').trim() || '#D47A46'; g.beginPath(); g.arc(x, Y(s[LAB.run.i]), 4, 0, Math.PI * 2); g.fill(); }
 }
 function startRoutine(plan, engine) {
-  if (LAB.state !== 'ARMED') { toast(LAB.state === 'IDLE' ? errMsg('E_NOT_ARMED') : errMsg('E_LATCHED'), 'warn'); return; }
+  if (LAB.state !== 'IDLE') { toast(LAB.state === 'RUNNING' ? errMsg('E_BUSY') : errMsg('E_LATCHED'), 'warn'); return; }
+  if (plan.prof && !useOutput(plan.prof, 'ui')) return;
   if (!linkUp()) { toast(errMsg('E_NO_LINK'), 'warn'); return; }
   LAB.run = { plan, i: 0, cycle: 1, paused: false, tNext: now() + plan.dwell_ms, t0: now(), remain: 0 };
   setLab('RUNNING', `rutina de ${plan.steps.length} pasos`, `routine of ${plan.steps.length} steps`);
@@ -4116,7 +4181,7 @@ function routineTick() {
       else {
         LAB.run = null;
         audit('routine', 'Rutina completada', 'Routine completed', { src: 'sys' });
-        setLab('ARMED', 'rutina completada', 'routine completed');
+        setLab('IDLE', 'rutina completada', 'routine completed');
         toast(L('Rutina completada', 'Routine completed'), 'ok'); speak('Rutina completada', 'Routine completed');
         renderRoutineProgress(); previewRoutine();
         return;
@@ -4194,23 +4259,22 @@ function drawLive() {
 function renderLab() {
   const st = LAB.state, p = LAB.prof;
   document.body.dataset.lab = st;
-  $('#cards').dataset.latched = L('PARO SEGURO activo: las salidas no se mueven hasta que pulses Rearmar en el Comandante de seguridad.', 'SAFE STOP latched: outputs will not move until you press Rearm in the Safety commander.');
+  $('#cards').dataset.latched = L('PARO TOTAL activo: todas las salidas en 0 V. No se mueven hasta que pulses Rearmar en el Comandante de seguridad.', 'TOTAL STOP latched: all outputs at 0 V. They will not move until you press Rearm in the Safety commander.');
   const box = $('#labState'); box.dataset.s = st;
   $('#labStateTxt').textContent = stTxt(st) + (LAB.run && LAB.run.paused ? ' · ' + L('EN PAUSA', 'PAUSED') : '');
   const MSG = {
-    SAFE_STOP: [`Salidas en estado seguro. ${LAB.reason ? 'Motivo: ' + LAB.reason[0] + '. ' : ''}Pulsa Rearmar para continuar.`, `Outputs in safe state. ${LAB.reason ? 'Reason: ' + LAB.reason[1] + '. ' : ''}Press Rearm to continue.`],
-    IDLE: ['Elige el perfil de la carga y pulsa Armar para aceptar comandos de voz y rutinas.', 'Pick the load profile and press Arm to accept voice commands and routines.'],
-    ARMED: [`Armado en ${p.label}: los comandos validados se ejecutan al confirmarlos.`, `Armed on ${p.label}: validated commands run when you confirm them.`],
-    RUNNING: ['Rutina en curso. Espacio o Escape = SAFE STOP.', 'Routine running. Space or Escape = SAFE STOP.'],
+    SAFE_STOP: [`Todas las salidas en 0 V. ${LAB.reason ? 'Motivo: ' + LAB.reason[0] + '. ' : ''}Pulsa Rearmar para continuar.`, `All outputs at 0 V. ${LAB.reason ? 'Reason: ' + LAB.reason[1] + '. ' : ''}Press Rearm to continue.`],
+    IDLE: [`Listo: control manual, voz y rutinas activos. Cada comando de voz se confirma en pantalla. Salida activa: ${p.label}.`, `Ready: manual control, voice and routines active. Every voice command is confirmed on screen. Active output: ${p.label}.`],
+    RUNNING: ['Rutina en curso. Reset = salidas al mínimo · PARO, Espacio o Esc = todo a 0 V.', 'Routine running. Reset = outputs to minimum · STOP, Space or Esc = everything to 0 V.'],
   };
   $('#labStateMsg').textContent = L(MSG[st][0], MSG[st][1]);
   $('#labRearm').hidden = st !== 'SAFE_STOP';
-  $('#labArm').hidden = st !== 'IDLE';
-  $('#labDisarm').hidden = st !== 'ARMED';
+  $('#labReset').disabled = st === 'SAFE_STOP';
   $$('#labFlow span').forEach(s => s.classList.toggle('on', s.dataset.s === st));
-  $$('#labProf button').forEach(b => { b.classList.toggle('on', b.dataset.p === p.id); b.disabled = st !== 'IDLE'; });
-  $('#labProfInfo').textContent = L(`Canal AO${CH[p.ch].id} (${CH[p.ch].j})${p.kind === 'mA' ? ' → transmisor 4-20 mA' : ''} · ${st === 'IDLE' ? 'editable' : 'bloqueado fuera de LISTO'}`,
-    `Channel AO${CH[p.ch].id} (${CH[p.ch].j})${p.kind === 'mA' ? ' → 4-20 mA transmitter' : ''} · ${st === 'IDLE' ? 'editable' : 'locked outside IDLE'}`);
+  $$('#labProf button').forEach(b => { b.classList.toggle('on', b.dataset.p === p.id); b.disabled = st === 'RUNNING'; });
+  const ci = CH[p.ch];
+  $('#labProfInfo').textContent = L(`AO${ci.id} · ${p.kind === 'mA' ? 'transmisor 4-20 mA (desde AO3)' : ci.internal ? 'interna → transmisor 4-20 mA' : 'bornera ' + ci.j} · también se elige por voz${st === 'RUNNING' ? ' · bloqueada durante la rutina' : ''}`,
+    `AO${ci.id} · ${p.kind === 'mA' ? '4-20 mA transmitter (from AO3)' : ci.internal ? 'internal → 4-20 mA transmitter' : 'terminal ' + ci.j} · can also be chosen by voice${st === 'RUNNING' ? ' · locked during the routine' : ''}`);
   const chip = $('#labChip'); chip.dataset.s = st; chip.querySelector('span').textContent = stTxt(st);
   $('#hudLab').dataset.s = st; $('#hudLabTxt').textContent = stTxt(st) + ' · ' + p.label;
   $('#rtUnitInfo').textContent = L(`Perfil ${p.label} · AO${CH[p.ch].id}`, `Profile ${p.label} · AO${CH[p.ch].id}`);
@@ -4219,7 +4283,7 @@ function renderLab() {
   $('#aiTts').classList.toggle('on', LAB.tts); $('#aiTts').setAttribute('aria-pressed', LAB.tts ? 'true' : 'false');
   if (V3.ok && V3.setLab) V3.setLab({ state: st, block: p.block });
   if (LAB.pending && !$('#aiConfirm').hidden) {                    // refresca el estado de la tarjeta de confirmación
-    const ok = $('#cfOk'); if (ok) ok.disabled = st !== 'ARMED';
+    const ok = $('#cfOk'); if (ok) ok.disabled = st !== 'IDLE';
   }
   renderRoutineProgress();
 }
@@ -4227,8 +4291,7 @@ function buildLab() {
   $('#labProf').innerHTML = Object.values(PROFILES).map(p => `<button type="button" data-p="${p.id}">${p.label}</button>`).join('');
   $$('#labProf button').forEach(b => b.addEventListener('click', () => setProfile(b.dataset.p)));
   $('#labRearm').addEventListener('click', rearm);
-  $('#labArm').addEventListener('click', arm);
-  $('#labDisarm').addEventListener('click', disarm);
+  $('#labReset').addEventListener('click', () => labReset('ui'));
   $('#labChip').addEventListener('click', () => $('#labCard').scrollIntoView({ behavior: 'smooth', block: 'start' }));
   $('#aiMic').addEventListener('click', micToggle);
   if (!SR) { $('#aiMic').classList.add('na'); $('#aiMic').title = L('Reconocimiento de voz no disponible en este navegador', 'Speech recognition not available in this browser'); }
@@ -4237,8 +4300,8 @@ function buildLab() {
   $('#aiTts').addEventListener('click', () => { LAB.tts = !LAB.tts; store.set('tts', LAB.tts); if (!LAB.tts && 'speechSynthesis' in window) speechSynthesis.cancel(); renderLab(); });
   $$('#aiPresets .chip').forEach(b => b.addEventListener('click', () => {
     const P = { 1: ['Simula 3.5 bar en un sensor de 0 a 10 bar', 'Simulate 3.5 bar on a 0 to 10 bar sensor'],
-      2: ['Haz una rutina de 3 a 7 volts con saltos de 0.5 volts cada 2 segundos', 'Run a step routine from 3 to 7 volts in 0.5 V steps every 2 seconds'],
-      3: ['Pon 9 volts en el perfil 0 a 5 V', 'Set 9 volts on the 0-5 V profile'] }[b.dataset.p];
+      2: ['Haz una rutina de 3 a 7 volts con saltos de 0.5 volts cada 2 segundos en la salida de 0 a 10 V', 'Run a step routine from 3 to 7 volts in 0.5 V steps every 2 seconds on the 0 to 10 V output'],
+      3: ['Pon 9 volts en la salida de 0 a 5 V', 'Set 9 volts on the 0 to 5 V output'] }[b.dataset.p];
     const t = L(P[0], P[1]); $('#aiText').value = t; submitCommand(t, 'preset');
   }));
   $$('#rtPattern button').forEach(b => b.addEventListener('click', () => { RT.pattern = b.dataset.p; renderRoutineControls(); previewRoutine(); }));
@@ -4246,7 +4309,7 @@ function buildLab() {
   ['#rtStart', '#rtEnd', '#rtStep', '#rtDwell'].forEach(s => $(s).addEventListener('input', previewRoutine));
   $('#rtRun').addEventListener('click', () => { const v = previewRoutine(); if (v.ok) startRoutine(v.plan); else toast(`${v.code}: ${errMsg(v.code, v.d)}`, 'bad'); });
   $('#rtPause').addEventListener('click', pauseRoutine);
-  $('#rtStop').addEventListener('click', () => labSafeStop('SAFE STOP desde rutinas', 'SAFE STOP from routines', 'ui'));
+  $('#rtStop').addEventListener('click', () => labReset('ui'));
   $('#auditCsv').addEventListener('click', exportAudit);
   $('#auditClear').addEventListener('click', () => { if (!LAB.audit.length || !confirm(L('¿Borrar la bitácora?', 'Clear the audit log?'))) return; LAB.audit = []; store.set('audit', []); renderAudit(); });
   // motor de IA (local, OpenRouter, Ollama o Gemini); las keys se guardan solo en este navegador
@@ -4280,7 +4343,7 @@ function onLangChange() {
   if ($('#banner').classList.contains('show')) updateBanner();
   if (!$('#support').hidden) showSupport();
   const lc = LAB.lastConfirm; if (lc && !$('#aiConfirm').hidden) showConfirm(lc.cmd, lc.cmd.intent === 'stop' ? lc.v : validate(lc.cmd), lc.text, lc.engine);
-  $('#cards').dataset.latched = L('PARO SEGURO activo: las salidas no se mueven hasta que pulses Rearmar en el Comandante de seguridad.', 'SAFE STOP latched: outputs will not move until you press Rearm in the Safety commander.');
+  $('#cards').dataset.latched = L('PARO TOTAL activo: todas las salidas en 0 V. No se mueven hasta que pulses Rearmar en el Comandante de seguridad.', 'TOTAL STOP latched: all outputs at 0 V. They will not move until you press Rearm in the Safety commander.');
   if (V3.ok && V3.setLang) V3.setLang();
   if ($('#keyDlg').open && aiDraft) { readAIDialog(); renderAIDialog(); }
 }

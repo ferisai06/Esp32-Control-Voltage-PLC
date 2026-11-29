@@ -1,5 +1,16 @@
 # Historial de cambios
 
+## [3.2] · 2026-11-29
+
+### Cambiado
+- **Estados simplificados**: `SAFE_STOP → LISTO ⇄ EJECUTANDO`. Se quitó el paso *Armar*: después de Rearmar, la voz, la IA y las rutinas funcionan directo, siempre con confirmación en pantalla.
+- **La salida se elige por voz** («…en la salida de 0 a 5 V», «…en la de corriente»); si el comando está en mA se usa la de corriente. Las rutinas dictadas cambian a su salida y llenan el formulario. Se quitó `E_PROFILE_MISMATCH`.
+- **PARO TOTAL**: todas las salidas a 0 V, incluida AO2 (`STOP` + `R2=0`); el lazo queda en su mínimo ≈ 4 mA. La salida 0.5–4.5 V ya no se marca como falla mientras dura el paro.
+- **J4 es la entrada del sensor NTC** y AO3 (0–5 V) va por dentro al transmisor 4–20 mA: el visor ya no anima AO3 en J4 y la tarjeta de AO3 lo indica.
+
+### Agregado
+- **Reset (mínimos)**: botón y comando de voz «reset» que llevan cada salida a su mínimo (AO2 0.5 V), detienen la rutina y no bloquean.
+
 ## [3.1.3] · 2026-11-29
 
 ### Cambiado

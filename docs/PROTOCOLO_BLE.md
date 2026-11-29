@@ -16,7 +16,7 @@ La app y el firmware `plc_ble.py` se comunican con **líneas de texto ASCII term
 - La app envía con `writeValueWithResponse` y una cola que descarta órdenes viejas del mismo tipo (por ejemplo, al mover un deslizador solo se manda el último valor).
 - `n` es el número de canal: `1` = AO1, `2` = AO2, `3` = AO3.
 
-> El comandante por voz + IA y las rutinas **no agregan comandos**: después de validar y confirmar, envían los mismos `S<n>`, `E<n>` y `STOP` de esta tabla. Ver [COMANDANTE_IA.md](COMANDANTE_IA.md).
+> El comandante por voz + IA y las rutinas **no agregan comandos**: después de validar y confirmar, envían los mismos `S<n>`, `E<n>` y `STOP` de esta tabla. El **PARO TOTAL** de la app envía `STOP` seguido de `R2=0` (AO2 a 0 V), y el **Reset** envía `S1=0`, `S2=500`, `S3=0`. Ver [COMANDANTE_IA.md](COMANDANTE_IA.md).
 
 ## Comandos (app → ESP32)
 

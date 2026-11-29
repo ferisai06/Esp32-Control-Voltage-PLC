@@ -51,11 +51,11 @@ GitHub: [ferisai06](https://github.com/ferisai06)
 | **Simulación de fallas** | Cable roto (0 V) y corto a Vcc en la salida de 0.5–4.5 V |
 | **Pantalla encendida** | Screen Wake Lock API para que Android no corte el Bluetooth en pruebas largas |
 | **Modo demo** | ESP32 virtual en el navegador (firmware emulado a 5 Hz) para presentar todo sin la placa |
-| **Comandante de seguridad** | Máquina de estados con latch `SAFE_STOP → IDLE → ARMED → RUNNING`, perfiles de carga y atajos <kbd>Espacio</kbd> / <kbd>Esc</kbd> para SAFE STOP |
+| **Comandante de seguridad** | Máquina de estados con latch `SAFE_STOP → IDLE ⇄ RUNNING`, salida activa elegible por voz, **PARO TOTAL** (todo a 0 V, también con <kbd>Espacio</kbd> / <kbd>Esc</kbd>) y **Reset** a mínimos |
 | **Voz + IA** | Reconocimiento de voz y lectura (TTS) en `es-MX` / `en-US`; validador determinista con códigos `E_…` |
 | **Varios motores de IA** | Local (sin red), OpenRouter (una key para Claude, GPT, Qwen, DeepSeek, Llama, Gemini…), Ollama (modelo en tu computadora) o Gemini; con prueba de conexión y respaldo automático |
 | **Rutinas programables** | Inicio, final, salto, tiempo entre saltos, patrón y repetición, con vista previa, progreso, pausa y SAFE STOP |
-| **Gráfica en vivo** | Señal, objetivo y banda del perfil de los últimos 60 s |
+| **Gráfica en vivo** | Señal, objetivo y banda de la salida de los últimos 60 s |
 | **Bitácora de auditoría** | Cada comando, validación y cambio de estado, exportable a CSV |
 | **Bilingüe ES / EN** | Toda la interfaz, la voz y las respuestas de la IA; se recuerda en el navegador |
 | **Visor 3D** | Modelo real de la PCB (STEP de KiCad + LM2596 + ESP32), bloques numerados, vista explotada y valores en vivo |
@@ -102,8 +102,8 @@ flowchart LR
     ESP -- "PWM 5 kHz<br/>GPIO25/26/27" --> RC --> AMP
     AMP -- "AO1 0–10 V · J1" --> PLC[(PLC)]
     AMP -- "AO2 0.5–4.5 V · J2" --> PLC
-    AMP -- "AO3 0–5 V · J4" --> PLC
-    AMP -- "AO3" --> VI -- "4–20 mA" --> PLC
+    AMP -- "AO3 0–5 V (interna)" --> VI -- "4–20 mA" --> PLC
+    NTC[(Sensor NTC)] -. "J4 entrada" .-> ESP
 ```
 
 La ESP32 genera tres señales PWM; cada una pasa por un filtro RC y un amplificador del LM324 para obtener un voltaje de CD estable. El transmisor V→I toma AO3 y lo convierte en un lazo de 4–20 mA, por eso **la corriente se controla moviendo AO3** con la calibración `I = m·V + c` que guarda la ESP32.
@@ -117,7 +117,7 @@ Más detalle en [docs/HARDWARE.md](docs/HARDWARE.md).
 3. Abre la página publicada en GitHub Pages desde **Chrome en Android** o **Chrome / Edge** en la laptop:
    `https://ferisai06.github.io/Esp32-Control-Voltage-PLC/`
 4. Toca **Conectar** y elige `ESP32-PLC` (o usa **Demo**).
-5. Todo arranca en **PARO SEGURO**: pulsa **Rearmar**, elige el perfil de la carga y pulsa **Armar** para usar voz y rutinas.
+5. Todo arranca en **PARO TOTAL** (salidas en 0 V): pulsa **Rearmar** y ya puedes usar control manual, voz y rutinas.
 6. Mueve los deslizadores, usa los atajos, escribe el valor exacto o di un comando.
 
 > Web Bluetooth necesita HTTPS (GitHub Pages lo da) y no funciona en iPhone ni en Firefox. Sin la placa, usa el botón **Demo**.
@@ -131,7 +131,7 @@ Guía completa, incluida la calibración: [docs/GUIA_DE_USO.md](docs/GUIA_DE_USO
 | [docs/HARDWARE.md](docs/HARDWARE.md) | Bloques de la PCB, borneras, rangos, mapa de pines, estados seguros |
 | [docs/PROTOCOLO_BLE.md](docs/PROTOCOLO_BLE.md) | UUIDs, comandos y respuestas entre la app y el firmware |
 | [docs/GUIA_DE_USO.md](docs/GUIA_DE_USO.md) | Conexión, control de salidas, 4–20 mA, fallas, seguridad y calibración |
-| [docs/COMANDANTE_IA.md](docs/COMANDANTE_IA.md) | Máquina de estados, perfiles, validador, voz, rutinas, gráfica y bitácora |
+| [docs/COMANDANTE_IA.md](docs/COMANDANTE_IA.md) | Máquina de estados, salidas, PARO TOTAL y Reset, validador, voz, rutinas, gráfica y bitácora |
 | [docs/MOTORES_IA.md](docs/MOTORES_IA.md) | Cómo configurar OpenRouter, Ollama o Gemini, y qué hace el intérprete local |
 | [docs/MODELO_3D.md](docs/MODELO_3D.md) | Cómo se genera el visor 3D a partir de los archivos STEP |
 | [CHANGELOG.md](CHANGELOG.md) | Historial de versiones |

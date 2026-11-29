@@ -20,33 +20,37 @@ Sin la placa, el botón **Demo** simula la ESP32 dentro del navegador (incluida 
 
 ## Comandante de seguridad
 
-La app arranca en **PARO SEGURO** (`SAFE_STOP`): ninguna salida se mueve, ni manual ni por voz.
+La app arranca en **PARO TOTAL** (`SAFE_STOP`): todas las salidas en 0 V y nada se mueve, ni manual ni por voz.
 
-1. Conecta la ESP32 (o activa **Demo**) y pulsa **Rearmar** → **LISTO** (`IDLE`). El control manual ya funciona.
-2. Elige el **perfil de carga** que realmente está conectado (0–10 V, 0–5 V, 0.5–4.5 V o 4–20 mA). Solo se cambia en LISTO.
-3. Pulsa **Armar** → **ARMADO** (`ARMED`) para que los comandos de voz y las rutinas se puedan ejecutar.
+1. Conecta la ESP32 (o activa **Demo**) y pulsa **Rearmar** → **LISTO** (`IDLE`).
+2. En LISTO funcionan el control manual, la voz, la IA y las rutinas. Cada comando de voz se confirma en pantalla.
+3. La **salida activa** (0–10 V, 0–5 V, 0.5–4.5 V o 4–20 mA) se elige con sus botones o diciéndola en el comando.
 
-**PARO**, <kbd>Espacio</kbd> (fuera de campos de texto), <kbd>Esc</kbd>, decir «paro», perder el enlace o un error de la ESP32 regresan a PARO SEGURO. Detalle completo en [COMANDANTE_IA.md](COMANDANTE_IA.md).
+- **PARO TOTAL:** el botón **PARO**, <kbd>Espacio</kbd> (fuera de campos de texto), <kbd>Esc</kbd>, decir «paro», perder el enlace o un error de la ESP32 ponen **todo en 0 V** (también la de 0.5–4.5 V) y bloquean hasta Rearmar.
+- **Reset:** el botón **Reset (mínimos)** o decir «reset» llevan cada salida a su mínimo (0.5–4.5 V queda en 0.5 V), detienen la rutina y **no bloquean**.
+
+Detalle completo en [COMANDANTE_IA.md](COMANDANTE_IA.md).
 
 ## Voz e inteligencia artificial
 
 - **Hablar:** toca el micrófono y di el comando. **Escribir:** escríbelo y pulsa **Interpretar** o Enter.
 - **Idioma:** se aceptan comandos en español o inglés; el reconocimiento usa el idioma activo (`ES | EN` en la barra superior).
 - **Motor de IA:** con el botón de llave eliges *Local*, *OpenRouter*, *Ollama* o *Gemini* y pruebas la conexión. Si el motor falla, la app usa el intérprete local. Pasos en [MOTORES_IA.md](MOTORES_IA.md).
-- **Confirmación:** la tarjeta muestra el valor calculado, el porcentaje, el canal y el entero que se enviará, y la app lo lee en voz alta. Pulsa **Confirmar** (solo en ARMADO).
-- **Bloqueos:** si el comando excede el perfil, la tarjeta muestra **BLOQUEADO** con su código (`E_OUT_OF_RANGE`, `E_PROFILE_MISMATCH`, …).
+- **Confirmación:** la tarjeta muestra el valor calculado, el porcentaje, la salida, el canal y el entero que se enviará, y la app lo lee en voz alta. Pulsa **Confirmar**.
+- **Salida por voz:** di en qué salida («…en la salida de 0 a 5 V», «…en la de 0.5 a 4.5», «…en la de corriente»). Si hablas en miliamperios, se usa la de corriente.
+- **Bloqueos:** si el comando excede la salida, la tarjeta muestra **BLOQUEADO** con su código (`E_OUT_OF_RANGE`, `E_UNIT_MISMATCH`, …).
 - **Presets:** los tres botones *Demo* prueban la IA sin hablar.
 
-Ejemplos: *«Simula 3.5 bar en un sensor de 0 a 10 bar»*, *«Pon 12 miliamperios»*, *«Haz una rutina de 3 a 7 volts con saltos de 0.5 volts cada 2 segundos»*, *«Set 12 milliamps»*, *«Emergency stop»*.
+Ejemplos: *«Simula 3.5 bar en un sensor de 0 a 10 bar»*, *«Pon 12 miliamperios»*, *«Haz una rutina de 1 a 4 volts con saltos de 1 volt cada 2 segundos en la salida de 0 a 5 V»*, *«Reset»*, *«Set 12 milliamps»*, *«Emergency stop»*.
 
 ## Rutinas programables
 
-1. Escribe el valor inicial, el final, el salto y el tiempo entre saltos (en las unidades del perfil activo).
+1. Elige la salida y escribe el valor inicial, el final, el salto y el tiempo entre saltos (en sus unidades). También puedes dictarla por voz.
 2. Elige el patrón (**Subida lineal**, **Ida y vuelta** o **5 puntos**) y la repetición (**Ciclo único** o **Bucle**).
-3. Revisa la vista previa (pasos, duración y minigráfica). Si algo excede el perfil, aparece el error y no se puede ejecutar.
-4. Con el sistema ARMADO, pulsa **Ejecutar rutina**. Durante la rutina puedes **Pausar / Reanudar** o pulsar **SAFE STOP**.
+3. Revisa la vista previa (pasos, duración y minigráfica). Si algo excede la salida, aparece el error y no se puede ejecutar.
+4. En LISTO, pulsa **Ejecutar rutina**. Durante la rutina puedes **Pausar / Reanudar**, **Reset** (mínimos) o **PARO**.
 
-La **gráfica en vivo** muestra la señal, el objetivo y la banda del perfil, y la **bitácora de auditoría** registra cada paso (exportable a CSV).
+La **gráfica en vivo** muestra la señal, el objetivo y la banda de la salida, y la **bitácora de auditoría** registra cada paso (exportable a CSV).
 
 ## Controlar las salidas de voltaje
 
@@ -115,4 +119,4 @@ Cada medición queda en la tabla (fase antes / después, error y % de escala com
 - Toca una bornera o su etiqueta para ir directo a su control.
 - Los LEDs de encendido del LM2596 y del transmisor 4–20 mA se prenden al conectar la ESP32 (o en el modo demo) y se apagan al desconectarla; el LED azul de la ESP32 indica el enlace BLE.
 - El botón **sol / luna** de la barra superior cambia entre modo claro y oscuro, y `ES | EN` cambia el idioma.
-- Con el sistema ARMADO o en una rutina, la etapa que se está comandando (LM324 o transmisor 4–20 mA) se resalta en el modelo, con el paso actual flotando encima.
+- La etapa de la salida activa (LM324 o transmisor 4–20 mA) se resalta en el modelo: en cobre en LISTO y en azul pulsante durante una rutina, con el paso actual flotando encima.

@@ -35,7 +35,7 @@ Son los mismos cuatro bloques numerados en el visor 3D de la app.
 |---|---|---|
 | AO1 | GPIO25 | LM324 · pin 1 |
 | AO2 | GPIO26 | LM324 · pin 7 |
-| AO3 | GPIO27 | LM324 · pin 14 |
+| AO3 | GPIO27 | LM324 · pin 14 → transmisor 4–20 mA |
 
 ### 3 · Etapa analógica LM324
 
@@ -59,9 +59,12 @@ Relación ideal: `I = 3.2 · V + 4` (0 V → 4 mA, 5 V → 20 mA). La relación 
 |---|---|---|---|---|
 | J1 | `0 - 10v` · GND / VCC | AO1 | 0 – 10 V | 0 V |
 | J2 | `0.5 - 4.5v` · GND / VCC | AO2 | 0.5 – 4.5 V | 0.5 V |
-| J4 | `NTC` · GND / SIG / VCC | AO3 (en SIG) | 0 – 5 V | 0 V |
+| J4 | `NTC` · GND / SIG / VCC | **Entrada** para un sensor NTC (lectura de temperatura, por implementar en el firmware) | — | — |
+| — | (interna) | AO3 0–5 V → entrada VIN del transmisor | 0 – 5 V | 0 V |
 | Clema 1 polo | `4 - 20mA` | Lazo de corriente | 4 – 20 mA | ≈ 4 mA |
 | J5 | `+24` / `GND` | Alimentación | 24 V DC | — |
+
+**PARO TOTAL** (app): AO1, AO2 y AO3 en 0 V; el lazo queda en su mínimo ≈ 4 mA. **Reset**: cada salida a su mínimo (AO2 0.5 V). La columna *Estado seguro* es la que aplica el firmware al desconectarse.
 
 En AO2 se consideran **falla baja** los valores < 0.5 V (cable roto) y **falla alta** los valores > 4.5 V (corto a Vcc), igual que en un transmisor ratiométrico real. En el lazo 4–20 mA se marca falla por debajo de 3.8 mA y por encima de 20.5 mA.
 
