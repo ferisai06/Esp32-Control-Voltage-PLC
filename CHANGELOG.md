@@ -1,5 +1,10 @@
 # Historial de cambios
 
+## [3.1.3] · 2026-11-29
+
+### Cambiado
+- Gemini en automático alterna modelos Flash y Flash-lite (hasta 6) con esperas más cortas, y el error indica qué respondió cada modelo (503, 429 o sin respuesta).
+
 ## [3.1.2] · 2026-11-29
 
 ### Corregido

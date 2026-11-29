@@ -3596,14 +3596,16 @@ async function geminiCall(text, c, model, ms) {
 }
 const gmBusy = e => e.status === 429 || e.status === 500 || e.status === 503 || e.status === 504 || e.timeout;
 async function askGemini(text, c) {
-  const t0 = performance.now(), budget = 45000;
+  const t0 = performance.now(), budget = 50000, perCall = c.gemini.model ? 30000 : 14000;
   let cands;
   if (c.gemini.model) cands = [c.gemini.model];
   else {
     const list = await geminiModels(c.gemini.key);
     if (!list.length) throw new Error(L('la key no tiene modelos Gemini disponibles', 'the key has no Gemini models available'));
-    const flashes = list.filter(n => /flash/.test(n));
-    cands = [...new Set([c.gemini.auto, ...(flashes.length ? flashes : list)].filter(Boolean))].slice(0, 4);
+    // alterna Flash y Flash-lite (la lite suele estar menos saturada) y después cualquier otro modelo
+    const full = list.filter(n => /flash/.test(n) && !/lite/.test(n)), lite = list.filter(n => /flash/.test(n) && /lite/.test(n));
+    const mix = []; for (let k = 0; k < Math.max(full.length, lite.length); k++) { if (full[k]) mix.push(full[k]); if (lite[k]) mix.push(lite[k]); }
+    cands = [...new Set([c.gemini.auto, ...mix, ...list].filter(Boolean))].slice(0, 6);
   }
   const tried = []; let lastErr = null;
   for (let i = 0; i < cands.length; i++) {
@@ -3612,7 +3614,7 @@ async function askGemini(text, c) {
       const left = budget - (performance.now() - t0);
       if (left < 3000) break;
       try {
-        const r = await geminiCall(text, c, model, Math.min(25000, left));
+        const r = await geminiCall(text, c, model, Math.min(perCall, left));
         if (!c.gemini.model && c.gemini.auto !== model) saveGeminiAuto(c, model);
         return r;
       } catch (e) {
@@ -3627,10 +3629,10 @@ async function askGemini(text, c) {
         throw e;
       }
     }
-    tried.push(model);
+    tried.push(`${model}: ${lastErr ? (lastErr.timeout ? L('sin respuesta', 'no answer') : lastErr.status || '?') : '?'}`);
   }
   if (lastErr && gmBusy(lastErr)) {
-    const err = new Error(L(`Google está saturado ahora (${tried.join(', ')}). Es temporal: intenta en unos minutos o elige otro modelo.`, `Google is overloaded right now (${tried.join(', ')}). It is temporary: try again in a few minutes or pick another model.`));
+    const err = new Error(L(`Google no atendió la petición (${tried.join(' · ')}). 503 = saturado, 429 = límite gratuito, «sin respuesta» = tardó demasiado. Suele ser temporal.`, `Google did not serve the request (${tried.join(' · ')}). 503 = overloaded, 429 = free-tier limit, "no answer" = too slow. Usually temporary.`));
     err.status = lastErr.status; throw err;
   }
   throw lastErr || new Error(L('no se encontró un modelo Gemini que responda', 'no responding Gemini model found'));
