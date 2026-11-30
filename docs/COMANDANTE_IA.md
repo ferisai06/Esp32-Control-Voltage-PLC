@@ -23,7 +23,8 @@ flowchart LR
     H -- "humano confirma<br/>(en LISTO)" --> R["Revalidación → S1/S2/S3 por BLE"]
 ```
 
-- La IA solo devuelve un JSON con `intent` (`set_output`, `run_routine`, `stop` o `unknown`). No calcula voltajes ni corrientes.
+- La IA solo devuelve un JSON con `intent` (`set_output`, `run_routine`, `plc_write`, `answer`, `stop`, `reset` o `unknown`). No calcula voltajes ni corrientes, ni valores crudos del PLC.
+- Cada consulta incluye la **telemetría en vivo** (estado del generador y lecturas del PLC) para que la IA pueda diagnosticar. Las escrituras al PLC (`plc_write`) pasan por su propio validador y confirmación: ver [PLC_MODBUS.md](PLC_MODBUS.md).
 - El código convierte las unidades a enteros (mV o µA), valida contra la salida elegida y muestra el resultado.
 - Antes de ejecutar pide una confirmación humana en pantalla y vuelve a validar.
 - Las excepciones son **`stop`** (PARO TOTAL) y **`reset`** (salidas al mínimo), que se ejecutan al instante porque solo llevan las salidas a un estado más seguro.
@@ -88,6 +89,7 @@ Ejemplo: *«Simula 3.5 bar en un sensor de 0 a 10 bar»* en la salida 0–10 V �
 | `E_NO_SENSOR_RANGE` | Unidad de ingeniería sin rango del sensor |
 | `E_HW_LIMIT` | Excede el límite del hardware (`HW_ABS` o AO3 fuera de 0–5 V) |
 | `E_BUSY` · `E_LATCHED` · `E_NO_LINK` | Rutina en curso, PARO TOTAL activo o sin enlace |
+| `E_PLC_OFF` · `E_PLC_RO` | PLC no conectado o registro no habilitado para escritura en el mapa |
 | `E_PARSE` · `E_MISSING` | No se encontró el valor o falta un dato de la rutina |
 
 ## Rutinas programables
@@ -121,11 +123,13 @@ Esquema de respuesta:
 
 ```json
 {
-  "intent": "set_output | run_routine | stop | unknown",
+  "intent": "set_output | run_routine | plc_write | answer | stop | reset | unknown",
   "value": 3.5, "unit": "bar",
   "sensor_min": 0, "sensor_max": 10, "sensor_unit": "bar",
   "profile_hint": "0-10V | 0-5V | 0.5-4.5V | 4-20mA",
   "routine": { "start": 3, "end": 7, "step": 0.5, "dwell_s": 2, "pattern": "ramp_up | up_down | five_point", "loop": false, "unit": "V" },
+  "plc": { "area": "D | M", "index": 1116, "value": 5 },
+  "answer": "Respuesta o diagnóstico para leer en voz alta",
   "rationale": "Frase corta en el idioma de la interfaz"
 }
 ```

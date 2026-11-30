@@ -1,5 +1,17 @@
 # Historial de cambios
 
+## [3.3] · 2026-11-30
+
+### Agregado
+- **PLC Delta DVP-20SX2 por Modbus** (reemplaza al VI de LabVIEW): lectura continua de registros D y bobinas M, gráfica de 60 s, comparación contra el generador con error en % de escala, y escritura de registros y bobinas.
+- Tres transportes: **USB / serie** con Web Serial (Modbus ASCII o RTU, 9600 7E1 de fábrica), **vía ESP32** por RS-485 y **PLC simulado** para la demo.
+- **Mapa de registros** editable (D, M, X, Y con escalado crudo → ingeniería), exportable e importable en JSON.
+- `firmware/modbus_gw.py`: pasarela BLE → Modbus para la ESP32 (sin probar todavía en hardware).
+- **Telemetría para la IA**: cada consulta lleva el estado del generador y las lecturas del PLC. Nuevos intents `answer` (diagnóstico hablado) y `plc_write` (escritura propuesta, validada y confirmada).
+- **Gemini Vision**: foto con la cámara trasera para revisar el cableado; devuelve hallazgos y bornes recomendados del DVP-20SX2.
+- Intérprete local: «escribe N en Dxxx», «activa / apaga Mn» y «diagnóstico».
+- Códigos `E_PLC_OFF` y `E_PLC_RO`; guía `docs/PLC_MODBUS.md`.
+
 ## [3.2] · 2026-11-29
 
 ### Cambiado

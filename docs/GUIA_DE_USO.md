@@ -43,6 +43,17 @@ Detalle completo en [COMANDANTE_IA.md](COMANDANTE_IA.md).
 
 Ejemplos: *«Simula 3.5 bar en un sensor de 0 a 10 bar»*, *«Pon 12 miliamperios»*, *«Haz una rutina de 1 a 4 volts con saltos de 1 volt cada 2 segundos en la salida de 0 a 5 V»*, *«Reset»*, *«Set 12 milliamps»*, *«Emergency stop»*.
 
+## PLC Delta por Modbus
+
+- **Laptop:** en la tarjeta **PLC Delta DVP-20SX2** elige **USB / serie**, pulsa **Conectar PLC** y escoge el puerto COM del PLC (Chrome o Edge; cierra antes ISPSoft o LabVIEW).
+- **Celular:** elige **Vía ESP32** con la ESP32 conectada; necesita el módulo RS-485 y `firmware/modbus_gw.py`.
+- **Sin PLC:** **PLC simulado** lee las salidas del generador como lo haría el programa de ISPSoft.
+- Cada registro muestra valor, crudo y error contra el generador. Para escribir, usa el campo **Escribir** o el interruptor (requiere estar fuera de PARO TOTAL).
+- Por voz: *«Escribe 5 en D1116»*, *«Activa M0»*, *«Hazme un diagnóstico»*.
+- **Foto:** el botón de cámara manda una foto del tablero a Gemini para revisar el cableado.
+
+Detalle completo en [PLC_MODBUS.md](PLC_MODBUS.md).
+
 ## Rutinas programables
 
 1. Elige la salida y escribe el valor inicial, el final, el salto y el tiempo entre saltos (en sus unidades). También puedes dictarla por voz.

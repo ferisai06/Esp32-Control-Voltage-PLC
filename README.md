@@ -31,6 +31,8 @@ Con ella se puede:
 - Llevar las salidas a un **estado seguro** con un botón de PARO o automáticamente si se pierde la conexión.
 - Dar órdenes **por voz o texto, en español o inglés** (*«Simula 3.5 bar en un sensor de 0 a 10 bar»*, *«Set 12 milliamps»*), interpretadas por la IA que prefieras (**OpenRouter** con Claude, GPT, Qwen, DeepSeek…; **Ollama** en tu computadora, o **Gemini**) o por un intérprete local, siempre validadas y confirmadas por una persona.
 - Programar **rutinas escalonadas** (subida, ida y vuelta, 5 puntos) y verlas en una **gráfica en vivo**.
+- **Leer y escribir el PLC Delta DVP-20SX2 por Modbus** (reemplaza al VI de LabVIEW): registros D y bobinas M en vivo, comparados contra lo que manda el generador, desde la laptop (USB) o el celular (vía ESP32).
+- Pedir a **Gemini** un **diagnóstico** con las lecturas en vivo del PLC y del generador, o enviarle una **foto del tablero** para que revise el cableado y recomiende bornes.
 
 ## Autor
 
@@ -59,6 +61,9 @@ GitHub: [ferisai06](https://github.com/ferisai06)
 | **Bitácora de auditoría** | Cada comando, validación y cambio de estado, exportable a CSV |
 | **Bilingüe ES / EN** | Toda la interfaz, la voz y las respuestas de la IA; se recuerda en el navegador |
 | **Visor 3D** | Modelo real de la PCB (STEP de KiCad + LM2596 + ESP32), bloques numerados, vista explotada y valores en vivo |
+| **PLC Delta por Modbus** | DVP-20SX2 en Modbus ASCII/RTU por Web Serial (laptop), vía ESP32 + RS-485 (celular) o PLC simulado; mapa de registros editable, gráfica y escritura validada |
+| **Diagnóstico con telemetría** | Cada consulta a la IA lleva el estado del generador y las lecturas del PLC; responde, diagnostica y propone ajustes que siempre se confirman |
+| **Gemini Vision** | Foto de la cámara trasera → hallazgos de cableado (polaridad, comunes, puente V+↔I+) y tabla de bornes recomendados |
 | **Tema claro / oscuro** | Sigue al sistema y se recuerda en el navegador |
 
 ## Capturas
@@ -132,6 +137,8 @@ Guía completa, incluida la calibración: [docs/GUIA_DE_USO.md](docs/GUIA_DE_USO
 | [docs/PROTOCOLO_BLE.md](docs/PROTOCOLO_BLE.md) | UUIDs, comandos y respuestas entre la app y el firmware |
 | [docs/GUIA_DE_USO.md](docs/GUIA_DE_USO.md) | Conexión, control de salidas, 4–20 mA, fallas, seguridad y calibración |
 | [docs/COMANDANTE_IA.md](docs/COMANDANTE_IA.md) | Máquina de estados, salidas, PARO TOTAL y Reset, validador, voz, rutinas, gráfica y bitácora |
+| [docs/PLC_MODBUS.md](docs/PLC_MODBUS.md) | PLC Delta por Modbus: transportes, direcciones, mapa de registros, escritura segura, telemetría y Gemini Vision |
+| [firmware/README.md](firmware/README.md) | Pasarela Modbus en la ESP32 (`modbus_gw.py`): cableado RS-485 e integración |
 | [docs/MOTORES_IA.md](docs/MOTORES_IA.md) | Cómo configurar OpenRouter, Ollama o Gemini, y qué hace el intérprete local |
 | [docs/MODELO_3D.md](docs/MODELO_3D.md) | Cómo se genera el visor 3D a partir de los archivos STEP |
 | [CHANGELOG.md](CHANGELOG.md) | Historial de versiones |
@@ -141,6 +148,9 @@ Guía completa, incluida la calibración: [docs/GUIA_DE_USO.md](docs/GUIA_DE_USO
 ```
 Esp32-Control-Voltage-PLC/
 ├── index.html          # Aplicación web completa (HTML + CSS + JS + modelo 3D incrustado)
+├── firmware/
+│   ├── modbus_gw.py    # Pasarela BLE → Modbus RS-485 para la ESP32 (MicroPython)
+│   └── README.md
 ├── tools/
 │   ├── step2glb.py     # Tesela un .STEP y lo exporta a GLB (OpenCASCADE)
 │   └── pack.py         # Empaqueta las mallas en el formato compacto del visor
@@ -153,12 +163,13 @@ Esp32-Control-Voltage-PLC/
 
 - **Hardware:** ESP32 (NodeMCU-32S), LM324 en porta-integrados, LM7810, buck LM2596, transmisor V→I, PCB fresada diseñada en KiCad.
 - **Firmware:** MicroPython, BLE con servicio Nordic UART (NUS).
-- **App web:** HTML, CSS y JavaScript sin dependencias de compilación; Web Bluetooth API, Screen Wake Lock API, Web Speech API (reconocimiento y síntesis), Three.js r128.
-- **IA:** OpenRouter, Ollama o Gemini con salida JSON estructurada (opcional, con la key del usuario) e intérprete local determinista de respaldo.
+- **App web:** HTML, CSS y JavaScript sin dependencias de compilación; Web Bluetooth API, Web Serial API (Modbus ASCII/RTU), Screen Wake Lock API, Web Speech API (reconocimiento y síntesis), Three.js r128.
+- **IA:** OpenRouter, Ollama o Gemini con salida JSON estructurada y telemetría en vivo (opcional, con la key del usuario guardada solo en el navegador), Gemini Vision para fotos e intérprete local determinista de respaldo.
+- **PLC:** Delta DVP-20SX2 (ISPSoft) por Modbus ASCII 9600 7E1 o RTU.
 - **Modelo 3D:** OpenCASCADE (`cadquery-ocp`) para teselar los STEP de KiCad, LM2596 y ESP32.
 
 ## Despliegue
 
 El sitio se publica con **GitHub Pages** desde la rama `main` (raíz del repositorio). Cada cambio en `index.html` sobre `main` se publica en uno o dos minutos. Si el navegador muestra la versión anterior, recarga sin caché (Ctrl + Shift + R).
 
-> El firmware `plc_ble.py` no está incluido todavía en este repositorio.
+> El firmware `plc_ble.py` no está incluido todavía en este repositorio; `firmware/modbus_gw.py` es el módulo opcional de pasarela Modbus que se le agrega.

@@ -619,6 +619,56 @@ html[data-theme=light] .au-msg{color:#33404c}
 html[data-theme=light] body[data-lab=SAFE_STOP] #cards::before{color:#cf222e}
 html[data-theme=light] .lab-flow span.on,html[data-theme=light] .lang button.on{color:#fff}
 @media (max-width:560px){.labchip span{display:none}.labchip{padding:0 10px}.topbar{position:relative}.ai-input{flex-wrap:wrap}.ai-input input{flex-basis:calc(100% - 60px)}}
+
+/* ---------- PLC Delta · Modbus ---------- */
+.plcchip{display:inline-flex;align-items:center;gap:7px;font:700 11px var(--mono);letter-spacing:.05em;color:var(--muted);padding:4px 10px;border-radius:999px;border:1px solid var(--line2)}
+.plcchip i{width:8px;height:8px;border-radius:50%;background:#6e7681}
+.plcchip[data-s=on]{color:#aff5b4;border-color:rgba(63,185,80,.5)} .plcchip[data-s=on] i{background:var(--ok);animation:ping 1.8s infinite}
+.plcchip[data-s=connecting] i{background:var(--warn);animation:blink .6s infinite alternate}
+.plcchip[data-s=error]{color:#ffb4ad;border-color:rgba(248,81,73,.55)} .plcchip[data-s=error] i{background:var(--bad)}
+.plc-top{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;position:relative;z-index:1}
+#plcConn.on{background:linear-gradient(135deg,#1f6f3a,#196c2e)}
+.plc-hint,.plc-info{margin:8px 0 0;font-size:12.5px;color:var(--muted);line-height:1.5}
+.plc-info{font-family:var(--mono);font-size:11.5px}
+.plc-cfg,.plc-mapbox{margin-top:10px;position:relative;z-index:1}
+.plc-cfg summary,.plc-mapbox summary{cursor:pointer;font-size:13px;color:var(--text);font-weight:600}
+.plc-cfg-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:8px}
+@media (max-width:640px){.plc-cfg-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.plc-cfg-grid span{display:block;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.plc-cfg-grid select,.plc-cfg-grid input,.plc-map input,.plc-map select{width:100%;height:34px;padding:0 8px;border-radius:9px;border:1px solid var(--line2);background:#0D1117;color:var(--text);font:600 13px var(--mono)}
+.plc-note{display:block;margin:8px 0 0;font-size:11.5px;color:var(--dim);line-height:1.5}
+.plc-rows{display:grid;gap:6px;margin-top:12px;position:relative;z-index:1}
+.plc-row{display:grid;grid-template-columns:minmax(0,1.3fr) auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:#0D1117;border-left:3px solid var(--c)}
+@media (max-width:640px){.plc-row{grid-template-columns:minmax(0,1fr) auto}.pr-cmp{grid-column:1/-1}}
+.plc-row.stale{opacity:.55}
+.pr-name i{display:none}
+.pr-name b{display:block;font-size:13px}
+.pr-name small{display:block;font:600 10.5px var(--mono);color:var(--dim);margin-top:1px}
+.pr-val{text-align:right;white-space:nowrap}
+.pr-val .pv{font:700 20px var(--mono);color:var(--c)}
+.pr-val .pu{font:700 12px var(--disp);color:var(--muted);margin-left:3px}
+.pr-val .pr{display:block;font:600 10px var(--mono);color:var(--dim)}
+.pr-cmp{font-size:11.5px;color:var(--muted)} .pr-cmp b{font-family:var(--mono)}
+.plc-w{display:flex;gap:6px} .plc-w input{width:86px;height:32px;padding:0 8px;border-radius:9px;border:1px solid var(--line2);background:#0D1117;font:600 13px var(--mono)}
+.plc-sw{--cg:rgba(0,151,230,.3)}
+#plcChart{width:100%;height:150px;display:block;margin-top:10px;position:relative;z-index:1}
+.plc-map-wrap{overflow:auto;margin-top:8px;border:1px solid var(--line);border-radius:10px}
+.plc-map{font-size:12px} .plc-map th,.plc-map td{padding:5px 6px;text-align:left} .plc-map input.n{width:72px} .plc-map td:first-child input{min-width:150px}
+.plc-map select{width:auto}
+.cal-foot label.btn{cursor:pointer}
+.mic.cam{background:linear-gradient(135deg,#0097E6,#005f99);width:44px;height:44px}
+.ai-photo{display:flex;align-items:center;gap:10px;margin-top:10px;padding:8px;border-radius:12px;border:1px dashed rgba(0,151,230,.5);background:rgba(0,151,230,.06);position:relative;z-index:1}
+.ai-photo img{width:64px;height:64px;object-fit:cover;border-radius:8px}
+.ai-photo div{flex:1;min-width:0} .ai-photo b{display:block;font-size:13px} .ai-photo small{color:var(--muted);font-size:11.5px}
+.cf-ans{margin-top:10px;padding:10px 12px;border-radius:10px;background:rgba(0,151,230,.07);border:1px solid rgba(0,151,230,.35);font-size:13.5px;line-height:1.55;color:var(--text)}
+.cf-photo{display:block;max-width:100%;max-height:220px;margin-top:10px;border-radius:10px;border:1px solid var(--line)}
+.cf-find{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:5px;font-size:13px}
+.cf-find li{display:flex;gap:8px;align-items:flex-start;padding:6px 9px;border-radius:8px;background:rgba(255,255,255,.03)}
+.cf-find li i{font-style:normal;font-weight:700} .cf-find .s-ok i{color:var(--ok)} .cf-find .s-warn i{color:var(--warn)} .cf-find .s-error i{color:var(--bad)}
+.cf-wire{margin-top:10px;font-size:12.5px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.cf-wire th,.cf-wire td{text-align:left;padding:6px 8px;white-space:normal} .cf-wire b{font-family:var(--mono);color:var(--cu)}
+html[data-theme=light] .plc-row,html[data-theme=light] .plc-cfg-grid select,html[data-theme=light] .plc-cfg-grid input,html[data-theme=light] .plc-map input,html[data-theme=light] .plc-map select,html[data-theme=light] .plc-w input{background:#F7F8FA}
+html[data-theme=light] .plcchip[data-s=on]{color:#1a7f37} html[data-theme=light] .plcchip[data-s=error]{color:#cf222e}
 </style>
 </head>
 <body data-mode="idle">
@@ -696,10 +746,13 @@ html[data-theme=light] .lab-flow span.on,html[data-theme=light] .lang button.on{
       <div class="sec-head"><h2>Comandante por voz + IA</h2><span class="sub" id="aiEngine"></span></div>
       <div class="ai-input">
         <button class="mic" id="aiMic" type="button" aria-label="Hablar un comando"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+        <button class="mic cam" id="aiCam" type="button" aria-label="Tomar foto del tablero" title="Foto del tablero o del PLC (Gemini Vision)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
+        <input id="aiCamIn" type="file" accept="image/*" capture="environment" hidden>
         <input id="aiText" type="text" autocomplete="off" enterkeyhint="send" placeholder="Escribe o di un comando…" aria-label="Comando">
         <button class="btn sm primary" id="aiSend" type="button">Interpretar</button>
         <button class="btn sm ghost icon tts" id="aiTts" type="button" aria-label="Lectura por voz" title="Lectura por voz (TTS)"><svg class="i-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg><svg class="i-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4zM17 9l5 6M22 9l-5 6"/></svg></button>
       </div>
+      <div class="ai-photo" id="aiPhoto" hidden data-noi18n></div>
       <div class="ai-live" id="aiLive"></div>
       <div class="chips ai-presets" id="aiPresets"><span class="ai-pl">Demo</span>
         <button class="chip" type="button" data-p="1">3.5 bar · sensor 0–10 bar</button>
@@ -737,6 +790,33 @@ html[data-theme=light] .lab-flow span.on,html[data-theme=light] .lang button.on{
       <div class="live-read"><span class="live-v"><b id="liveVal">0.00</b><em id="liveUnit">V</em></span><span class="live-p" id="livePct">0 %</span>
         <span class="live-leg"><i class="lg-s"></i>Señal <i class="lg-t"></i>Objetivo <i class="lg-b"></i>Perfil</span></div>
       <canvas id="liveChart"></canvas>
+    </section>
+
+    <section class="card plc" id="plcCard">
+      <div class="sec-head"><h2>PLC Delta DVP-20SX2 · Modbus</h2><span class="plcchip" id="plcChip" data-s="off" data-noi18n><i></i><span>Desconectado</span></span></div>
+      <div class="plc-top" data-noi18n>
+        <div class="seg" id="plcTx"><button type="button" data-t="serial">USB / serie</button><button type="button" data-t="esp32">Vía ESP32</button><button type="button" data-t="sim">PLC simulado</button></div>
+        <button class="btn sm primary" id="plcConn" type="button">Conectar PLC</button>
+      </div>
+      <p class="plc-hint" id="plcTxHint" data-noi18n></p>
+      <details class="plc-cfg"><summary>Parámetros de comunicación</summary>
+        <div class="plc-cfg-grid">
+          <label><span>Modo</span><select id="plcMode"><option value="ascii">Modbus ASCII</option><option value="rtu">Modbus RTU</option></select></label>
+          <label><span>Baudios</span><select id="plcBaud"><option>9600</option><option>19200</option><option>38400</option><option>57600</option><option>115200</option></select></label>
+          <label><span>Formato</span><select id="plcFmt"><option>7E1</option><option>7O1</option><option>8E1</option><option>8O1</option><option>8N1</option><option>8N2</option></select></label>
+          <label><span>Estación</span><input id="plcUnit" type="number" min="1" max="247"></label>
+          <label><span>Lectura cada (ms)</span><input id="plcPoll" type="number" min="200" step="100"></label>
+        </div>
+        <small class="plc-note">Fábrica Delta: ASCII · 9600 · 7E1 · estación 1 (como el VI de LabVIEW). Si en ISPSoft cambiaste el puerto, usa esos valores.</small>
+      </details>
+      <div class="plc-rows" id="plcRows" data-noi18n></div>
+      <canvas id="plcChart"></canvas>
+      <p class="plc-info" id="plcInfo" data-noi18n></p>
+      <details class="plc-mapbox"><summary>Mapa de registros (D · M · X · Y)</summary>
+        <p class="plc-note">D n → Modbus 4096 + n · M n → 2048 + n · X/Y en octal → 1024 / 1280 + n. El escalado convierte el valor crudo del PLC a unidades de ingeniería. Valores de fábrica del DVP-20SX2 (AI ±10 V = ±2000, ±20 mA = ±1000; verifica con tu programa de ISPSoft).</p>
+        <div class="plc-map-wrap" id="plcMap" data-noi18n></div>
+        <div class="cal-foot"><button class="btn sm" id="plcAdd" type="button">+ Registro</button><button class="btn sm" id="plcExport" type="button">Exportar JSON</button><label class="btn sm">Importar JSON<input id="plcImport" type="file" accept="application/json" hidden></label><button class="btn sm ghost warnb" id="plcReset" type="button">Restaurar</button></div>
+      </details>
     </section>
 
     <div id="cards"></div>
@@ -1095,6 +1175,22 @@ const EN = {
 "Cerrar": "Close",
 "Confirmar": "Confirm",
 "ESTIMADO": "ESTIMATED",
+"PLC Delta DVP-20SX2 · Modbus": "Delta DVP-20SX2 PLC · Modbus",
+"Parámetros de comunicación": "Communication settings",
+"Modo": "Mode",
+"Baudios": "Baud rate",
+"Formato": "Format",
+"Estación": "Station",
+"Lectura cada (ms)": "Read every (ms)",
+"Fábrica Delta: ASCII · 9600 · 7E1 · estación 1 (como el VI de LabVIEW). Si en ISPSoft cambiaste el puerto, usa esos valores.": "Delta default: ASCII · 9600 · 7E1 · station 1 (like the LabVIEW VI). If you changed the port in ISPSoft, use those values.",
+"Mapa de registros (D · M · X · Y)": "Register map (D · M · X · Y)",
+"D n → Modbus 4096 + n · M n → 2048 + n · X/Y en octal → 1024 / 1280 + n. El escalado convierte el valor crudo del PLC a unidades de ingeniería. Valores de fábrica del DVP-20SX2 (AI ±10 V = ±2000, ±20 mA = ±1000; verifica con tu programa de ISPSoft).": "D n → Modbus 4096 + n · M n → 2048 + n · X/Y in octal → 1024 / 1280 + n. Scaling converts the raw PLC value to engineering units. DVP-20SX2 defaults (AI ±10 V = ±2000, ±20 mA = ±1000; check against your ISPSoft program).",
+"+ Registro": "+ Register",
+"Exportar JSON": "Export JSON",
+"Importar JSON": "Import JSON",
+"Restaurar": "Restore",
+"Tomar foto del tablero": "Take a photo of the panel",
+"Foto del tablero o del PLC (Gemini Vision)": "Photo of the panel or PLC (Gemini Vision)",
 "SAFE_STOP ejecutado.": "SAFE_STOP executed.",
 "Escuchando…": "Listening…",
 "Consultando a Gemini…": "Asking Gemini…",
@@ -1728,6 +1824,7 @@ function onNotify(e) {
 }
 
 function handleLine(l) {
+  if (/^MB[VKE],/.test(l)) { plcOnLine(l); return; }
   let m;
   if ((m = /^V([1-3])=(-?\d+)(r?)$/i.exec(l))) {
     const i = m[1] - 1, c = S.ch[i], raw = !!m[3], val = +m[2] / 1000;
@@ -1922,6 +2019,7 @@ const sim = {
   safeAll() { for (let i = 0; i < 3; i++) { this.sp[i] = this.safe[i]; this.raw[i] = false; } },
   handle(cmd) {
     const l = cmd.trim().toUpperCase(); let m;
+    if (/^MB[RW],/.test(l)) return simModbus(l);
     if (l === 'GET') return this.all();
     if (l === 'STOP' || l === 'BYE') { this.safeAll(); return [0, 1, 2].map(i => this.vLine(i)).concat('SAFE'); }
     if ((m = /^CR([1-3])$/.exec(l))) { const i = m[1] - 1; this.a[i] = 1; this.b[i] = 0; return [this.cLine(i)]; }
@@ -3251,6 +3349,8 @@ function errMsg(code, d) {
     E_BUSY: ['Hay una rutina en curso: páusala, usa Reset o PARO.', 'A routine is running: pause it, use Reset or STOP.'],
     E_LATCHED: ['PARO TOTAL activo: pulsa Rearmar.', 'TOTAL STOP latched: press Rearm.'],
     E_NO_LINK: ['Sin ESP32: conéctala o activa el modo demo.', 'No ESP32: connect it or start the demo mode.'],
+    E_PLC_OFF: ['El PLC no está conectado: conéctalo en la tarjeta PLC Delta.', 'The PLC is not connected: connect it in the Delta PLC card.'],
+    E_PLC_RO: [`${d.reg || 'Ese registro'} no está habilitado para escritura en el mapa de registros.`, `${d.reg || 'That register'} is not enabled for writing in the register map.`],
     E_PARSE: ['No entendí un valor o una rutina en el comando.', 'I could not find a value or a routine in the command.'],
     E_MISSING: [`Falta ${d.what || 'un dato'} para la rutina.`, `Missing ${d.what || 'a value'} for the routine.`],
   };
@@ -3325,6 +3425,8 @@ function outputFor(cmd) {
 function validate(cmd) {
   if (!cmd || !cmd.intent || cmd.intent === 'unknown') return { ok: false, code: 'E_PARSE' };
   if (cmd.intent === 'stop' || cmd.intent === 'reset') return { ok: true, plan: { kind: cmd.intent } };
+  if (cmd.intent === 'answer') return { ok: true, plan: { kind: 'answer' } };
+  if (cmd.intent === 'plc_write') return validatePlc(cmd.plc);
   const p = outputFor(cmd);
   if (!p) return { ok: false, code: 'E_UNIT_MISMATCH', d: { unit: 'V', prof: LAB.prof.label } };
   const v = validateOn(cmd, p);
@@ -3382,6 +3484,16 @@ function localParse(text) {
   const out = { intent: 'unknown', rationale: '' };
   if (/\b(paro|para|parar|det[eé]n|detener|alto|emergencia|stop|halt|emergency|abort|apaga todo)\b/.test(t)) {
     return { intent: 'stop', rationale: L('Paro total solicitado: todas las salidas a 0 V de inmediato.', 'Total stop requested: all outputs to 0 V immediately.') };
+  }
+  // escritura en el PLC: «escribe 5 en D1116», «write 5 to D1116», «activa M0», «apaga M1», «set M0 on»
+  let pw = t.match(/(?:escribe|escribir|pon|manda|write|set)\s*(-?\d+(?:\.\d+)?)\s*(?:\S+\s*)?(?:en|a|al|to|into|in)\s*(?:el\s*|the\s*)?(?:registro\s*|register\s*)?d\s*(\d+)/);
+  if (pw) return { intent: 'plc_write', plc: { area: 'D', index: +pw[2], value: +pw[1] }, rationale: L(`Escribir ${pw[1]} en D${pw[2]} del PLC.`, `Write ${pw[1]} to PLC D${pw[2]}.`) };
+  pw = t.match(/\b(activa|enciende|prende|arranca|turn on|switch on|enable|set)\s*(?:la\s*|el\s*|the\s*)?(?:marca\s*|bobina\s*|coil\s*|relay\s*)?m\s*(\d+)(\s*on)?/) ||
+       t.match(/\b(desactiva|apaga|deten|turn off|switch off|disable|reset)\s*(?:la\s*|el\s*|the\s*)?(?:marca\s*|bobina\s*|coil\s*|relay\s*)?m\s*(\d+)/);
+  if (pw) { const on = /activa|enciende|prende|arranca|turn on|switch on|enable|set/.test(pw[1]) && !/desactiva/.test(pw[1]);
+    return { intent: 'plc_write', plc: { area: 'M', index: +pw[2], value: on ? 1 : 0 }, rationale: L(`${on ? 'Activar' : 'Desactivar'} M${pw[2]} del PLC.`, `Turn ${on ? 'on' : 'off'} PLC M${pw[2]}.`) }; }
+  if (/(diagn[oó]stic|anali[zs]a|qu[eé] (lee|mide|marca)|c[oó]mo (est[aá]|va)|revisa (las )?lecturas|conclusi|diagnos|analy[sz]e|what (does|is) the plc|readings|check the signals)/.test(t)) {
+    return { intent: 'answer', answer: localDiagnose(), rationale: L('Diagnóstico local: generador contra lecturas del PLC.', 'Local diagnosis: generator vs PLC readings.') };
   }
   if (/\b(reset|resetea|reinicia|reiniciar|a m[ií]nimos?|al m[ií]nimo|minimums?|to minimum)\b/.test(t)) {
     return { intent: 'reset', rationale: L('Reset: salidas a su valor mínimo.', 'Reset: outputs to their minimum value.') };
@@ -3467,11 +3579,12 @@ function aiReady(c) {
   return false;
 }
 
+const INTENTS = ['set_output', 'run_routine', 'plc_write', 'answer', 'stop', 'reset', 'unknown'];
 // esquema para Gemini (formato OpenAPI de Google)
 const GEMINI_SCHEMA = {
   type: 'OBJECT',
   properties: {
-    intent: { type: 'STRING', enum: ['set_output', 'run_routine', 'stop', 'reset', 'unknown'] },
+    intent: { type: 'STRING', enum: INTENTS },
     value: { type: 'NUMBER', nullable: true },
     unit: { type: 'STRING', nullable: true, description: 'V, mV, mA, uA, %, bar, psi, kPa, MPa, C, F' },
     sensor_min: { type: 'NUMBER', nullable: true },
@@ -3486,6 +3599,8 @@ const GEMINI_SCHEMA = {
         loop: { type: 'BOOLEAN' }, unit: { type: 'STRING', nullable: true },
       },
     },
+    plc: { type: 'OBJECT', nullable: true, properties: { area: { type: 'STRING', enum: ['D', 'M'] }, index: { type: 'INTEGER' }, value: { type: 'NUMBER' } } },
+    answer: { type: 'STRING', nullable: true },
     rationale: { type: 'STRING' },
   },
   required: ['intent', 'rationale'],
@@ -3495,7 +3610,7 @@ const nul = t => ({ type: [t, 'null'] });
 const JSON_SCHEMA = {
   type: 'object', additionalProperties: false,
   properties: {
-    intent: { type: 'string', enum: ['set_output', 'run_routine', 'stop', 'reset', 'unknown'] },
+    intent: { type: 'string', enum: INTENTS },
     value: nul('number'), unit: nul('string'), sensor_min: nul('number'), sensor_max: nul('number'), sensor_unit: nul('string'),
     profile_hint: { type: ['string', 'null'], enum: ['0-10V', '0-5V', '0.5-4.5V', '4-20mA', null] },
     routine: {
@@ -3504,10 +3619,32 @@ const JSON_SCHEMA = {
         pattern: { type: 'string', enum: ['ramp_up', 'up_down', 'five_point'] }, loop: { type: 'boolean' }, unit: nul('string') },
       required: ['start', 'end', 'step', 'dwell_s', 'pattern', 'loop', 'unit'],
     },
+    plc: { type: ['object', 'null'], additionalProperties: false, properties: { area: { type: 'string', enum: ['D', 'M'] }, index: { type: 'integer' }, value: { type: 'number' } }, required: ['area', 'index', 'value'] },
+    answer: nul('string'),
     rationale: { type: 'string' },
   },
-  required: ['intent', 'value', 'unit', 'sensor_min', 'sensor_max', 'sensor_unit', 'profile_hint', 'routine', 'rationale'],
+  required: ['intent', 'value', 'unit', 'sensor_min', 'sensor_max', 'sensor_unit', 'profile_hint', 'routine', 'plc', 'answer', 'rationale'],
 };
+// inspección por foto (Gemini Vision)
+const VISION_SCHEMA = {
+  type: 'OBJECT',
+  properties: {
+    answer: { type: 'STRING' },
+    findings: { type: 'ARRAY', items: { type: 'OBJECT', properties: { severity: { type: 'STRING', enum: ['ok', 'warn', 'error'] }, text: { type: 'STRING' } }, required: ['severity', 'text'] } },
+    wiring: { type: 'ARRAY', items: { type: 'OBJECT', properties: { signal: { type: 'STRING' }, terminal: { type: 'STRING' }, note: { type: 'STRING' } }, required: ['signal', 'terminal'] } },
+  },
+  required: ['answer'],
+};
+function visionSystem() {
+  const lang = LANG === 'en' ? 'English' : 'Spanish (Mexico)';
+  return `You are an industrial automation technician inspecting a photo of a control panel with a Delta DVP-20SX2 PLC (programmed in ISPSoft) wired to "PLC Signal Lab", an ESP32 signal generator.
+Generator outputs: AO1 0-10 V (terminal J1), AO2 0.5-4.5 V (terminal J2), AO3 0-5 V goes internally to a voltage-to-current transmitter whose 1-pole "4-20 mA" terminal gives the current loop; J4 (GND/SIG/VCC) is an NTC sensor input.
+DVP-20SX2 terminals: 4 analog inputs CH0-CH3, each with V+ (Vn+), I+ (In+) and common VI- (VIn-); 2 analog outputs with voltage VO0/VO1, current IO0/IO1 and AG common; digital inputs X0-X7 with S/S common; outputs Y0-Y5 with their C commons; 24 V supply +24V / 0V.
+Key rules: a voltage signal goes to Vn+ with its ground/negative to VIn-. A 4-20 mA signal goes to In+ with return to VIn-, and Vn+ must be jumpered to In+ for current mode. Generator GND must share the PLC analog common (VIn-) or the reading floats. The channel mode (voltage/current) must match the PLC configuration. Never connect a voltage output to an In+ input without the jumper logic, never short outputs.
+Tasks: identify what is connected and to which terminals, detect wiring errors (polarity, missing common reference, missing V+/I+ jumper for 4-20 mA, wrong channel, loose or mixed wires) and recommend exactly which DVP-20SX2 terminal each signal should go to (e.g. V0+, I0+, VI0-, VO0, IO0, X0-X7, Y0-Y5).
+If something is not visible or unclear, say so instead of guessing. Use the live telemetry to cross-check (e.g. a channel reading 0 while the generator sends 5 V suggests a disconnected wire).
+Write all text in ${lang}. "answer": a short spoken-style summary (2-4 sentences). "findings": list with severity ok/warn/error. "wiring": recommended connections (signal → terminal, note).`;
+}
 function aiSystem() {
   const p = LAB.prof;
   return `You are the command interpreter of "PLC Signal Lab", an ESP32 industrial signal generator (0-10 V, 0-5 V, 0.5-4.5 V outputs and a 4-20 mA loop) used to test PLC analog inputs.
@@ -3522,8 +3659,13 @@ Rules:
 - intent "unknown" if the request is not about outputs, routines or stopping.
 - "rationale": one short sentence in ${LANG === 'en' ? 'English' : 'Spanish (Mexico)'} explaining what you understood.
 Answer with ONE JSON object only (no markdown, no extra text) with exactly these keys:
-{"intent":"set_output|run_routine|stop|reset|unknown","value":number|null,"unit":string|null,"sensor_min":number|null,"sensor_max":number|null,"sensor_unit":string|null,"profile_hint":string|null,"routine":{"start":number|null,"end":number|null,"step":number|null,"dwell_s":number|null,"pattern":"ramp_up|up_down|five_point","loop":boolean,"unit":string|null}|null,"rationale":string}
-Currently selected output (used when the user does not name one): ${p.label} (${p.kind === 'V' ? 'voltage' : 'current'}).`;
+{"intent":"set_output|run_routine|plc_write|answer|stop|reset|unknown","value":number|null,"unit":string|null,"sensor_min":number|null,"sensor_max":number|null,"sensor_unit":string|null,"profile_hint":string|null,"routine":{"start":number|null,"end":number|null,"step":number|null,"dwell_s":number|null,"pattern":"ramp_up|up_down|five_point","loop":boolean,"unit":string|null}|null,"plc":{"area":"D|M","index":number,"value":number}|null,"answer":string|null,"rationale":string}
+Currently selected output (used when the user does not name one): ${p.label} (${p.kind === 'V' ? 'voltage' : 'current'}).
+PLC: a Delta DVP-20SX2 is read over Modbus. Its analog input averages are D1110-D1113 (CH0-CH3), outputs D1116-D1117, internal relays M. Writable registers and coils are marked writable in the telemetry.
+- intent "plc_write" to write a PLC register or coil: plc {area: "D" or "M", index (number after D/M), value (engineering units of that register as listed in telemetry; 1/0 for coils)}. Only use registers marked writable.
+- intent "answer" when the user asks a question, wants a diagnosis, conclusions or an analysis of the readings: put the explanation in "answer" (2-6 short sentences, in ${LANG === 'en' ? 'English' : 'Spanish (Mexico)'}), comparing what the generator sends with what the PLC reads (expected 0-10 V ↔ CH0, 0.5-4.5 V ↔ CH1, 4-20 mA ↔ CH2, NTC temperature ↔ CH3), flagging deviations > 2 % of full scale, open loops (< 4 mA), alarms or a TOTAL STOP state. If an adjustment would help, you may instead return the action intent (set_output / run_routine / plc_write) and still explain it in "answer"; the human confirms every action.
+- "answer" is null for plain commands.
+Live telemetry (JSON, generator + PLC): ${JSON.stringify(typeof plcTelemetry === 'function' ? plcTelemetry() : {})}`;
 }
 // extrae el objeto JSON aunque el modelo lo envuelva en texto o en ```json
 function parseAIJson(txt) {
@@ -3535,7 +3677,9 @@ function parseAIJson(txt) {
 }
 function normAI(o) {
   const num = v => (v === null || v === undefined || v === '' ? null : isFinite(+v) ? +v : null);
-  const out = { intent: ['set_output', 'run_routine', 'stop', 'reset', 'unknown'].includes(o.intent) ? o.intent : 'unknown', rationale: String(o.rationale || '') };
+  const out = { intent: INTENTS.includes(o.intent) ? o.intent : 'unknown', rationale: String(o.rationale || ''), answer: o.answer ? String(o.answer) : null };
+  if (o.plc && typeof o.plc === 'object' && o.plc.area) out.plc = { area: String(o.plc.area).toUpperCase(), index: num(o.plc.index), value: num(o.plc.value) };
+  if (Array.isArray(o.findings) || Array.isArray(o.wiring)) { out.findings = o.findings || []; out.wiring = o.wiring || []; }
   ['value', 'sensor_min', 'sensor_max'].forEach(k => { out[k] = num(o[k]); });
   ['unit', 'sensor_unit', 'profile_hint'].forEach(k => { out[k] = o[k] == null ? null : String(o[k]); });
   if (o.routine && typeof o.routine === 'object') {
@@ -3562,8 +3706,10 @@ async function aiFetch(url, opt, ms) {
     throw e;
   } finally { clearTimeout(to); }
 }
-async function askOpenRouter(text, c) {
-  const body = { model: c.openrouter.model, temperature: 0, max_tokens: 400,
+async function askOpenRouter(text, c, o) {
+  o = o || {};
+  if (o.image) throw new Error(L('la inspección por foto usa Gemini: configura una key de Gemini', 'photo inspection uses Gemini: set up a Gemini key'));
+  const body = { model: c.openrouter.model, temperature: 0, max_tokens: 700,
     messages: [{ role: 'system', content: aiSystem() }, { role: 'user', content: text }] };
   const send = b => aiFetch('https://openrouter.ai/api/v1/chat/completions', {
     method: 'POST',
@@ -3580,7 +3726,8 @@ async function askOpenRouter(text, c) {
   if (!msg) throw new Error(L('respuesta vacía', 'empty answer'));
   return parseAIJson(msg.content);
 }
-async function askOllama(text, c) {
+async function askOllama(text, c, o) {
+  if (o && o.image) throw new Error(L('la inspección por foto usa Gemini: configura una key de Gemini', 'photo inspection uses Gemini: set up a Gemini key'));
   const base = c.ollama.url.replace(/\/+$/, '');
   const j = await aiFetch(base + '/api/chat', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -3609,27 +3756,29 @@ function saveGeminiAuto(c, model) {
 }
 // variantes de la petición: sin "pensar" y con esquema → sin ajuste de pensamiento → solo JSON
 const GM_VARIANTS = [{ schema: true, think: true }, { schema: true, think: false }, { schema: false, think: false }];
-async function geminiCall(text, c, model, ms) {
+async function geminiCall(text, c, model, ms, o) {
+  o = o || {};
   let lastErr = null;
+  const parts = o.image ? [{ inlineData: { mimeType: o.image.mime, data: o.image.data } }, { text }] : [{ text }];
   for (const v of GM_VARIANTS) {
-    const gen = { responseMimeType: 'application/json', temperature: 0, maxOutputTokens: 600 };
-    if (v.schema) gen.responseSchema = GEMINI_SCHEMA;
+    const gen = { responseMimeType: 'application/json', temperature: o.image ? 0.2 : 0, maxOutputTokens: o.image ? 1500 : 800 };
+    if (v.schema) gen.responseSchema = o.schema || GEMINI_SCHEMA;
     if (v.think) gen.thinkingConfig = { thinkingBudget: 0 };
     try {
       const j = await aiFetch(`${GEMINI_API}/models/${encodeURIComponent(model)}:generateContent`, {
         method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': c.gemini.key },
-        body: JSON.stringify({ systemInstruction: { parts: [{ text: aiSystem() }] }, contents: [{ role: 'user', parts: [{ text }] }], generationConfig: gen }),
+        body: JSON.stringify({ systemInstruction: { parts: [{ text: o.sys || aiSystem() }] }, contents: [{ role: 'user', parts }], generationConfig: gen }),
       }, ms);
-      const parts = j && j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts || [];
-      const part = parts.filter(x => x.text && !x.thought).pop();
+      const rp = j && j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts || [];
+      const part = rp.filter(x => x.text && !x.thought).pop();
       return parseAIJson(part && part.text);
     } catch (e) { lastErr = e; if (e.status !== 400) throw e; }  // 400: el modelo no acepta algún ajuste → siguiente variante
   }
   throw lastErr;
 }
 const gmBusy = e => e.status === 429 || e.status === 500 || e.status === 503 || e.status === 504 || e.timeout;
-async function askGemini(text, c) {
-  const t0 = performance.now(), budget = 50000, perCall = c.gemini.model ? 30000 : 14000;
+async function askGemini(text, c, o) {
+  const t0 = performance.now(), budget = o && o.image ? 90000 : 50000, perCall = c.gemini.model ? 30000 : 14000;
   let cands;
   if (c.gemini.model) cands = [c.gemini.model];
   else {
@@ -3647,7 +3796,7 @@ async function askGemini(text, c) {
       const left = budget - (performance.now() - t0);
       if (left < 3000) break;
       try {
-        const r = await geminiCall(text, c, model, Math.min(perCall, left));
+        const r = await geminiCall(text, c, model, Math.min(o && o.image ? 45000 : perCall, left), o);
         if (!c.gemini.model && c.gemini.auto !== model) saveGeminiAuto(c, model);
         return r;
       } catch (e) {
@@ -3670,10 +3819,10 @@ async function askGemini(text, c) {
   }
   throw lastErr || new Error(L('no se encontró un modelo Gemini que responda', 'no responding Gemini model found'));
 }
-async function askAI(text, c) {
-  if (c.provider === 'openrouter') return askOpenRouter(text, c);
-  if (c.provider === 'ollama') return askOllama(text, c);
-  if (c.provider === 'gemini') return askGemini(text, c);
+async function askAI(text, c, o) {
+  if (c.provider === 'openrouter') return askOpenRouter(text, c, o);
+  if (c.provider === 'ollama') return askOllama(text, c, o);
+  if (c.provider === 'gemini') return askGemini(text, c, o);
   throw new Error('local');
 }
 
@@ -3968,6 +4117,7 @@ function vfwStop() { vfw.on = false; clearInterval(vfw.timer); vfw.timer = null;
 let busy = false;
 async function submitCommand(text, src) {
   text = String(text || '').trim();
+  if (LAB.photo) { if (!busy) inspectPhoto(text, src); return; }
   if (!text || busy) return;
   busy = true; $('#aiSend').disabled = true;
   const c = aiCfg();
@@ -3999,6 +4149,12 @@ async function submitCommand(text, src) {
     }
     const v = validate(cmd);
     audit('cmd', `"${text}" → ${cmd.intent}`, `"${text}" → ${cmd.intent}`, { src, engine });
+    if (cmd.answer) audit('ai', cmd.answer, cmd.answer, { src, engine });
+    if (cmd.intent === 'answer') {                                // solo diagnóstico / respuesta: se muestra y se lee
+      showConfirm(cmd, v, text, engine); setLive(cmd.rationale || '', 'ok');
+      speak(cmd.answer || cmd.rationale, cmd.answer || cmd.rationale);
+      return;
+    }
     if (cmd.intent === 'run_routine') {                           // la rutina dictada se carga en el formulario de su salida
       const po = outputFor(cmd);
       if (po && po.id !== LAB.prof.id && !LAB.run) useOutput(po.id, src);
@@ -4015,10 +4171,52 @@ async function submitCommand(text, src) {
     audit('ok', planText(v.plan, 'es'), planText(v.plan, 'en'), { src, engine });
     showConfirm(cmd, v, text, engine);
     setLive(cmd.rationale || '', 'ok');
-    speakPlan(v.plan);
+    if (cmd.answer) speak(cmd.answer + ' ' + L('¿Confirmar?', 'Confirm?'), cmd.answer + ' ' + L('¿Confirmar?', 'Confirm?')); else speakPlan(v.plan);
+  } finally { busy = false; $('#aiSend').disabled = false; }
+}
+/* ---------- inspección del tablero por foto (Gemini Vision) ---------- */
+async function readPhoto(file) {                                   // reduce a 1600 px JPEG para enviarla rápido
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+    const k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+    const cv = document.createElement('canvas'); cv.width = Math.round(img.naturalWidth * k); cv.height = Math.round(img.naturalHeight * k);
+    cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+    const data = cv.toDataURL('image/jpeg', 0.86);
+    return { mime: 'image/jpeg', data: data.split(',')[1], url: data, w: cv.width, h: cv.height };
+  } finally { URL.revokeObjectURL(url); }
+}
+function renderPhoto() {
+  const box = $('#aiPhoto'), ph = LAB.photo;
+  box.hidden = !ph;
+  if (ph) box.innerHTML = `<img src="${ph.url}" alt=""><div><b>${L('Foto lista para inspección', 'Photo ready for inspection')}</b><small>${ph.w}×${ph.h} · ${L('escribe o di tu pregunta y pulsa Interpretar', 'type or say your question and press Interpret')}</small></div><button class="btn sm ghost" type="button" id="aiPhotoX">✕</button>`;
+  if (ph) $('#aiPhotoX').addEventListener('click', () => { LAB.photo = null; renderPhoto(); });
+  $('#aiSend').textContent = ph ? L('Inspeccionar foto', 'Inspect photo') : L('Interpretar', 'Interpret');
+}
+async function inspectPhoto(text, src) {
+  const c0 = aiCfg();
+  if (!c0.gemini.key) { toast(L('La inspección por foto usa Gemini: agrega tu key en Motor de IA → Gemini.', 'Photo inspection uses Gemini: add your key in AI engine → Gemini.'), 'warn', 5000); return; }
+  const c = JSON.parse(JSON.stringify(c0)); c.provider = 'gemini';
+  const q = text || L('Revisa el cableado del tablero y del PLC.', 'Check the panel and PLC wiring.');
+  busy = true; $('#aiSend').disabled = true;
+  setLive(L('Gemini está revisando la foto…', 'Gemini is reviewing the photo…'), 'live');
+  try {
+    const prompt = `${q}\n\nLive telemetry (JSON): ${JSON.stringify(plcTelemetry())}`;
+    const r = await askGemini(prompt, c, { image: LAB.photo, sys: visionSystem(), schema: VISION_SCHEMA });
+    const cmd = { intent: 'answer', answer: r.answer, findings: r.findings || [], wiring: r.wiring || [], rationale: L('Inspección del tablero con Gemini Vision.', 'Panel inspection with Gemini Vision.') };
+    audit('ai', 'Foto: ' + (r.answer || ''), 'Photo: ' + (r.answer || ''), { src, engine: aiLabel(c) });
+    showConfirm(cmd, { ok: true, plan: { kind: 'answer' } }, q, aiLabel(c), LAB.photo.url);
+    setLive(L('Inspección lista.', 'Inspection ready.'), 'ok');
+    speak(r.answer || '', r.answer || '');
+    LAB.photo = null; renderPhoto();
+  } catch (e) {
+    setLive(L('No se pudo inspeccionar la foto: ', 'Could not inspect the photo: ') + e.message, 'bad');
+    toast(L('Gemini no pudo revisar la foto: ', 'Gemini could not review the photo: ') + e.message, 'bad', 5000);
   } finally { busy = false; $('#aiSend').disabled = false; }
 }
 function planText(plan, lang) {
+  if (plan.kind === 'plc') return 'PLC ' + plcPlanText(plan);
+  if (plan.kind === 'answer') return lang === 'en' ? 'Answer' : 'Respuesta';
   const p = PROFILES[plan.prof] || LAB.prof, en = lang === 'en';
   if (plan.kind === 'set') return `${p.label} → ${fmtEng(p, plan.raw)} (${plan.raw} ${p.kind === 'V' ? 'mV' : 'µA'}) · ${fmt(plan.pct, 1)} %`;
   if (plan.kind === 'routine') {
@@ -4030,6 +4228,7 @@ function planText(plan, lang) {
 }
 const sayNum = (v, d) => fmt(v, d).replace(/\.00$/, '');
 function speakPlan(plan) {
+  if (plan.kind === 'plc') { speak('Escribir en el PLC: ' + plcPlanText(plan) + '. ¿Confirmar?', 'Write to the PLC: ' + plcPlanText(plan) + '. Confirm?'); return; }
   const p = PROFILES[plan.prof] || LAB.prof;
   if (plan.kind === 'set') {
     const v = sayNum(rawToEng(p, plan.raw), 2), pc = Math.round(plan.pct);
@@ -4039,12 +4238,25 @@ function speakPlan(plan) {
     speak(`Rutina de ${plan.steps.length} pasos, ${tot} segundos, en la salida ${p.label.replace('–', ' a ')}. ¿Confirmar?`, `Routine of ${plan.steps.length} steps, ${tot} seconds, on the ${p.label.replace('–', ' to ')} output. Confirm?`);
   }
 }
-function showConfirm(cmd, v, text, engine) {
+function showConfirm(cmd, v, text, engine, photoUrl) {
   const box = $('#aiConfirm'), p = v.ok && v.plan.prof ? PROFILES[v.plan.prof] : (outputFor(cmd) || LAB.prof);
-  LAB.lastConfirm = { cmd, v, text, engine };
-  LAB.pending = v.ok ? { cmd, plan: v.plan, text, engine } : null;
+  LAB.lastConfirm = { cmd, v, text, engine, photoUrl };
+  LAB.pending = v.ok && v.plan.kind !== 'answer' ? { cmd, plan: v.plan, text, engine } : null;
   let body = '';
-  if (!v.ok) {
+  const sev = { ok: '✓', warn: '⚠', error: '✕' };
+  const ans = cmd.answer ? `<div class="cf-ans">${escapeHtml(cmd.answer).replace(/\n/g, '<br>')}</div>` : '';
+  const extra = (photoUrl ? `<img class="cf-photo" src="${photoUrl}" alt="">` : '')
+    + (cmd.findings && cmd.findings.length ? `<ul class="cf-find">${cmd.findings.map(f => `<li class="s-${escapeHtml(f.severity)}"><i>${sev[f.severity] || '•'}</i>${escapeHtml(f.text)}</li>`).join('')}</ul>` : '')
+    + (cmd.wiring && cmd.wiring.length ? `<table class="cf-wire"><thead><tr><th>${L('Señal', 'Signal')}</th><th>${L('Bornera del PLC', 'PLC terminal')}</th><th>${L('Nota', 'Note')}</th></tr></thead><tbody>${cmd.wiring.map(w => `<tr><td>${escapeHtml(w.signal)}</td><td><b>${escapeHtml(w.terminal)}</b></td><td>${escapeHtml(w.note || '')}</td></tr>`).join('')}</tbody></table>` : '');
+  if (v.ok && v.plan.kind === 'answer') {
+    body = ans + extra;
+  } else if (v.ok && v.plan.kind === 'plc') {
+    const e = PLC.map.find(x => x.key === v.plan.e), a = plcAddr(e.area, e.index);
+    body = ans + `<div class="cf-big">${isCoil(e) ? (v.plan.raw ? 'ON' : 'OFF') : fmt(v.plan.eng, 2)}<small>${isCoil(e) ? '' : escapeHtml(e.unit)}</small></div>
+      <div class="cf-grid"><span>PLC</span><b>${plcName(e)} · ${escapeHtml(e.name)}</b>
+      <span>Modbus</span><b>${isCoil(e) ? `FC05 · ${a} ← ${v.plan.raw ? 'FF00' : '0000'}` : `FC06 · ${a} ← ${v.plan.raw}`}</b>
+      <span>${L('Transporte', 'Transport')}</span><b>${plcTxName()}</b></div>`;
+  } else if (!v.ok) {
     body = `<div class="cf-err"><b>${v.code}</b> ${escapeHtml(errMsg(v.code, v.d))}</div>`;
   } else if (v.plan.kind === 'set') {
     const mvAO3 = p.kind === 'mA' ? Math.round((v.plan.raw / 1000 - S.mod.c) / (S.mod.m || 1) * 1000) : null;
@@ -4067,12 +4279,12 @@ function showConfirm(cmd, v, text, engine) {
       <span class="cf-src">${engine} · ${escapeHtml(cmd.intent)}</span></div>
     <div class="cf-q">“${escapeHtml(text)}”</div>
     ${cmd.rationale ? `<div class="cf-why">${escapeHtml(cmd.rationale)}</div>` : ''}
-    ${body}
+    ${v.ok ? '' : ans}${body}
     ${why ? `<div class="cf-note">${why}</div>` : ''}
     <div class="cf-act">
-      ${v.ok ? `<button class="btn sm primary" id="cfOk" type="button" ${can ? '' : 'disabled'}>${v.plan.kind === 'routine' ? L('Confirmar y ejecutar rutina', 'Confirm and run routine') : L('Confirmar', 'Confirm')}</button>` : ''}
+      ${v.ok && v.plan.kind !== 'answer' ? `<button class="btn sm primary" id="cfOk" type="button" ${can ? '' : 'disabled'}>${v.plan.kind === 'routine' ? L('Confirmar y ejecutar rutina', 'Confirm and run routine') : v.plan.kind === 'plc' ? L('Confirmar y escribir en el PLC', 'Confirm and write to the PLC') : L('Confirmar', 'Confirm')}</button>` : ''}
       ${v.ok && LAB.state === 'SAFE_STOP' ? `<button class="btn sm" id="cfArm" type="button">${L('Rearmar', 'Rearm')}</button>` : ''}
-      <button class="btn sm ghost" id="cfNo" type="button">${v.ok ? L('Cancelar', 'Cancel') : L('Cerrar', 'Close')}</button>
+      <button class="btn sm ghost" id="cfNo" type="button">${v.ok && v.plan.kind !== 'answer' ? L('Cancelar', 'Cancel') : L('Cerrar', 'Close')}</button>
     </div>`;
   box.hidden = false;
   const ok = $('#cfOk'); if (ok) ok.addEventListener('click', confirmPending);
@@ -4091,6 +4303,7 @@ function confirmPending() {
   const v = validate(pd.cmd);                                       // se revalida al confirmar (el perfil o la calibración pudieron cambiar)
   if (!v.ok) { const m = errMsg(v.code, v.d), [mEs, mEn] = both(() => errMsg(v.code, v.d)); audit('block', mEs, mEn, { code: v.code, src: 'ui' }); toast(`${v.code}: ${m}`, 'bad', 4200); return; }
   LAB.pending = null; $('#aiConfirm').hidden = true;
+  if (v.plan.kind === 'plc') { plcWrite(v.plan, 'ui'); speak('Confirmado', 'Confirmed'); return; }
   if (v.plan.prof && !useOutput(v.plan.prof, 'ui')) return;
   if (v.plan.kind === 'set') {
     labWrite(v.plan.raw, PROFILES[v.plan.prof]);
@@ -4294,6 +4507,12 @@ function buildLab() {
   $('#labReset').addEventListener('click', () => labReset('ui'));
   $('#labChip').addEventListener('click', () => $('#labCard').scrollIntoView({ behavior: 'smooth', block: 'start' }));
   $('#aiMic').addEventListener('click', micToggle);
+  $('#aiCam').addEventListener('click', () => $('#aiCamIn').click());
+  $('#aiCamIn').addEventListener('change', async ev => {
+    const f = ev.target.files[0]; ev.target.value = ''; if (!f) return;
+    try { LAB.photo = await readPhoto(f); renderPhoto(); $('#aiText').focus(); }
+    catch (e) { toast(L('No se pudo leer la foto', 'Could not read the photo'), 'bad'); }
+  });
   if (!SR) { $('#aiMic').classList.add('na'); $('#aiMic').title = L('Reconocimiento de voz no disponible en este navegador', 'Speech recognition not available in this browser'); }
   $('#aiSend').addEventListener('click', () => submitCommand($('#aiText').value, 'text'));
   $('#aiText').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); submitCommand($('#aiText').value, 'text'); } });
@@ -4331,6 +4550,449 @@ function buildLab() {
   window.addEventListener('resize', () => previewRoutine());
 }
 
+/* =====================================================================
+   PLC Delta DVP-20SX2 · Modbus (reemplaza al VI de LabVIEW)
+   ---------------------------------------------------------------------
+   Transportes:
+   · serial : Web Serial (Chrome / Edge en la laptop) → USB del PLC o adaptador RS-485/232
+   · esp32  : a través de la ESP32 por BLE (celular y laptop); la ESP32 hace de maestro Modbus por RS-485
+   · sim    : DVP-20SX2 virtual que lee las salidas del generador (demo)
+   Direcciones Modbus Delta: D n → 4096 + n (0x1000) · M n → 2048 + n (0x0800) · X n → 1024 + n · Y n → 1280 + n
+   (X / Y se numeran en octal, como en ISPSoft).
+   ===================================================================== */
+const PLC_BASE = { D: 0x1000, M: 0x0800, X: 0x0400, Y: 0x0500 };
+const PLC_DEF_MAP = [
+  { key: 'ai0', name: 'Voltaje 1 · CH0', area: 'D', index: 1110, rmin: -2000, rmax: 2000, emin: -10, emax: 10, unit: 'V', link: 'v10' },
+  { key: 'ai1', name: 'Voltaje 2 · CH1', area: 'D', index: 1111, rmin: -2000, rmax: 2000, emin: -10, emax: 10, unit: 'V', link: 'v45' },
+  { key: 'ai2', name: 'Corriente 4-20 mA · CH2', area: 'D', index: 1112, rmin: -1000, rmax: 1000, emin: -20, emax: 20, unit: 'mA', link: 'ma' },
+  { key: 'ai3', name: 'Temperatura NTC · CH3', area: 'D', index: 1113, rmin: 0, rmax: 1000, emin: 0, emax: 100, unit: '°C', link: '' },
+  { key: 'ao0', name: 'Salida analógica AO CH0', area: 'D', index: 1116, rmin: 0, rmax: 4000, emin: 0, emax: 10, unit: 'V', link: '', write: true, wmin: 0, wmax: 10 },
+  { key: 'm0', name: 'Arranque', area: 'M', index: 0, write: true },
+  { key: 'm1', name: 'Alarma', area: 'M', index: 1 },
+];
+const PLC = {
+  cfg: Object.assign({ transport: 'sim', mode: 'ascii', baud: 9600, fmt: '7E1', unit: 1, poll: 500 }, store.get('plc_cfg', {})),
+  map: store.get('plc_map', null) || JSON.parse(JSON.stringify(PLC_DEF_MAP)),
+  st: 'off', err: '', vals: {}, hist: [], lastOk: 0, ok: 0, fail: 0, timer: null, busy: false,
+};
+const plcAddr = (area, index) => {
+  if (area === 'X' || area === 'Y') index = parseInt(String(index), 8);
+  return PLC_BASE[area] + (+index);
+};
+const plcName = e => `${e.area}${e.index}`;
+const isCoil = e => e.area === 'M' || e.area === 'Y' || e.area === 'X';
+const plcEng = (e, raw) => (isCoil(e) ? raw : e.emin + (raw - e.rmin) * (e.emax - e.emin) / ((e.rmax - e.rmin) || 1));
+const plcRaw = (e, eng) => Math.round(e.rmin + (eng - e.emin) * (e.rmax - e.rmin) / ((e.emax - e.emin) || 1));
+const plcOn = () => PLC.st === 'on';
+
+/* ---------- tramas Modbus (ASCII / RTU) ---------- */
+function mbPdu(fc, addr, a2) { return [fc, addr >> 8 & 255, addr & 255, a2 >> 8 & 255, a2 & 255]; }
+function lrc(bytes) { let s = 0; bytes.forEach(b => { s = (s + b) & 255; }); return (-s) & 255; }
+function crc16(bytes) { let c = 0xFFFF; for (const b of bytes) { c ^= b; for (let k = 0; k < 8; k++) c = c & 1 ? (c >> 1) ^ 0xA001 : c >> 1; } return c; }
+const hex2 = b => b.toString(16).toUpperCase().padStart(2, '0');
+function mbFrame(mode, unit, pdu) {
+  const adu = [unit, ...pdu];
+  if (mode === 'ascii') return new TextEncoder().encode(':' + adu.concat(lrc(adu)).map(hex2).join('') + '\r\n');
+  const c = crc16(adu); return new Uint8Array(adu.concat([c & 255, c >> 8]));
+}
+// interpreta la respuesta → bytes de la PDU (sin estación ni chequeo) o error
+function mbParse(mode, unit, fc, buf) {
+  let adu;
+  if (mode === 'ascii') {
+    const s = new TextDecoder().decode(buf); const a = s.indexOf(':'), b = s.indexOf('\r\n', a);
+    if (a < 0 || b < 0) return null;
+    const h = s.slice(a + 1, b); adu = []; for (let k = 0; k + 1 < h.length; k += 2) adu.push(parseInt(h.substr(k, 2), 16));
+    const chk = adu.pop(); if (lrc(adu) !== chk) throw new Error('LRC');
+  } else {
+    if (buf.length < 5) return null;
+    const isExc = buf[1] & 0x80, n = isExc ? 5 : (fc === 5 || fc === 6) ? 8 : 5 + buf[2];
+    if (buf.length < n) return null;
+    adu = Array.from(buf.slice(0, n)); const c = adu.splice(-2); const cc = crc16(adu);
+    if ((cc & 255) !== c[0] || (cc >> 8) !== c[1]) throw new Error('CRC');
+  }
+  if (adu[0] !== unit) throw new Error(L('respuesta de otra estación', 'answer from another station'));
+  if (adu[1] & 0x80) { const e = new Error(L('excepción Modbus ', 'Modbus exception ') + adu[2]); e.mbx = adu[2]; throw e; }
+  return adu.slice(1);
+}
+function mbDecode(fc, qty, pdu) {
+  if (fc === 3 || fc === 4) { const out = []; for (let k = 0; k < qty; k++) { let v = (pdu[2 + 2 * k] << 8) | pdu[3 + 2 * k]; if (v > 32767) v -= 65536; out.push(v); } return out; }
+  if (fc === 1 || fc === 2) { const out = []; for (let k = 0; k < qty; k++) out.push((pdu[2 + (k >> 3)] >> (k & 7)) & 1); return out; }
+  return [];
+}
+
+/* ---------- transporte Web Serial ---------- */
+const SER = { port: null, reader: null, rx: [], wait: null };
+const FMT = { '7E1': [7, 'even', 1], '7O1': [7, 'odd', 1], '8E1': [8, 'even', 1], '8O1': [8, 'odd', 1], '8N1': [8, 'none', 1], '8N2': [8, 'none', 2] };
+async function serialOpen() {
+  if (!('serial' in navigator)) throw new Error(L('este navegador no tiene Web Serial (usa Chrome o Edge en la laptop, o el transporte vía ESP32)', 'this browser has no Web Serial (use Chrome or Edge on a laptop, or the via-ESP32 transport)'));
+  SER.port = await navigator.serial.requestPort();
+  const [dataBits, parity, stopBits] = FMT[PLC.cfg.fmt] || FMT['7E1'];
+  await SER.port.open({ baudRate: +PLC.cfg.baud, dataBits, parity, stopBits, flowControl: 'none' });
+  SER.rx = [];
+  (async () => {
+    try {
+      while (SER.port && SER.port.readable) {
+        SER.reader = SER.port.readable.getReader();
+        try { for (;;) { const { value, done } = await SER.reader.read(); if (done) break; if (value) { for (const b of value) SER.rx.push(b); if (SER.wait) SER.wait(); } } }
+        finally { SER.reader.releaseLock(); }
+      }
+    } catch (e) { if (plcOn()) plcFail(e); }
+  })();
+}
+async function serialClose() {
+  try { if (SER.reader) await SER.reader.cancel(); } catch (e) {}
+  try { if (SER.port) await SER.port.close(); } catch (e) {}
+  SER.port = null; SER.reader = null;
+}
+async function serialXfer(fc, addr, a2) {
+  const mode = PLC.cfg.mode, unit = +PLC.cfg.unit;
+  SER.rx = [];
+  const w = SER.port.writable.getWriter(); await w.write(mbFrame(mode, unit, mbPdu(fc, addr, a2))); w.releaseLock();
+  const t0 = performance.now();
+  for (;;) {
+    const r = mbParse(mode, unit, fc, Uint8Array.from(SER.rx));
+    if (r) return r;
+    if (performance.now() - t0 > 900) throw new Error(L('el PLC no respondió (revisa cable, baudios, formato y estación)', 'the PLC did not answer (check cable, baud, format and station)'));
+    await new Promise(res => { SER.wait = res; setTimeout(res, 40); });
+  }
+}
+
+/* ---------- transporte vía ESP32 (BLE): MBR / MBW → MBV / MBK / MBE ---------- */
+const GW = { seq: 0, pend: null };
+function gwXfer(fc, addr, a2) {
+  return new Promise((res, rej) => {
+    const isW = fc === 5 || fc === 6;
+    const cmd = isW ? `MBW,${fc},${addr},${a2}` : `MBR,${fc},${addr},${a2}`;
+    const to = setTimeout(() => { GW.pend = null; rej(new Error(L('la ESP32 no respondió al comando Modbus (¿firmware con modbus_gw.py?)', 'the ESP32 did not answer the Modbus command (firmware with modbus_gw.py?)'))); }, 2500);
+    GW.pend = { fc, addr, res: v => { clearTimeout(to); GW.pend = null; res(v); }, rej: e => { clearTimeout(to); GW.pend = null; rej(e); } };
+    send(cmd, 'MB' + (++GW.seq));
+  });
+}
+function plcOnLine(l) {                                          // respuestas de la ESP32 (o del simulador del modo demo)
+  const p = GW.pend; if (!p) return;
+  const m = l.split(',');
+  if (m[0] === 'MBE') { const e = new Error(L('error Modbus en la ESP32: ', 'Modbus error on the ESP32: ') + (m[3] || '?')); p.rej(e); return; }
+  if (+m[1] !== p.fc || +m[2] !== p.addr) return;
+  if (m[0] === 'MBV') p.res((m[3] || '').split(';').filter(x => x !== '').map(Number));
+  else if (m[0] === 'MBK') p.res([]);
+}
+
+/* ---------- PLC virtual (DVP-20SX2 simulado) ---------- */
+const VPLC = { D: new Int16Array(4096), M: new Uint8Array(1536), t0: performance.now() };
+function vplcTick() {
+  const out = i => (S.mode === 'demo' && vfw.on ? vfw.out[i] : S.ch[i].out);
+  const noise = k => Math.round((Math.random() - 0.5) * k);
+  VPLC.D[1110] = clamp(Math.round(out(0) / 10 * 2000) + noise(3), -2000, 2000);          // CH0 ← AO1 (0-10 V)
+  VPLC.D[1111] = clamp(Math.round(out(1) / 10 * 2000) + noise(3), -2000, 2000);          // CH1 ← AO2 (0.5-4.5 V)
+  const ma = linkUp() ? modMA(out(2)) : 0;
+  VPLC.D[1112] = clamp(Math.round(ma / 20 * 1000) + noise(2), -1000, 1000);              // CH2 ← lazo 4-20 mA
+  const tC = 24.5 + 1.2 * Math.sin((performance.now() - VPLC.t0) / 40000) + (Math.random() - 0.5) * 0.15;
+  VPLC.D[1113] = Math.round(tC * 10);                                                      // CH3 ← NTC (0.1 °C)
+  VPLC.M[1] = ma && (ma < 3.8 || ma > 20.5) ? 1 : 0;                                        // alarma de lazo
+}
+function vplcXfer(fc, addr, a2) {
+  vplcTick();
+  const reg = a => a - PLC_BASE.D, coil = a => a - PLC_BASE.M;
+  if (fc === 3) { const o = []; for (let k = 0; k < a2; k++) o.push(VPLC.D[reg(addr + k)] || 0); return o; }
+  if (fc === 1) { const o = []; for (let k = 0; k < a2; k++) o.push(VPLC.M[coil(addr + k)] || 0); return o; }
+  if (fc === 2) return new Array(a2).fill(0);
+  if (fc === 6) { VPLC.D[reg(addr)] = a2 > 32767 ? a2 - 65536 : a2; return []; }
+  if (fc === 5) { VPLC.M[coil(addr)] = a2 ? 1 : 0; return []; }
+  throw new Error('fc ' + fc);
+}
+// el simulador de la ESP32 (modo demo) también responde MBR / MBW como lo haría modbus_gw.py
+function simModbus(line) {
+  const m = line.split(','), fc = +m[1], addr = +m[2], a2 = +m[3];
+  try { const v = vplcXfer(fc, addr, a2); return [m[0] === 'MBW' ? `MBK,${fc},${addr}` : `MBV,${fc},${addr},${v.join(';')}`]; }
+  catch (e) { return [`MBE,${fc},${addr},1`]; }
+}
+
+/* ---------- operaciones ---------- */
+let plcQ = Promise.resolve();
+function plcXfer(fc, addr, a2) {                                 // una petición a la vez
+  const run = async () => {
+    const t = PLC.cfg.transport;
+    if (t === 'sim') return vplcXfer(fc, addr, a2);
+    if (t === 'esp32') { if (!linkUp()) throw new Error(errMsg('E_NO_LINK')); return gwXfer(fc, addr, a2); }
+    const pdu = await serialXfer(fc, addr, a2);
+    return mbDecode(fc, a2, pdu);
+  };
+  const p = plcQ.then(run, run); plcQ = p.catch(() => {}); return p;
+}
+function plcBlocks() {                                           // agrupa registros/bobinas contiguos para leerlos juntos
+  const groups = [];
+  const by = {};
+  PLC.map.forEach(e => { const fc = e.area === 'D' ? 3 : e.area === 'X' ? 2 : 1; (by[fc] = by[fc] || []).push({ e, a: plcAddr(e.area, e.index) }); });
+  Object.entries(by).forEach(([fc, arr]) => {
+    arr.sort((x, y) => x.a - y.a);
+    let g = null;
+    arr.forEach(it => {
+      if (g && it.a - g.a0 < (fc == 3 ? 24 : 64) && it.a - g.last <= 8) { g.items.push(it); g.last = it.a; }
+      else { g = { fc: +fc, a0: it.a, last: it.a, items: [it] }; groups.push(g); }
+    });
+  });
+  return groups;
+}
+async function plcPoll() {
+  if (!plcOn() || PLC.busy) return;
+  PLC.busy = true;
+  try {
+    const snap = {};
+    for (const g of plcBlocks()) {
+      const qty = g.last - g.a0 + 1;
+      const v = await plcXfer(g.fc, g.a0, qty);
+      g.items.forEach(it => { const raw = v[it.a - g.a0]; if (raw === undefined) return; const eng = plcEng(it.e, raw); PLC.vals[it.e.key] = { raw, eng, t: Date.now() }; snap[it.e.key] = eng; });
+    }
+    PLC.hist.push({ t: performance.now(), v: snap }); const cut = performance.now() - 60000; while (PLC.hist.length && PLC.hist[0].t < cut) PLC.hist.shift();
+    PLC.lastOk = Date.now(); PLC.ok++; PLC.err = '';
+    renderPlcVals();
+  } catch (e) { plcFail(e); }
+  finally { PLC.busy = false; }
+}
+function plcFail(e) {
+  PLC.fail++; PLC.err = e.message || String(e);
+  if (PLC.fail >= 3 && Date.now() - PLC.lastOk > 4000) { PLC.st = 'error'; renderPlc(); }
+  else renderPlcStatus();
+}
+async function plcConnect() {
+  if (plcOn()) { await plcDisconnect(); return; }
+  PLC.st = 'connecting'; PLC.err = ''; PLC.fail = 0; PLC.ok = 0; renderPlc();
+  try {
+    if (PLC.cfg.transport === 'serial') await serialOpen();
+    if (PLC.cfg.transport === 'esp32' && !linkUp()) throw new Error(errMsg('E_NO_LINK'));
+    PLC.st = 'on'; PLC.hist = []; PLC.lastOk = Date.now();
+    await plcPoll();
+    if (PLC.st !== 'on') throw new Error(PLC.err);
+    clearInterval(PLC.timer); PLC.timer = setInterval(plcPoll, Math.max(200, +PLC.cfg.poll || 500));
+    audit('state', `PLC conectado (${plcTxName()})`, `PLC connected (${plcTxName()})`, { src: 'ui' });
+    toast(L('PLC conectado: ', 'PLC connected: ') + plcTxName(), 'ok');
+  } catch (e) {
+    PLC.st = 'error'; PLC.err = e.message || String(e); clearInterval(PLC.timer);
+    if (PLC.cfg.transport === 'serial') await serialClose();
+    toast(L('No se pudo conectar al PLC: ', 'Could not connect to the PLC: ') + PLC.err, 'bad', 5200);
+  }
+  renderPlc();
+}
+async function plcDisconnect() {
+  clearInterval(PLC.timer); PLC.timer = null;
+  if (PLC.cfg.transport === 'serial') await serialClose();
+  PLC.st = 'off'; renderPlc();
+  audit('state', 'PLC desconectado', 'PLC disconnected', { src: 'ui' });
+}
+const plcTxName = () => ({ serial: L('USB / serie', 'USB / serial'), esp32: L('vía ESP32', 'via ESP32'), sim: L('PLC simulado', 'simulated PLC') }[PLC.cfg.transport]);
+
+/* ---------- escritura validada (UI y comandos de IA) ---------- */
+function plcFind(area, index) { return PLC.map.find(e => e.area === String(area).toUpperCase() && +e.index === +index); }
+function validatePlc(w) {
+  if (!w || !w.area || w.index == null || !isFinite(+w.index)) return { ok: false, code: 'E_PARSE' };
+  if (LAB.state === 'SAFE_STOP') return { ok: false, code: 'E_LATCHED' };
+  if (!plcOn()) return { ok: false, code: 'E_PLC_OFF' };
+  const e = plcFind(w.area, w.index);
+  if (!e || !e.write) return { ok: false, code: 'E_PLC_RO', d: { reg: `${String(w.area).toUpperCase()}${w.index}` } };
+  if (isCoil(e)) {
+    const v = w.value === true || +w.value >= 1 || /^(on|true|1)$/i.test(String(w.value)) ? 1 : 0;
+    return { ok: true, plan: { kind: 'plc', e: e.key, raw: v, eng: v } };
+  }
+  const eng = +w.value;
+  if (!isFinite(eng)) return { ok: false, code: 'E_PARSE' };
+  const lo = e.wmin != null ? +e.wmin : Math.min(e.emin, e.emax), hi = e.wmax != null ? +e.wmax : Math.max(e.emin, e.emax);
+  if (eng < lo || eng > hi) return { ok: false, code: 'E_OUT_OF_RANGE', d: { prof: `${plcName(e)} (${e.name})`, what: `${fmt(eng, 2)} ${e.unit}`, lim: `${lo} – ${hi} ${e.unit}` } };
+  const raw = plcRaw(e, eng);
+  if (raw < -32768 || raw > 32767) return { ok: false, code: 'E_HW_LIMIT', d: { lim: '16 bit' } };
+  return { ok: true, plan: { kind: 'plc', e: e.key, raw, eng } };
+}
+async function plcWrite(plan, src) {
+  const e = PLC.map.find(x => x.key === plan.e);
+  const v = validatePlc({ area: e.area, index: e.index, value: plan.eng });
+  if (!v.ok) { toast(`${v.code}: ${errMsg(v.code, v.d)}`, 'bad', 4200); return false; }
+  try {
+    const a = plcAddr(e.area, e.index);
+    if (isCoil(e)) await plcXfer(5, a, plan.raw ? 0xFF00 : 0); else await plcXfer(6, a, plan.raw & 0xFFFF);
+    audit('exec', `PLC ${plcName(e)} (${e.name}) ← ${isCoil(e) ? (plan.raw ? 'ON' : 'OFF') : fmt(plan.eng, 2) + ' ' + e.unit + ' (' + plan.raw + ')'}`,
+      `PLC ${plcName(e)} (${e.name}) ← ${isCoil(e) ? (plan.raw ? 'ON' : 'OFF') : fmt(plan.eng, 2) + ' ' + e.unit + ' (' + plan.raw + ')'}`, { src: src || 'ui' });
+    toast(L('Escrito en el PLC: ', 'Written to the PLC: ') + plcName(e), 'ok');
+    setTimeout(plcPoll, 120);
+    return true;
+  } catch (err) { toast(L('No se pudo escribir en el PLC: ', 'Could not write to the PLC: ') + err.message, 'bad', 4200); return false; }
+}
+function plcPlanText(plan) {
+  const e = PLC.map.find(x => x.key === plan.e);
+  return `${plcName(e)} · ${e.name} ← ${isCoil(e) ? (plan.raw ? 'ON' : 'OFF') : `${fmt(plan.eng, 2)} ${e.unit} (raw ${plan.raw})`}`;
+}
+
+/* ---------- telemetría para la IA ---------- */
+function plcTelemetry() {
+  const gen = {
+    link: S.mode, state: LAB.state, active_output: LAB.prof.label,
+    outputs: { AO1_0_10V: +fmt(S.ch[0].out, 3), AO2_0_5_4_5V: +fmt(S.ch[1].out, 3), AO3_0_5V: +fmt(S.ch[2].out, 3), loop_4_20mA: +fmt(modMA(S.ch[2].out), 3) },
+    setpoints: { AO1: S.ch[0].sp, AO2: S.ch[1].sp, AO3: S.ch[2].sp }, enabled: S.ch.map(c => c.en),
+  };
+  const plc = { connected: plcOn(), transport: PLC.cfg.transport, error: PLC.err || null, readings: PLC.map.map(e => {
+    const v = PLC.vals[e.key];
+    return { reg: plcName(e), modbus: plcAddr(e.area, e.index), name: e.name, value: v ? +fmt(v.eng, 3) : null, unit: isCoil(e) ? 'bool' : e.unit, raw: v ? v.raw : null,
+      writable: !!e.write, range: isCoil(e) ? null : [e.wmin ?? e.emin, e.wmax ?? e.emax], linked_to: e.link || null };
+  }) };
+  return { generator: gen, plc };
+}
+// diagnóstico local (sin IA): compara lo que manda el generador contra lo que lee el PLC
+function localDiagnose() {
+  const lines = [], esp = [];
+  if (!plcOn()) return L('El PLC no está conectado: conéctalo en la tarjeta PLC Delta para poder comparar lecturas.', 'The PLC is not connected: connect it in the Delta PLC card to compare readings.');
+  PLC.map.forEach(e => {
+    const v = PLC.vals[e.key]; if (!v) return;
+    if (isCoil(e)) { lines.push(`${plcName(e)} ${e.name}: ${v.raw ? 'ON' : 'OFF'}`); return; }
+    let s = `${plcName(e)} ${e.name}: ${fmt(v.eng, 2)} ${e.unit}`;
+    const p = e.link && PROFILES[e.link];
+    if (p) {
+      const sent = p.kind === 'V' ? S.ch[p.ch].out : modMA(S.ch[p.ch].out);
+      const span = (p.max - p.min) / 1000, err = (v.eng - sent) / span * 100;
+      s += L(` · generador ${fmt(sent, 2)} ${e.unit} · error ${err >= 0 ? '+' : ''}${fmt(err, 1)} % FS`, ` · generator ${fmt(sent, 2)} ${e.unit} · error ${err >= 0 ? '+' : ''}${fmt(err, 1)} % FS`);
+      if (Math.abs(err) > 2) esp.push(L(`${e.name} difiere ${fmt(Math.abs(err), 1)} % del valor enviado: revisa calibración, escala del canal o cableado.`, `${e.name} differs ${fmt(Math.abs(err), 1)} % from the value sent: check calibration, channel scaling or wiring.`));
+      if (p.kind === 'mA' && v.eng < 3.5) esp.push(L('La corriente leída está bajo 4 mA: lazo abierto, falta el puente V+ ↔ I+ o el canal no está en modo corriente.', 'The current read is below 4 mA: open loop, missing V+ ↔ I+ jumper or the channel is not in current mode.'));
+    }
+    lines.push(s);
+  });
+  return lines.join('\n') + '\n' + (esp.length ? esp.join('\n') : L('Sin desviaciones relevantes (menos de 2 % de escala).', 'No relevant deviations (less than 2 % of full scale).'));
+}
+
+/* ---------- interfaz ---------- */
+const PLC_COLORS = ['#0097E6', '#E3B341', '#D47A46', '#3FB950', '#bc8cff', '#ff7b72'];
+function renderPlcStatus() {
+  const chip = $('#plcChip'); if (!chip) return;
+  chip.dataset.s = PLC.st;
+  chip.querySelector('span').textContent = { off: L('Desconectado', 'Disconnected'), connecting: L('Conectando…', 'Connecting…'), on: L('En línea', 'Online'), error: L('Error', 'Error') }[PLC.st];
+  $('#plcConn').textContent = plcOn() ? L('Desconectar', 'Disconnect') : L('Conectar PLC', 'Connect PLC');
+  $('#plcConn').classList.toggle('on', plcOn());
+  const age = PLC.lastOk ? ((Date.now() - PLC.lastOk) / 1000).toFixed(1) : '—';
+  $('#plcInfo').textContent = plcOn()
+    ? L(`${plcTxName()} · ${PLC.cfg.mode.toUpperCase()} ${PLC.cfg.baud} ${PLC.cfg.fmt} · estación ${PLC.cfg.unit} · lecturas ${PLC.ok} · última hace ${age} s${PLC.err ? ' · ' + PLC.err : ''}`,
+        `${plcTxName()} · ${PLC.cfg.mode.toUpperCase()} ${PLC.cfg.baud} ${PLC.cfg.fmt} · station ${PLC.cfg.unit} · reads ${PLC.ok} · last ${age} s ago${PLC.err ? ' · ' + PLC.err : ''}`)
+    : PLC.err ? PLC.err : L('Elige el transporte y pulsa Conectar PLC.', 'Pick the transport and press Connect PLC.');
+}
+function renderPlc() {
+  if (!$('#plcCard')) return;
+  const txN = { serial: L('USB / serie', 'USB / serial'), esp32: L('Vía ESP32', 'Via ESP32'), sim: L('PLC simulado', 'Simulated PLC') };
+  $$('#plcTx button').forEach(b => { b.textContent = txN[b.dataset.t]; b.classList.toggle('on', b.dataset.t === PLC.cfg.transport); b.disabled = plcOn() || PLC.st === 'connecting'; });
+  $('#plcMode').value = PLC.cfg.mode; $('#plcBaud').value = String(PLC.cfg.baud); $('#plcFmt').value = PLC.cfg.fmt; $('#plcUnit').value = PLC.cfg.unit; $('#plcPoll').value = PLC.cfg.poll;
+  ['#plcMode', '#plcBaud', '#plcFmt', '#plcUnit'].forEach(s => { $(s).disabled = plcOn() || PLC.cfg.transport === 'sim'; });
+  const txHint = { serial: L('Laptop con Chrome o Edge: cable USB del DVP-20SX2 (puerto virtual COM) o adaptador USB-RS485/232. Reemplaza al VI de LabVIEW.', 'Laptop with Chrome or Edge: DVP-20SX2 USB cable (virtual COM port) or a USB-RS485/232 adapter. Replaces the LabVIEW VI.'),
+    esp32: L('Celular o laptop: la ESP32 hace de maestro Modbus por RS-485 (módulo MAX485 al COM2 del PLC) con firmware/modbus_gw.py.', 'Phone or laptop: the ESP32 acts as Modbus master over RS-485 (MAX485 module to PLC COM2) with firmware/modbus_gw.py.'),
+    sim: L('DVP-20SX2 virtual: lee las salidas del generador en D1110–D1113, como el programa de ISPSoft. Ideal para la demo.', 'Virtual DVP-20SX2: reads the generator outputs in D1110–D1113, like the ISPSoft program. Ideal for the demo.') }[PLC.cfg.transport];
+  $('#plcTxHint').textContent = txHint;
+  renderPlcStatus(); renderPlcRows(); renderPlcVals(); renderPlcMap();
+}
+function renderPlcRows() {
+  const box = $('#plcRows');
+  box.innerHTML = PLC.map.map((e, k) => {
+    const addr = plcAddr(e.area, e.index), col = PLC_COLORS[k % PLC_COLORS.length];
+    const ctl = !e.write ? '' : isCoil(e)
+      ? `<label class="switch plc-sw" style="--c:${col}"><input type="checkbox" data-k="${e.key}"><span class="track"><span class="knob"></span></span></label>`
+      : `<div class="plc-w"><input type="text" inputmode="decimal" data-k="${e.key}" placeholder="${e.wmin ?? e.emin}–${e.wmax ?? e.emax}"><button class="btn sm" type="button" data-k="${e.key}">${L('Escribir', 'Write')}</button></div>`;
+    return `<div class="plc-row" data-k="${e.key}" style="--c:${col}">
+      <div class="pr-name"><i></i><b>${escapeHtml(e.name)}</b><small>${plcName(e)} · ${addr} · 0x${addr.toString(16).toUpperCase()}${e.write ? ' · ' + L('escritura', 'write') : ''}</small></div>
+      <div class="pr-val"><b class="pv">—</b><span class="pu">${isCoil(e) ? '' : escapeHtml(e.unit)}</span><small class="pr">raw —</small></div>
+      <div class="pr-cmp"></div>${ctl}</div>`;
+  }).join('');
+  $$('#plcRows .plc-w button').forEach(b => b.addEventListener('click', () => {
+    const inp = b.parentElement.querySelector('input'), e = PLC.map.find(x => x.key === b.dataset.k), val = parseNum(inp.value);
+    const v = validatePlc({ area: e.area, index: e.index, value: val });
+    if (!v.ok) { toast(`${v.code}: ${errMsg(v.code, v.d)}`, 'bad', 4200); return; }
+    plcWrite(v.plan, 'ui');
+  }));
+  $$('#plcRows .plc-sw input').forEach(c => c.addEventListener('change', () => {
+    const e = PLC.map.find(x => x.key === c.dataset.k);
+    const v = validatePlc({ area: e.area, index: e.index, value: c.checked ? 1 : 0 });
+    if (!v.ok) { c.checked = !c.checked; toast(`${v.code}: ${errMsg(v.code, v.d)}`, 'bad', 4200); return; }
+    plcWrite(v.plan, 'ui');
+  }));
+}
+function renderPlcVals() {
+  PLC.map.forEach(e => {
+    const row = $(`#plcRows .plc-row[data-k="${e.key}"]`); if (!row) return;
+    const v = PLC.vals[e.key];
+    row.querySelector('.pv').textContent = v ? (isCoil(e) ? (v.raw ? 'ON' : 'OFF') : fmt(v.eng, 2)) : '—';
+    row.querySelector('.pr').textContent = 'raw ' + (v ? v.raw : '—');
+    row.classList.toggle('stale', !plcOn());
+    const sw = row.querySelector('.plc-sw input'); if (sw && v && document.activeElement !== sw) sw.checked = !!v.raw;
+    const cmp = row.querySelector('.pr-cmp'), p = e.link && PROFILES[e.link];
+    if (p && v) {
+      const sent = p.kind === 'V' ? S.ch[p.ch].out : modMA(S.ch[p.ch].out), err = (v.eng - sent) / ((p.max - p.min) / 1000) * 100;
+      cmp.innerHTML = `${L('generador', 'generator')} <b>${fmt(sent, 2)} ${p.kind === 'V' ? 'V' : 'mA'}</b> · <b class="${Math.abs(err) < 1 ? 'e-ok' : Math.abs(err) < 2.5 ? 'e-mid' : 'e-bad'}">${err >= 0 ? '+' : ''}${fmt(err, 1)} % FS</b>`;
+    } else cmp.textContent = '';
+  });
+  renderPlcStatus();
+}
+function drawPlc() {
+  const cv = $('#plcChart'); if (!cv || !cv.clientWidth) return;
+  const dpr = Math.min(2, window.devicePixelRatio || 1), w = cv.clientWidth, h = cv.clientHeight;
+  if (cv.width !== Math.round(w * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+  const cs = getComputedStyle(document.documentElement), col = n => cs.getPropertyValue(n).trim();
+  const pad = { l: 8, r: 8, t: 8, b: 18 }, W = w - pad.l - pad.r, H = h - pad.t - pad.b, tNow = performance.now();
+  g.strokeStyle = col('--line') || '#262D36'; g.lineWidth = 1;
+  for (let k = 0; k <= 4; k++) { const y = pad.t + H * k / 4; g.beginPath(); g.moveTo(pad.l, y); g.lineTo(pad.l + W, y); g.stroke(); }
+  g.fillStyle = col('--muted') || '#8B949E'; g.font = '600 10px ' + (col('--mono') || 'monospace'); g.textAlign = 'center';
+  for (let s = 0; s <= 60; s += 15) g.fillText(s ? `-${s} s` : L('ahora', 'now'), pad.l + W * (1 - s / 60), h - 4);
+  const H2 = PLC.hist; if (H2.length < 2) return;
+  PLC.map.forEach((e, k) => {
+    if (isCoil(e)) return;
+    const lo = Math.min(e.emin, e.emax), hi = Math.max(e.emin, e.emax), span = hi - lo || 1;
+    g.strokeStyle = PLC_COLORS[k % PLC_COLORS.length]; g.lineWidth = 2; g.beginPath(); let st = false;
+    H2.forEach(s => { const v = s.v[e.key]; if (v === undefined) return; const x = pad.l + W * (1 - (tNow - s.t) / 60000), y = pad.t + H * (1 - (v - lo) / span); if (st) g.lineTo(x, y); else { g.moveTo(x, y); st = true; } });
+    g.stroke();
+  });
+}
+function renderPlcMap() {
+  const box = $('#plcMap'); if (!box) return;
+  const A = ['D', 'M', 'X', 'Y'];
+  box.innerHTML = `<table class="plc-map"><thead><tr><th>${L('Nombre', 'Name')}</th><th>${L('Área', 'Area')}</th><th>#</th><th>raw min</th><th>raw max</th><th>${L('ing. min', 'eng. min')}</th><th>${L('ing. max', 'eng. max')}</th><th>${L('Unidad', 'Unit')}</th><th>${L('Escritura (rango)', 'Write (range)')}</th><th>${L('Vínculo', 'Link')}</th><th></th></tr></thead><tbody>${
+    PLC.map.map((e, k) => `<tr data-i="${k}">
+      <td><input data-f="name" value="${escapeHtml(e.name)}"></td>
+      <td><select data-f="area">${A.map(a => `<option ${a === e.area ? 'selected' : ''}>${a}</option>`).join('')}</select></td>
+      <td><input data-f="index" value="${e.index}" class="n"></td>
+      ${['rmin', 'rmax', 'emin', 'emax'].map(f => `<td><input data-f="${f}" value="${e[f] ?? ''}" class="n" ${isCoil(e) ? 'disabled' : ''}></td>`).join('')}
+      <td><input data-f="unit" value="${escapeHtml(e.unit || '')}" class="n" ${isCoil(e) ? 'disabled' : ''}></td>
+      <td><label><input type="checkbox" data-f="write" ${e.write ? 'checked' : ''}> ${isCoil(e) ? '' : `<input data-f="wmin" value="${e.wmin ?? ''}" class="n" placeholder="min"> – <input data-f="wmax" value="${e.wmax ?? ''}" class="n" placeholder="max">`}</label></td>
+      <td><select data-f="link"><option value="">—</option>${Object.values(PROFILES).map(p => `<option value="${p.id}" ${e.link === p.id ? 'selected' : ''}>${p.label}</option>`).join('')}</select></td>
+      <td><button class="btn sm ghost warnb" type="button" data-del="${k}">✕</button></td></tr>`).join('')}</tbody></table>`;
+  box.querySelectorAll('input, select').forEach(inp => inp.addEventListener('change', () => {
+    const tr = inp.closest('tr'), e = PLC.map[+tr.dataset.i], f = inp.dataset.f;
+    let v = inp.type === 'checkbox' ? inp.checked : inp.value;
+    if (['index', 'rmin', 'rmax', 'emin', 'emax', 'wmin', 'wmax'].includes(f)) v = v === '' ? null : parseNum(v);
+    if (f === 'area' && /[XY]/.test(v)) e.write = false;
+    e[f] = v; if (f === 'area' && v !== 'D') e.link = '';
+    savePlcMap(); renderPlcRows(); renderPlcVals();
+    if (f === 'area' || f === 'write') renderPlcMap();
+  }));
+  box.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => { PLC.map.splice(+b.dataset.del, 1); savePlcMap(); renderPlc(); }));
+}
+function savePlcMap() { PLC.map.forEach((e, k) => { if (!e.key) e.key = 'r' + Date.now() + k; }); store.set('plc_map', PLC.map); }
+function buildPlc() {
+  $$('#plcTx button').forEach(b => b.addEventListener('click', () => { PLC.cfg.transport = b.dataset.t; store.set('plc_cfg', PLC.cfg); renderPlc(); }));
+  [['#plcMode', 'mode'], ['#plcBaud', 'baud'], ['#plcFmt', 'fmt'], ['#plcUnit', 'unit'], ['#plcPoll', 'poll']].forEach(([s, k]) => $(s).addEventListener('change', () => {
+    PLC.cfg[k] = k === 'mode' || k === 'fmt' ? $(s).value : +$(s).value; store.set('plc_cfg', PLC.cfg);
+    if (k === 'poll' && plcOn()) { clearInterval(PLC.timer); PLC.timer = setInterval(plcPoll, Math.max(200, PLC.cfg.poll)); }
+    renderPlcStatus();
+  }));
+  $('#plcConn').addEventListener('click', plcConnect);
+  $('#plcAdd').addEventListener('click', () => { PLC.map.push({ key: 'r' + Date.now(), name: L('Nuevo registro', 'New register'), area: 'D', index: 0, rmin: 0, rmax: 1000, emin: 0, emax: 1000, unit: '' }); savePlcMap(); renderPlc(); });
+  $('#plcReset').addEventListener('click', () => { if (!confirm(L('¿Restaurar el mapa de registros de fábrica?', 'Restore the default register map?'))) return; PLC.map = JSON.parse(JSON.stringify(PLC_DEF_MAP)); savePlcMap(); renderPlc(); });
+  $('#plcExport').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify({ cfg: PLC.cfg, map: PLC.map }, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'mapa_plc_dvp20sx2.json'; document.body.appendChild(a); a.click(); a.remove();
+  });
+  $('#plcImport').addEventListener('change', async ev => {
+    const f = ev.target.files[0]; if (!f) return;
+    try { const j = JSON.parse(await f.text()); if (Array.isArray(j.map)) PLC.map = j.map; if (j.cfg) Object.assign(PLC.cfg, j.cfg); savePlcMap(); store.set('plc_cfg', PLC.cfg); renderPlc(); toast(L('Mapa importado', 'Map imported'), 'ok'); }
+    catch (e) { toast(L('Archivo no válido', 'Invalid file'), 'bad'); }
+    ev.target.value = '';
+  });
+  if (!('serial' in navigator)) $('#plcTx button[data-t="serial"]').title = L('Web Serial no disponible en este navegador', 'Web Serial not available in this browser');
+  renderPlc();
+  (function anim() { drawPlc(); setTimeout(() => requestAnimationFrame(anim), 120); })();
+  setInterval(() => { if (plcOn()) renderPlcStatus(); }, 1000);
+}
+
 /* enlace con el resto de la app */
 function labOnMode(m) {
   if (m !== 'demo') vfwStop();
@@ -4342,7 +5004,8 @@ function onLangChange() {
   renderLab(); renderAudit(); previewRoutine(); renderRoutineProgress(); renderAll(); renderCal(); renderSettings();
   if ($('#banner').classList.contains('show')) updateBanner();
   if (!$('#support').hidden) showSupport();
-  const lc = LAB.lastConfirm; if (lc && !$('#aiConfirm').hidden) showConfirm(lc.cmd, lc.cmd.intent === 'stop' ? lc.v : validate(lc.cmd), lc.text, lc.engine);
+  const lc = LAB.lastConfirm; if (lc && !$('#aiConfirm').hidden) showConfirm(lc.cmd, lc.cmd.intent === 'stop' ? lc.v : validate(lc.cmd), lc.text, lc.engine, lc.photoUrl);
+  renderPlc(); renderPhoto();
   $('#cards').dataset.latched = L('PARO TOTAL activo: todas las salidas en 0 V. No se mueven hasta que pulses Rearmar en el Comandante de seguridad.', 'TOTAL STOP latched: all outputs at 0 V. They will not move until you press Rearm in the Safety commander.');
   if (V3.ok && V3.setLang) V3.setLang();
   if ($('#keyDlg').open && aiDraft) { readAIDialog(); renderAIDialog(); }
@@ -4401,6 +5064,7 @@ function init() {
   window.addEventListener('beforeunload', e => { if (S.mode === 'connected') { e.preventDefault(); e.returnValue = ''; } });
 
   buildLab();
+  buildPlc();
   $$('#langSw button').forEach(b => b.addEventListener('click', () => setLang(b.dataset.l, true)));
   renderSettings();
   setMode('idle');
