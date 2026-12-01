@@ -2,7 +2,7 @@
 
 [← Volver al README](../README.md)
 
-El proyecto tiene **8 pruebas automáticas con 94 comprobaciones** que recorren la app en un navegador real (Chromium con Playwright), además de pruebas del firmware en Python. Todas pasan en la versión 3.4. Esta página explica cómo correrlas, qué cubre cada una y qué se ha validado con hardware real.
+El proyecto tiene **8 pruebas automáticas con 97 comprobaciones** que recorren la app en un navegador real (Chromium con Playwright), además de pruebas del firmware en Python. Todas pasan en la versión 3.4. Esta página explica cómo correrlas, qué cubre cada una y qué se ha validado con hardware real.
 
 ## Cómo correrlas
 
@@ -33,7 +33,7 @@ Las pruebas no necesitan la placa, el PLC ni keys de IA: usan el **modo demo** (
 |---|---|---|
 | `t01_comandante.js` | 13 | Arranque en PARO TOTAL; Rearmar → LISTO; «pon 12 miliamperios» validado y ejecutado; bloqueo de 9 V en la salida 0–5 V (`E_OUT_OF_RANGE`); rutina dictada por voz en ejecución; Reset a mínimos sin latch; PARO TOTAL con `STOP` + `R2=0`; ningún comando confirmable en PARO; interfaz en inglés |
 | `t02_ia_gemini.js` | 7 | Key guardada solo en el navegador; Flash saturado (503) → respaldo automático a Flash-lite; telemetría del generador y del PLC en cada consulta; diagnóstico (`answer`) sin botón de confirmar; Gemini Vision con la foto como `inlineData`, hallazgos y tabla de bornes |
-| `t03_plc_simulado.js` | 23 | Mapa por defecto igual al programa de ISPSoft; reemplazo del mapa de la v3.3; 10 direcciones Modbus (D0, D4095, D4096, D7004, D9999, M0, M1535, M1536, X7, Y10) y D10000 fuera de rango; escritura bloqueada en PARO TOTAL; lectura de AO1 en D7004; escritura manual de M1; «activa M2» → FC05 2050 ← FF00 con confirmación; D7004 de solo lectura (`E_PLC_RO`); diagnóstico local; vía ESP32 con `MBR,3,39771,3` → `MBV` |
+| `t03_plc_simulado.js` | 26 | Mapa por defecto igual al programa actual de ISPSoft (7 filas, con X0/X1 de solo lectura por FC02 y M2 Paro_MODBUS escribible); al actualizar desde el mapa anterior se conserva la escala ×1000; 10 direcciones Modbus (D0, D4095, D4096, D7004, D9999, M0, M1535, M1536, X7, Y10) y D10000 fuera de rango; escritura bloqueada en PARO TOTAL; entradas X0/X1 leídas; lectura de AO1 en D7004; escritura manual de M0; «activa M2» → FC05 2050 ← FF00 con confirmación; D7004 y X1 de solo lectura (`E_PLC_RO`); diagnóstico local; vía ESP32 con `MBR,3,39771,3` → `MBV` |
 | `t04_puerto_serie.js` | 14 | Conectar y desconectar 3 veces (aperturas = cierres) con el CH340 identificado; PLC sin respuesta; puerto ocupado (menciona ISPSoft/COMMGR); puerto Bluetooth rechazado; puerto que no abre (se suelta a los 6 s); stream que se cierra sin congelar la página; aviso con puerto CP210x; cable retirado a media sesión y reconexión; RTU solo con 8 bits |
 | `t05_detectar_parametros.js` | 4 | *Detectar parámetros* encuentra RTU 9600 8E1 (la configuración real del PLC del autor), conecta y la guarda; sin respuesta indica que no llegó ningún byte |
 | `t06_graficas.js` | 23 | En tema oscuro y claro: tooltip con todas las señales, lecturas fuera de escala señaladas, errores absurdos acotados (> +999 %), sugerencia *Escala ×1000* con los valores reales (8925 y 3300), lectura en volts tras escalar, información al pasar el cursor por un texto, ventana de 30 s y pausa, tooltip de la señal en vivo, tooltip y chip del paso actual en la rutina, sin errores de JavaScript; en celular, sin desplazamiento horizontal |
@@ -47,13 +47,13 @@ Entorno: Linux, Node 22.23, Python 3.13, Playwright 1.63 con Chromium sin interf
 ```
 t01_comandante.js            13/13
 t02_ia_gemini.js              7/7
-t03_plc_simulado.js          23/23
+t03_plc_simulado.js          26/26
 t04_puerto_serie.js          14/14
 t05_detectar_parametros.js    4/4
 t06_graficas.js              23/23
 t07_mapa_registros.js         4/4
 t08_tramas_modbus.js          6/6
-TODAS LAS PRUEBAS PASARON   (94/94)
+TODAS LAS PRUEBAS PASARON   (97/97)
 ```
 
 ## Validación con hardware real
@@ -62,7 +62,7 @@ TODAS LAS PRUEBAS PASARON   (94/94)
 |---|---|---|
 | App ↔ ESP32 por Bluetooth (BLE) | ✅ Probado | Conexión, control de salidas y modo LISTO con la placa del autor (Edge en Windows) |
 | Gemini con key real | ✅ Probado | Funcionó con `gemini-3.5-flash-lite` después de agregar la selección automática de modelo y el respaldo por saturación |
-| PLC DVP-20SX2 por USB (Web Serial) | ✅ Probado | Conecta con *Detectar parámetros* en **RTU 9600 8E1 · estación 1** por un USB-SERIAL CH340. Lecturas reales: D7004 raw 8925 con el generador en 10 V, D7005 raw 3300 con 4.5 V, D7003 = 20 con 20 mA, M0 = ON |
+| PLC DVP-20SX2 por USB (Web Serial) | ✅ Probado | Conecta con *Detectar parámetros* en **RTU 9600 8E1 · estación 1** por un USB-SERIAL CH340. Lecturas reales: D7004 raw 8925 con el generador en 10 V, D7005 raw 3300 con 4.5 V, D7003 = 20 con 20 mA, M0 = ON (con el programa anterior; el programa actual se probó en simulación) |
 | Escalado de D7004/D7005 | ⚠️ Por ajustar | Los valores llegan en milésimas: usar *Escala ×1000*. Con esa escala, CH0 lee ≈ 8.9 V con 10 V enviados y CH1 ≈ 3.3 V con 4.5 V: conviene calibrar AO1/AO2 con multímetro y revisar el escalado de CH1 en el programa |
 | Pasarela `firmware/modbus_gw.py` | ⏳ Sin probar | Verificada solo con UART simulado; falta el módulo RS-485 y el cableado al COM2 |
 | Gemini Vision con foto real del tablero | ⏳ Sin confirmar | Probado con API simulada |

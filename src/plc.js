@@ -11,20 +11,34 @@
 const PLC_BASE = { D: 0x1000, M: 0x0800, X: 0x0400, Y: 0x0500 };
 // mapa por defecto = variables del programa de ISPSoft (SenalesModbusNTC):
 //   D7000 AD_CH0 crudo · D7001 AD_CH1 crudo · D7002 AD_CH3 crudo
-//   D7003 amp4_20 (mA) · D7004 voltaje1 (V) · D7005 voltaje2 (V) · M0 Aux · M1 Arranque · M2 Paro
-const PLC_MAP_VER = 2;
+//   D7003 amp4_20 (mA) · D7004 voltaje1 (V) · D7005 voltaje2 (V)
+//   M0 Aux · X0 Paro (entrada física) · X1 Arranque (entrada física) · M2 Paro_MODBUS (paro por Modbus)
+const PLC_MAP_VER = 3;
 const PLC_DEF_MAP = [
   { key: 'v1', name: 'Voltaje 1 · CH0', area: 'D', index: 7004, rmin: 0, rmax: 10, emin: 0, emax: 10, unit: 'V', write: false, link: 'v10' },
   { key: 'v2', name: 'Voltaje 2 · CH1', area: 'D', index: 7005, rmin: 0, rmax: 10, emin: 0, emax: 10, unit: 'V', write: false, link: 'v45' },
   { key: 'ma', name: 'Corriente 4-20 mA', area: 'D', index: 7003, rmin: 4, rmax: 20, emin: 4, emax: 20, unit: 'mA', write: false, link: 'ma' },
   { key: 'm0', name: 'Aux', area: 'M', index: 0, write: true, link: '' },
-  { key: 'm1', name: 'Arranque', area: 'M', index: 1, write: true, link: '' },
-  { key: 'm2', name: 'Paro', area: 'M', index: 2, write: true, link: '' },
+  { key: 'x1', name: 'Arranque', area: 'X', index: 1, write: false, link: '' },
+  { key: 'x0', name: 'Paro', area: 'X', index: 0, write: false, link: '' },
+  { key: 'm2', name: 'Paro_MODBUS', area: 'M', index: 2, write: true, link: '' },
 ];
+// Mapa inicial: el guardado si es de esta versión. Si es de la versión 2 (M1 Arranque / M2 Paro), se cambia al
+// programa actual, pero se conservan las escalas que el usuario ya ajustó en D7003–D7005 (p. ej. «Escala ×1000»).
+function plcInitMap() {
+  const saved = store.get('plc_map', null), ver = store.get('plc_map_v', 1);
+  if (saved && ver === PLC_MAP_VER) return saved;
+  const map = JSON.parse(JSON.stringify(PLC_DEF_MAP));
+  if (saved && ver === 2) map.forEach(e => {
+    const o = saved.find(x => x.key === e.key && x.area === e.area && +x.index === +e.index);
+    if (o && e.area === 'D') ['rmin', 'rmax', 'emin', 'emax', 'unit', 'wmin', 'wmax', 'link'].forEach(f => { if (o[f] !== undefined) e[f] = o[f]; });
+  });
+  if (saved) { store.set('plc_map', map); store.set('plc_map_v', PLC_MAP_VER); }
+  return map;
+}
 const PLC = {
   cfg: Object.assign({ transport: 'sim', mode: 'ascii', baud: 9600, fmt: '7E1', unit: 1, poll: 500 }, store.get('plc_cfg', {})),
-  // un mapa guardado por una versión anterior (D1110…) se reemplaza por el del programa de ISPSoft
-  map: (store.get('plc_map_v', 1) === PLC_MAP_VER && store.get('plc_map', null)) || JSON.parse(JSON.stringify(PLC_DEF_MAP)),
+  map: plcInitMap(),
   st: 'off', err: '', vals: {}, hist: [], lastOk: 0, ok: 0, fail: 0, timer: null, busy: false,
 };
 // Delta DVP-20SX2: D0–D4095 → 0x1000 + n · D4096–D9999 → 0x9000 + (n − 4096)
@@ -249,7 +263,7 @@ function plcOnLine(l) {                                          // respuestas d
 }
 
 /* ---------- PLC virtual (DVP-20SX2 simulado) ---------- */
-const VPLC = { D: new Int16Array(10000), M: new Uint8Array(4096), t0: performance.now() };
+const VPLC = { D: new Int16Array(10000), M: new Uint8Array(4096), X: new Uint8Array(256), t0: performance.now() };
 function vplcTick() {                                            // replica el programa de ISPSoft
   const out = i => (S.mode === 'demo' && vfw.on ? vfw.out[i] : S.ch[i].out);
   const noise = k => Math.round((Math.random() - 0.5) * k);
@@ -266,7 +280,7 @@ function vplcXfer(fc, addr, a2) {
   const reg = a => plcFromAddr('D', a), coil = a => plcFromAddr('M', a);
   if (fc === 3) { const o = []; for (let k = 0; k < a2; k++) o.push(VPLC.D[reg(addr + k)] || 0); return o; }
   if (fc === 1) { const o = []; for (let k = 0; k < a2; k++) o.push(VPLC.M[coil(addr + k)] || 0); return o; }
-  if (fc === 2) return new Array(a2).fill(0);
+  if (fc === 2) { const o = []; for (let k = 0; k < a2; k++) o.push(VPLC.X[addr - PLC_BASE.X + k] || 0); return o; }
   if (fc === 6) { VPLC.D[reg(addr)] = a2 > 32767 ? a2 - 65536 : a2; return []; }
   if (fc === 5) { VPLC.M[coil(addr)] = a2 ? 1 : 0; return []; }
   throw new Error('fc ' + fc);
@@ -321,7 +335,7 @@ async function plcPoll(strict) {
     PLC.lastOk = Date.now(); PLC.ok++; PLC.fail = 0; PLC.err = '';
     if (wasErr) { PLC.st = 'on'; renderPlcRows(); }
     renderPlcVals();
-  } catch (e) { if (strict) throw e; plcFail(e); }
+  } catch (e) { if (strict) throw e; if (plcLive()) plcFail(e); }       // tras desconectar no se sobrescribe el motivo
   finally { PLC.busy = false; }
 }
 // siguiente lectura cuando termina la anterior (nunca se apilan); si falla, espera más (hasta 5 s)
@@ -371,6 +385,7 @@ async function plcConnect(port) {
 async function plcDisconnect(quiet) {
   clearTimeout(PLC.timer); PLC.timer = null;
   const was = PLC.st; PLC.st = 'off';                            // primero se detiene el sondeo…
+  if (SER.port) { SER.closing = true; if (SER.wait) SER.wait(); }  // la lectura en curso se corta sin esperar su tiempo límite
   await Promise.race([plcQ, sleep(2500)]);                        // …se espera la petición en curso…
   if (PLC.cfg.transport === 'serial') await serialClose();       // …y luego se cierra el puerto
   if (GW.pend) GW.pend.rej(new Error('disconnected'));

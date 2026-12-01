@@ -84,7 +84,7 @@ Todo se guarda en `localStorage` con el prefijo `plcsl:`. No hay servidor ni bas
 |---|---|
 | `ai` | Motor de IA elegido y sus keys (solo en este navegador) |
 | `plc_cfg` | Transporte, modo, baudios, formato, estación, intervalo |
-| `plc_map`, `plc_map_v` | Mapa de registros y su versión (2) |
+| `plc_map`, `plc_map_v` | Mapa de registros y su versión (3). Al pasar de la 2 a la 3 se adopta el programa nuevo y se conservan las escalas de D7003–D7005 |
 | `plc_view` | Ventana de la gráfica del PLC |
 | `audit` | Bitácora (últimos 300 eventos) |
 | `lang`, `theme`, `tts`, `wake`, `prof` | Idioma, tema, lectura por voz, pantalla encendida, salida activa |

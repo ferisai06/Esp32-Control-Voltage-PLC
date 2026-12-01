@@ -873,7 +873,7 @@ html[data-theme=light] .pr-val .pv{color:var(--text)}
       <canvas id="plcChart"></canvas>
       <p class="plc-info" id="plcInfo" data-noi18n></p>
       <details class="plc-mapbox"><summary>Mapa de registros (D · M · X · Y)</summary>
-        <p class="plc-note">D0–D4095 → Modbus 4096 + n (0x1000) · D4096–D9999 → 36864 + (n − 4096) (0x9000) · M0–M1535 → 2048 + n (0x0800) · M1536+ → 45056 + (n − 1536) (0xB000) · X/Y en octal → 1024 / 1280 + n. El escalado convierte el valor del registro a unidades de ingeniería. Por defecto: variables del programa de ISPSoft (D7004 voltaje1, D7005 voltaje2, D7003 amp4_20, ya escaladas; D7000–D7002 son AD_CH0, AD_CH1 y AD_CH3 crudos) y M0 Aux, M1 Arranque, M2 Paro.</p>
+        <p class="plc-note">D0–D4095 → Modbus 4096 + n (0x1000) · D4096–D9999 → 36864 + (n − 4096) (0x9000) · M0–M1535 → 2048 + n (0x0800) · M1536+ → 45056 + (n − 1536) (0xB000) · X/Y en octal → 1024 / 1280 + n. El escalado convierte el valor del registro a unidades de ingeniería. Por defecto: variables del programa de ISPSoft (D7004 voltaje1, D7005 voltaje2, D7003 amp4_20, ya escaladas; D7000–D7002 son AD_CH0, AD_CH1 y AD_CH3 crudos); M0 Aux, X0 Paro y X1 Arranque (entradas físicas, solo lectura) y M2 Paro_MODBUS (paro por Modbus).</p>
         <div class="plc-map-wrap" id="plcMap" data-noi18n></div>
         <div class="cal-foot"><button class="btn sm" id="plcAdd" type="button">+ Registro</button><button class="btn sm" id="plcExport" type="button">Exportar JSON</button><label class="btn sm">Importar JSON<input id="plcImport" type="file" accept="application/json" hidden></label><button class="btn sm ghost warnb" id="plcReset" type="button">Restaurar</button></div>
       </details>
@@ -1244,7 +1244,7 @@ const EN = {
 "Lectura cada (ms)": "Read every (ms)",
 "Fábrica Delta: ASCII · 9600 · 7E1 · estación 1 (como el VI de LabVIEW). Si en ISPSoft cambiaste el puerto, usa esos valores.": "Delta default: ASCII · 9600 · 7E1 · station 1 (like the LabVIEW VI). If you changed the port in ISPSoft, use those values.",
 "Mapa de registros (D · M · X · Y)": "Register map (D · M · X · Y)",
-"D0–D4095 → Modbus 4096 + n (0x1000) · D4096–D9999 → 36864 + (n − 4096) (0x9000) · M0–M1535 → 2048 + n (0x0800) · M1536+ → 45056 + (n − 1536) (0xB000) · X/Y en octal → 1024 / 1280 + n. El escalado convierte el valor del registro a unidades de ingeniería. Por defecto: variables del programa de ISPSoft (D7004 voltaje1, D7005 voltaje2, D7003 amp4_20, ya escaladas; D7000–D7002 son AD_CH0, AD_CH1 y AD_CH3 crudos) y M0 Aux, M1 Arranque, M2 Paro.": "D0–D4095 → Modbus 4096 + n (0x1000) · D4096–D9999 → 36864 + (n − 4096) (0x9000) · M0–M1535 → 2048 + n (0x0800) · M1536+ → 45056 + (n − 1536) (0xB000) · X/Y in octal → 1024 / 1280 + n. Scaling converts the register value to engineering units. Defaults: variables of the ISPSoft program (D7004 voltaje1, D7005 voltaje2, D7003 amp4_20, already scaled; D7000–D7002 are raw AD_CH0, AD_CH1 and AD_CH3) and M0 Aux, M1 Start (Arranque), M2 Stop (Paro).",
+"D0–D4095 → Modbus 4096 + n (0x1000) · D4096–D9999 → 36864 + (n − 4096) (0x9000) · M0–M1535 → 2048 + n (0x0800) · M1536+ → 45056 + (n − 1536) (0xB000) · X/Y en octal → 1024 / 1280 + n. El escalado convierte el valor del registro a unidades de ingeniería. Por defecto: variables del programa de ISPSoft (D7004 voltaje1, D7005 voltaje2, D7003 amp4_20, ya escaladas; D7000–D7002 son AD_CH0, AD_CH1 y AD_CH3 crudos); M0 Aux, X0 Paro y X1 Arranque (entradas físicas, solo lectura) y M2 Paro_MODBUS (paro por Modbus).": "D0–D4095 → Modbus 4096 + n (0x1000) · D4096–D9999 → 36864 + (n − 4096) (0x9000) · M0–M1535 → 2048 + n (0x0800) · M1536+ → 45056 + (n − 1536) (0xB000) · X/Y in octal → 1024 / 1280 + n. Scaling converts the register value to engineering units. Defaults: variables of the ISPSoft program (D7004 voltaje1, D7005 voltaje2, D7003 amp4_20, already scaled; D7000–D7002 are raw AD_CH0, AD_CH1 and AD_CH3); M0 Aux, X0 Stop (Paro) and X1 Start (Arranque) (physical inputs, read only) and M2 Paro_MODBUS (stop over Modbus).",
 "+ Registro": "+ Register",
 "Exportar JSON": "Export JSON",
 "Importar JSON": "Import JSON",
@@ -3545,13 +3545,14 @@ function localParse(text) {
   if (/\b(paro|para|parar|det[eé]n|detener|alto|emergencia|stop|halt|emergency|abort|apaga todo)\b/.test(t)) {
     return { intent: 'stop', rationale: L('Paro total solicitado: todas las salidas a 0 V de inmediato.', 'Total stop requested: all outputs to 0 V immediately.') };
   }
-  // escritura en el PLC: «escribe 5 en D7004», «write 5 to D7004», «activa M0», «apaga M1», «set M0 on»
+  // escritura en el PLC: «escribe 5 en D7004», «write 5 to D7004», «activa M0», «apaga M2», «set M0 on»
   let pw = t.match(/(?:escribe|escribir|pon|manda|write|set)\s*(-?\d+(?:\.\d+)?)\s*(?:\S+\s*)?(?:en|a|al|to|into|in)\s*(?:el\s*|the\s*)?(?:registro\s*|register\s*)?d\s*(\d+)/);
   if (pw) return { intent: 'plc_write', plc: { area: 'D', index: +pw[2], value: +pw[1] }, rationale: L(`Escribir ${pw[1]} en D${pw[2]} del PLC.`, `Write ${pw[1]} to PLC D${pw[2]}.`) };
-  pw = t.match(/\b(activa|enciende|prende|arranca|turn on|switch on|enable|set)\s*(?:la\s*|el\s*|the\s*)?(?:marca\s*|bobina\s*|coil\s*|relay\s*)?m\s*(\d+)(\s*on)?/) ||
-       t.match(/\b(desactiva|apaga|deten|turn off|switch off|disable|reset)\s*(?:la\s*|el\s*|the\s*)?(?:marca\s*|bobina\s*|coil\s*|relay\s*)?m\s*(\d+)/);
-  if (pw) { const on = /activa|enciende|prende|arranca|turn on|switch on|enable|set/.test(pw[1]) && !/desactiva/.test(pw[1]);
-    return { intent: 'plc_write', plc: { area: 'M', index: +pw[2], value: on ? 1 : 0 }, rationale: L(`${on ? 'Activar' : 'Desactivar'} M${pw[2]} del PLC.`, `Turn ${on ? 'on' : 'off'} PLC M${pw[2]}.`) }; }
+  // bobinas M y también X/Y (entradas y salidas físicas: el validador responde que son de solo lectura)
+  pw = t.match(/\b(activa|enciende|prende|arranca|turn on|switch on|enable|set)\s*(?:la\s*|el\s*|the\s*)?(?:marca\s*|bobina\s*|entrada\s*|salida\s*|coil\s*|relay\s*|input\s*|output\s*)?([mxy])\s*(\d+)(\s*on)?\b/) ||
+       t.match(/\b(desactiva|apaga|deten|turn off|switch off|disable|reset)\s*(?:la\s*|el\s*|the\s*)?(?:marca\s*|bobina\s*|entrada\s*|salida\s*|coil\s*|relay\s*|input\s*|output\s*)?([mxy])\s*(\d+)\b/);
+  if (pw) { const on = /activa|enciende|prende|arranca|turn on|switch on|enable|set/.test(pw[1]) && !/desactiva/.test(pw[1]), A = pw[2].toUpperCase();
+    return { intent: 'plc_write', plc: { area: A, index: +pw[3], value: on ? 1 : 0 }, rationale: L(`${on ? 'Activar' : 'Desactivar'} ${A}${pw[3]} del PLC.`, `Turn ${on ? 'on' : 'off'} PLC ${A}${pw[3]}.`) }; }
   if (/(diagn[oó]stic|anali[zs]a|qu[eé] (lee|mide|marca)|c[oó]mo (est[aá]|va)|revisa (las )?lecturas|conclusi|diagnos|analy[sz]e|what (does|is) the plc|readings|check the signals)/.test(t)) {
     return { intent: 'answer', answer: localDiagnose(), rationale: L('Diagnóstico local: generador contra lecturas del PLC.', 'Local diagnosis: generator vs PLC readings.') };
   }
@@ -3721,7 +3722,7 @@ Rules:
 Answer with ONE JSON object only (no markdown, no extra text) with exactly these keys:
 {"intent":"set_output|run_routine|plc_write|answer|stop|reset|unknown","value":number|null,"unit":string|null,"sensor_min":number|null,"sensor_max":number|null,"sensor_unit":string|null,"profile_hint":string|null,"routine":{"start":number|null,"end":number|null,"step":number|null,"dwell_s":number|null,"pattern":"ramp_up|up_down|five_point","loop":boolean,"unit":string|null}|null,"plc":{"area":"D|M","index":number,"value":number}|null,"answer":string|null,"rationale":string}
 Currently selected output (used when the user does not name one): ${p.label} (${p.kind === 'V' ? 'voltage' : 'current'}).
-PLC: a Delta DVP-20SX2 is read over Modbus. Its ISPSoft program stores raw analog readings in D7000 (AD_CH0), D7001 (AD_CH1), D7002 (AD_CH3) and scaled values in D7004 voltaje1 (V, CH0), D7005 voltaje2 (V, CH1), D7003 amp4_20 (mA); coils M0 Aux, M1 Arranque (start), M2 Paro (stop). The telemetry lists the configured map with each register resolution. Writable registers and coils are marked writable in the telemetry.
+PLC: a Delta DVP-20SX2 is read over Modbus. Its ISPSoft program stores raw analog readings in D7000 (AD_CH0), D7001 (AD_CH1), D7002 (AD_CH3) and scaled values in D7004 voltaje1 (V, CH0), D7005 voltaje2 (V, CH1), D7003 amp4_20 (mA); M0 Aux (internal relay, writable), X0 Paro (physical stop push-button input, read-only), X1 Arranque (physical start push-button input, read-only), M2 Paro_MODBUS (stop command over Modbus, writable: set it to 1 to stop the process from the app). The telemetry lists the configured map with each register resolution. Writable registers and coils are marked writable in the telemetry.
 - intent "plc_write" to write a PLC register or coil: plc {area: "D" or "M", index (number after D/M), value (engineering units of that register as listed in telemetry; 1/0 for coils)}. Only use registers marked writable.
 - intent "answer" when the user asks a question, wants a diagnosis, conclusions or an analysis of the readings: put the explanation in "answer" (2-6 short sentences, in ${LANG === 'en' ? 'English' : 'Spanish (Mexico)'}), comparing what the generator sends with what the PLC reads (expected 0-10 V ↔ CH0, 0.5-4.5 V ↔ CH1, 4-20 mA ↔ CH2, NTC temperature ↔ CH3), flagging deviations > 2 % of full scale, open loops (< 4 mA), alarms or a TOTAL STOP state. If an adjustment would help, you may instead return the action intent (set_output / run_routine / plc_write) and still explain it in "answer"; the human confirms every action.
 - "answer" is null for plain commands.
@@ -4610,20 +4611,34 @@ function buildLab() {
 const PLC_BASE = { D: 0x1000, M: 0x0800, X: 0x0400, Y: 0x0500 };
 // mapa por defecto = variables del programa de ISPSoft (SenalesModbusNTC):
 //   D7000 AD_CH0 crudo · D7001 AD_CH1 crudo · D7002 AD_CH3 crudo
-//   D7003 amp4_20 (mA) · D7004 voltaje1 (V) · D7005 voltaje2 (V) · M0 Aux · M1 Arranque · M2 Paro
-const PLC_MAP_VER = 2;
+//   D7003 amp4_20 (mA) · D7004 voltaje1 (V) · D7005 voltaje2 (V)
+//   M0 Aux · X0 Paro (entrada física) · X1 Arranque (entrada física) · M2 Paro_MODBUS (paro por Modbus)
+const PLC_MAP_VER = 3;
 const PLC_DEF_MAP = [
   { key: 'v1', name: 'Voltaje 1 · CH0', area: 'D', index: 7004, rmin: 0, rmax: 10, emin: 0, emax: 10, unit: 'V', write: false, link: 'v10' },
   { key: 'v2', name: 'Voltaje 2 · CH1', area: 'D', index: 7005, rmin: 0, rmax: 10, emin: 0, emax: 10, unit: 'V', write: false, link: 'v45' },
   { key: 'ma', name: 'Corriente 4-20 mA', area: 'D', index: 7003, rmin: 4, rmax: 20, emin: 4, emax: 20, unit: 'mA', write: false, link: 'ma' },
   { key: 'm0', name: 'Aux', area: 'M', index: 0, write: true, link: '' },
-  { key: 'm1', name: 'Arranque', area: 'M', index: 1, write: true, link: '' },
-  { key: 'm2', name: 'Paro', area: 'M', index: 2, write: true, link: '' },
+  { key: 'x1', name: 'Arranque', area: 'X', index: 1, write: false, link: '' },
+  { key: 'x0', name: 'Paro', area: 'X', index: 0, write: false, link: '' },
+  { key: 'm2', name: 'Paro_MODBUS', area: 'M', index: 2, write: true, link: '' },
 ];
+// Mapa inicial: el guardado si es de esta versión. Si es de la versión 2 (M1 Arranque / M2 Paro), se cambia al
+// programa actual, pero se conservan las escalas que el usuario ya ajustó en D7003–D7005 (p. ej. «Escala ×1000»).
+function plcInitMap() {
+  const saved = store.get('plc_map', null), ver = store.get('plc_map_v', 1);
+  if (saved && ver === PLC_MAP_VER) return saved;
+  const map = JSON.parse(JSON.stringify(PLC_DEF_MAP));
+  if (saved && ver === 2) map.forEach(e => {
+    const o = saved.find(x => x.key === e.key && x.area === e.area && +x.index === +e.index);
+    if (o && e.area === 'D') ['rmin', 'rmax', 'emin', 'emax', 'unit', 'wmin', 'wmax', 'link'].forEach(f => { if (o[f] !== undefined) e[f] = o[f]; });
+  });
+  if (saved) { store.set('plc_map', map); store.set('plc_map_v', PLC_MAP_VER); }
+  return map;
+}
 const PLC = {
   cfg: Object.assign({ transport: 'sim', mode: 'ascii', baud: 9600, fmt: '7E1', unit: 1, poll: 500 }, store.get('plc_cfg', {})),
-  // un mapa guardado por una versión anterior (D1110…) se reemplaza por el del programa de ISPSoft
-  map: (store.get('plc_map_v', 1) === PLC_MAP_VER && store.get('plc_map', null)) || JSON.parse(JSON.stringify(PLC_DEF_MAP)),
+  map: plcInitMap(),
   st: 'off', err: '', vals: {}, hist: [], lastOk: 0, ok: 0, fail: 0, timer: null, busy: false,
 };
 // Delta DVP-20SX2: D0–D4095 → 0x1000 + n · D4096–D9999 → 0x9000 + (n − 4096)
@@ -4848,7 +4863,7 @@ function plcOnLine(l) {                                          // respuestas d
 }
 
 /* ---------- PLC virtual (DVP-20SX2 simulado) ---------- */
-const VPLC = { D: new Int16Array(10000), M: new Uint8Array(4096), t0: performance.now() };
+const VPLC = { D: new Int16Array(10000), M: new Uint8Array(4096), X: new Uint8Array(256), t0: performance.now() };
 function vplcTick() {                                            // replica el programa de ISPSoft
   const out = i => (S.mode === 'demo' && vfw.on ? vfw.out[i] : S.ch[i].out);
   const noise = k => Math.round((Math.random() - 0.5) * k);
@@ -4865,7 +4880,7 @@ function vplcXfer(fc, addr, a2) {
   const reg = a => plcFromAddr('D', a), coil = a => plcFromAddr('M', a);
   if (fc === 3) { const o = []; for (let k = 0; k < a2; k++) o.push(VPLC.D[reg(addr + k)] || 0); return o; }
   if (fc === 1) { const o = []; for (let k = 0; k < a2; k++) o.push(VPLC.M[coil(addr + k)] || 0); return o; }
-  if (fc === 2) return new Array(a2).fill(0);
+  if (fc === 2) { const o = []; for (let k = 0; k < a2; k++) o.push(VPLC.X[addr - PLC_BASE.X + k] || 0); return o; }
   if (fc === 6) { VPLC.D[reg(addr)] = a2 > 32767 ? a2 - 65536 : a2; return []; }
   if (fc === 5) { VPLC.M[coil(addr)] = a2 ? 1 : 0; return []; }
   throw new Error('fc ' + fc);
@@ -4920,7 +4935,7 @@ async function plcPoll(strict) {
     PLC.lastOk = Date.now(); PLC.ok++; PLC.fail = 0; PLC.err = '';
     if (wasErr) { PLC.st = 'on'; renderPlcRows(); }
     renderPlcVals();
-  } catch (e) { if (strict) throw e; plcFail(e); }
+  } catch (e) { if (strict) throw e; if (plcLive()) plcFail(e); }       // tras desconectar no se sobrescribe el motivo
   finally { PLC.busy = false; }
 }
 // siguiente lectura cuando termina la anterior (nunca se apilan); si falla, espera más (hasta 5 s)
@@ -4970,6 +4985,7 @@ async function plcConnect(port) {
 async function plcDisconnect(quiet) {
   clearTimeout(PLC.timer); PLC.timer = null;
   const was = PLC.st; PLC.st = 'off';                            // primero se detiene el sondeo…
+  if (SER.port) { SER.closing = true; if (SER.wait) SER.wait(); }  // la lectura en curso se corta sin esperar su tiempo límite
   await Promise.race([plcQ, sleep(2500)]);                        // …se espera la petición en curso…
   if (PLC.cfg.transport === 'serial') await serialClose();       // …y luego se cierra el puerto
   if (GW.pend) GW.pend.rej(new Error('disconnected'));

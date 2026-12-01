@@ -96,7 +96,7 @@
       <canvas id="plcChart"></canvas>
       <p class="plc-info" id="plcInfo" data-noi18n></p>
       <details class="plc-mapbox"><summary>Mapa de registros (D · M · X · Y)</summary>
-        <p class="plc-note">D0–D4095 → Modbus 4096 + n (0x1000) · D4096–D9999 → 36864 + (n − 4096) (0x9000) · M0–M1535 → 2048 + n (0x0800) · M1536+ → 45056 + (n − 1536) (0xB000) · X/Y en octal → 1024 / 1280 + n. El escalado convierte el valor del registro a unidades de ingeniería. Por defecto: variables del programa de ISPSoft (D7004 voltaje1, D7005 voltaje2, D7003 amp4_20, ya escaladas; D7000–D7002 son AD_CH0, AD_CH1 y AD_CH3 crudos) y M0 Aux, M1 Arranque, M2 Paro.</p>
+        <p class="plc-note">D0–D4095 → Modbus 4096 + n (0x1000) · D4096–D9999 → 36864 + (n − 4096) (0x9000) · M0–M1535 → 2048 + n (0x0800) · M1536+ → 45056 + (n − 1536) (0xB000) · X/Y en octal → 1024 / 1280 + n. El escalado convierte el valor del registro a unidades de ingeniería. Por defecto: variables del programa de ISPSoft (D7004 voltaje1, D7005 voltaje2, D7003 amp4_20, ya escaladas; D7000–D7002 son AD_CH0, AD_CH1 y AD_CH3 crudos); M0 Aux, X0 Paro y X1 Arranque (entradas físicas, solo lectura) y M2 Paro_MODBUS (paro por Modbus).</p>
         <div class="plc-map-wrap" id="plcMap" data-noi18n></div>
         <div class="cal-foot"><button class="btn sm" id="plcAdd" type="button">+ Registro</button><button class="btn sm" id="plcExport" type="button">Exportar JSON</button><label class="btn sm">Importar JSON<input id="plcImport" type="file" accept="application/json" hidden></label><button class="btn sm ghost warnb" id="plcReset" type="button">Restaurar</button></div>
       </details>

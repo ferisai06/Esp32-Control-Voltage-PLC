@@ -72,7 +72,7 @@ Con [`firmware/modbus_gw.py`](../firmware/README.md) la ESP32 también hace de m
 | `MBW,<fc>,<addr>,<valor>` | `MBK,<fc>,<addr>` | Escribir: `fc` 5 bobina (0/1), 6 registro |
 | cualquiera | `MBE,<fc>,<addr>,<código>` | Error: `TIMEOUT`, `LRC`, `CRC`, `EXC<n>` (excepción Modbus), `ARG`, `IO` |
 
-Ejemplo con el mapa por defecto: `MBR,3,39771,3` lee D7003–D7005 y `MBR,1,2048,3` lee M0–M2. Las direcciones son las Modbus de Delta (ver [PLC_MODBUS.md](PLC_MODBUS.md#direccionamiento-modbus-del-dvp)).
+Ejemplo con el mapa por defecto: `MBR,3,39771,3` lee D7003–D7005, `MBR,1,2048,3` lee M0–M2 (incluye M2 Paro_MODBUS) y `MBR,2,1024,2` lee las entradas X0 Paro y X1 Arranque. Las direcciones son las Modbus de Delta (ver [PLC_MODBUS.md](PLC_MODBUS.md#direccionamiento-modbus-del-dvp)).
 
 - Las respuestas `MBV/MBK/MBE` se atienden aparte y no pasan por el manejo normal de líneas.
 - Si el firmware no tiene la pasarela y responde `ERR`, la app lo informa como *falta modbus_gw.py* y **no** dispara PARO TOTAL.

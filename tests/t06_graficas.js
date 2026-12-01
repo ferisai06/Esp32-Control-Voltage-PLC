@@ -1,6 +1,8 @@
 // Gráficas interactivas: carriles del PLC, tooltips, sugerencia de escala, señal en vivo y rutina.
 // Reproduce el caso real: el PLC manda voltaje1/voltaje2 en milésimas (8925, 3300) con RAW MAX = 10.
 const T = require('./_util'), mock = require('./_serial_mock'), path = require('path');
+// espera a que el tooltip muestre el texto (las gráficas se redibujan cada ~0.1 s; bajo carga puede tardar más)
+const tipWith = (p, re) => p.waitForFunction(r => { const t = document.getElementById('vtip'); return t && !t.hidden && new RegExp(r).test(t.textContent); }, re, { timeout: 3000 }).catch(() => {});
 (async () => {
   const b = await T.launch();
   for (const theme of ['dark', 'light']) {
@@ -8,9 +10,9 @@ const T = require('./_util'), mock = require('./_serial_mock'), path = require('
     await p.click('#btnDemo'); await p.click('#labRearm');
     await p.evaluate(() => document.querySelector('#ch0 .chip[data-v="10"]')?.click());
     await p.click('#plcConn'); await p.waitForTimeout(9000);
-    await p.evaluate(() => document.querySelector('#plcCard').scrollIntoView());
+    await p.evaluate(() => document.querySelector('#plcCard').scrollIntoView({ block: 'center' }));
     const bx = await p.locator('#plcChart').boundingBox();
-    await p.mouse.move(bx.x + bx.width * 0.8, bx.y + 60); await p.waitForTimeout(400);
+    await p.mouse.move(bx.x + bx.width * 0.8, bx.y + 60); await tipWith(p, 'Voltaje 1');
     const tip = await T.txt(p, '#vtip');
     T.check(`[${theme}] cruz con tooltip de todas las señales`, /Voltaje 1/.test(tip) && /Corriente/.test(tip) && /Paro/.test(tip), tip);
     T.check(`[${theme}] lectura fuera de escala señalada`, /fuera de escala/.test(tip));
@@ -21,16 +23,17 @@ const T = require('./_util'), mock = require('./_serial_mock'), path = require('
     await p.click('#plcRows .plc-row[data-k="v1"] .plc-fix'); await p.click('#plcRows .plc-row[data-k="v2"] .plc-fix'); await p.waitForTimeout(2500);
     const v1 = parseFloat(await T.txt(p, '#plcRows .plc-row[data-k="v1"] .pv'));
     T.check(`[${theme}] tras escalar, D7004 se lee en volts (≈8.9 V)`, v1 > 7 && v1 < 10, v1);
-    await p.hover('#plcRows .plc-row[data-k="v1"] .pr-name small'); await p.waitForTimeout(150);
+    await p.hover('#plcRows .plc-row[data-k="v1"] .pr-name small'); await tipWith(p, '36864');
     T.check(`[${theme}] texto con información al pasar el cursor`, /36864 \+ \(7004 − 4096\)/.test(await T.txt(p, '#vtip')));
     await p.click('#plcWin button[data-w="30"]'); await p.click('#plcPause');
     T.check(`[${theme}] ventana 30 s y pausa`, /Reanudar/.test(await T.txt(p, '#plcPause')));
-    await p.evaluate(() => document.querySelector('#liveCard').scrollIntoView());
-    const lb = await p.locator('#liveChart').boundingBox(); await p.mouse.move(lb.x + lb.width * 0.8, lb.y + lb.height / 2); await p.waitForTimeout(300);
-    T.check(`[${theme}] señal en vivo con tooltip`, /Señal/.test(await T.txt(p, '#vtip')));
-    await p.evaluate(() => document.querySelector('#rtCard').scrollIntoView());
+    await p.evaluate(() => document.querySelector('#liveCard').scrollIntoView({ block: 'center' }));
+    const lb = await p.locator('#liveChart').boundingBox(); await p.mouse.move(lb.x + lb.width * 0.8, lb.y + lb.height / 2); await tipWith(p, 'Señal');
+    const lt = await p.evaluate(() => { const t = document.getElementById('vtip'), cv = document.querySelector('#liveChart'), r = cv.getBoundingClientRect(); return `${t.hidden ? 'oculto' : 'visible'} · hx=${cv._hx} · top=${Math.round(r.top)} · ${t.textContent.slice(0, 90)}`; });
+    T.check(`[${theme}] señal en vivo con tooltip`, /visible/.test(lt) && /Señal/.test(lt), lt);
+    await p.evaluate(() => document.querySelector('#rtCard').scrollIntoView({ block: 'center' }));
     await p.click('#rtRun'); await p.waitForTimeout(3000);
-    const rb = await p.locator('#rtMini').boundingBox(); await p.mouse.move(rb.x + rb.width * 0.6, rb.y + rb.height / 2); await p.waitForTimeout(300);
+    const rb = await p.locator('#rtMini').boundingBox(); await p.mouse.move(rb.x + rb.width * 0.6, rb.y + rb.height / 2); await tipWith(p, 'Paso');
     T.check(`[${theme}] rutina: tooltip por paso con estado`, /Paso \d+ de \d+/.test(await T.txt(p, '#vtip')), await T.txt(p, '#vtip'));
     T.check(`[${theme}] rutina: chip del paso actual resaltado`, await p.locator('#rtSteps .rt-st.cur').count() === 1);
     await p.screenshot({ path: path.join(T.OUT, `rutina_${theme}.png`), clip: await p.locator('#rtCard').boundingBox() });

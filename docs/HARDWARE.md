@@ -78,6 +78,7 @@ Así se prueba con el programa `SenalesModbusNTC` de ISPSoft, que convierte las 
 
 - La tierra del generador (GND de J1/J2) debe compartir la referencia con el común analógico del PLC (`VI-`); si no, la lectura flota.
 - El modo de cada canal (voltaje o corriente) debe coincidir con lo configurado en el programa.
+- Los botones físicos de **Paro** y **Arranque** van a las entradas digitales `X0` y `X1` (común `S/S`). La app los muestra en vivo y puede detener el proceso con la marca `M2 Paro_MODBUS`.
 - La comunicación con la laptop va por un cable USB-serie (CH340) al puerto del PLC, en **Modbus RTU 9600 8E1, estación 1**. Ver [PLC_MODBUS.md](PLC_MODBUS.md).
 - Gemini Vision revisa estas reglas en una foto del tablero.
 

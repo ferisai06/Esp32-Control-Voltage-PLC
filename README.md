@@ -12,7 +12,7 @@
 ![Web Serial](https://img.shields.io/badge/Web%20Serial-Modbus%20ASCII%20%2F%20RTU-0097E6)
 ![Delta PLC](https://img.shields.io/badge/PLC-Delta%20DVP--20SX2-D47A46)
 ![Three.js](https://img.shields.io/badge/3D-Three.js%20r128-D47A46?logo=threedotjs&logoColor=white)
-![Pruebas](https://img.shields.io/badge/pruebas-94%2F94-3FB950)
+![Pruebas](https://img.shields.io/badge/pruebas-97%2F97-3FB950)
 ![GitHub Pages](https://img.shields.io/badge/deploy-GitHub%20Pages-222?logo=github)
 
 <img src="docs/img/app_oscuro.jpg" alt="Interfaz de PLC Signal Lab en modo oscuro: visor 3D de la PCB con valores en vivo, Comandante de seguridad en LISTO y Comandante por voz + IA" width="900">
@@ -34,7 +34,7 @@ La aplicación web es una sola página, sin instalación, que funciona desde el 
 
 - Fijar con precisión cualquier valor dentro del rango de cada salida y dejarlo estable el tiempo que dure la prueba.
 - **Leer y escribir el PLC** (registros D y bobinas M) por USB desde la laptop o a través de la ESP32 desde el celular, con gráficas interactivas por señal.
-- Dar órdenes **por voz o texto, en español o inglés** (*«Simula 3.5 bar en un sensor de 0 a 10 bar»*, *«Activa M1»*, *«Hazme un diagnóstico»*). Las interpreta la IA que prefieras o un intérprete local, siempre validadas y confirmadas por una persona.
+- Dar órdenes **por voz o texto, en español o inglés** (*«Simula 3.5 bar en un sensor de 0 a 10 bar»*, *«Activa M2»*, *«Hazme un diagnóstico»*). Las interpreta la IA que prefieras o un intérprete local, siempre validadas y confirmadas por una persona.
 - Pedir a **Gemini** un **diagnóstico** con las lecturas en vivo, o enviarle una **foto del tablero** para que revise el cableado y recomiende bornes.
 - Programar **rutinas escalonadas** (subida, ida y vuelta, 5 puntos) con vista previa interactiva.
 - Simular fallas de un transmisor de 0.5–4.5 V, calibrar cada salida contra un multímetro y llevar todo a **PARO TOTAL** con un botón.
@@ -52,7 +52,7 @@ GitHub: [ferisai06](https://github.com/ferisai06)
 |---|---|
 | **4 salidas analógicas** | AO1 0–10 V · AO2 0.5–4.5 V · AO3 0–5 V · lazo de corriente 4–20 mA |
 | **Control BLE** | Web Bluetooth API con el servicio Nordic UART del firmware `plc_ble.py` (MicroPython) |
-| **PLC Delta por Modbus** | DVP-20SX2 en Modbus ASCII o RTU por **Web Serial** (laptop), **vía ESP32** + RS-485 (celular) o **PLC simulado**. Mapa de registros editable con el programa de ISPSoft por defecto (D7003–D7005, M0–M2) |
+| **PLC Delta por Modbus** | DVP-20SX2 en Modbus ASCII o RTU por **Web Serial** (laptop), **vía ESP32** + RS-485 (celular) o **PLC simulado**. Mapa de registros editable con el programa de ISPSoft por defecto (D7003–D7005, M0 Aux, X0 Paro y X1 Arranque de solo lectura, M2 Paro_MODBUS) |
 | **Conexión serie robusta** | Errores claros (puerto ocupado por ISPSoft, Bluetooth, sin respuesta), cierre ordenado, liberación al cerrar la pestaña o retirar el cable, sin congelar la página |
 | **Detectar parámetros** | Prueba velocidades, ASCII/RTU, formatos y estación, y se conecta con la combinación que responde |
 | **Gráficas interactivas** | Un carril por señal con su eje y unidad, referencia del generador, bobinas ON/OFF, cruz con tooltip de todos los valores, ventanas de 30 s a 5 min, pausa y CSV |
@@ -70,7 +70,7 @@ GitHub: [ferisai06](https://github.com/ferisai06)
 | **Bitácora de auditoría** | Cada comando, validación, escritura al PLC y cambio de estado, exportable a CSV |
 | **Visor 3D** | Modelo real de la PCB (STEP de KiCad + LM2596 + ESP32), bloques numerados, vista explotada, LEDs y valores en vivo |
 | **Bilingüe y temas** | Interfaz, voz y respuestas de la IA en español o inglés; tema claro / oscuro |
-| **Pruebas automáticas** | 8 pruebas en navegador con 94 comprobaciones (puerto serie, Modbus, IA, gráficas…) |
+| **Pruebas automáticas** | 8 pruebas en navegador con 97 comprobaciones (puerto serie, Modbus, IA, gráficas…) |
 
 ## Capturas
 
@@ -203,7 +203,7 @@ Esp32-Control-Voltage-PLC/
 tests/run_all.sh
 ```
 
-Recorre la app en un navegador real sin necesitar hardware ni keys: comandante, IA, PLC simulado, puerto serie (ocupado, Bluetooth, sin respuesta, cable retirado…), detección de parámetros, gráficas, mapa de registros y tramas Modbus. Resultado actual: **94/94**. Detalle y validación con hardware real en [docs/PRUEBAS.md](docs/PRUEBAS.md).
+Recorre la app en un navegador real sin necesitar hardware ni keys: comandante, IA, PLC simulado, puerto serie (ocupado, Bluetooth, sin respuesta, cable retirado…), detección de parámetros, gráficas, mapa de registros y tramas Modbus. Resultado actual: **97/97**. Detalle y validación con hardware real en [docs/PRUEBAS.md](docs/PRUEBAS.md).
 
 ## Despliegue
 

@@ -180,13 +180,14 @@ function localParse(text) {
   if (/\b(paro|para|parar|det[eé]n|detener|alto|emergencia|stop|halt|emergency|abort|apaga todo)\b/.test(t)) {
     return { intent: 'stop', rationale: L('Paro total solicitado: todas las salidas a 0 V de inmediato.', 'Total stop requested: all outputs to 0 V immediately.') };
   }
-  // escritura en el PLC: «escribe 5 en D7004», «write 5 to D7004», «activa M0», «apaga M1», «set M0 on»
+  // escritura en el PLC: «escribe 5 en D7004», «write 5 to D7004», «activa M0», «apaga M2», «set M0 on»
   let pw = t.match(/(?:escribe|escribir|pon|manda|write|set)\s*(-?\d+(?:\.\d+)?)\s*(?:\S+\s*)?(?:en|a|al|to|into|in)\s*(?:el\s*|the\s*)?(?:registro\s*|register\s*)?d\s*(\d+)/);
   if (pw) return { intent: 'plc_write', plc: { area: 'D', index: +pw[2], value: +pw[1] }, rationale: L(`Escribir ${pw[1]} en D${pw[2]} del PLC.`, `Write ${pw[1]} to PLC D${pw[2]}.`) };
-  pw = t.match(/\b(activa|enciende|prende|arranca|turn on|switch on|enable|set)\s*(?:la\s*|el\s*|the\s*)?(?:marca\s*|bobina\s*|coil\s*|relay\s*)?m\s*(\d+)(\s*on)?/) ||
-       t.match(/\b(desactiva|apaga|deten|turn off|switch off|disable|reset)\s*(?:la\s*|el\s*|the\s*)?(?:marca\s*|bobina\s*|coil\s*|relay\s*)?m\s*(\d+)/);
-  if (pw) { const on = /activa|enciende|prende|arranca|turn on|switch on|enable|set/.test(pw[1]) && !/desactiva/.test(pw[1]);
-    return { intent: 'plc_write', plc: { area: 'M', index: +pw[2], value: on ? 1 : 0 }, rationale: L(`${on ? 'Activar' : 'Desactivar'} M${pw[2]} del PLC.`, `Turn ${on ? 'on' : 'off'} PLC M${pw[2]}.`) }; }
+  // bobinas M y también X/Y (entradas y salidas físicas: el validador responde que son de solo lectura)
+  pw = t.match(/\b(activa|enciende|prende|arranca|turn on|switch on|enable|set)\s*(?:la\s*|el\s*|the\s*)?(?:marca\s*|bobina\s*|entrada\s*|salida\s*|coil\s*|relay\s*|input\s*|output\s*)?([mxy])\s*(\d+)(\s*on)?\b/) ||
+       t.match(/\b(desactiva|apaga|deten|turn off|switch off|disable|reset)\s*(?:la\s*|el\s*|the\s*)?(?:marca\s*|bobina\s*|entrada\s*|salida\s*|coil\s*|relay\s*|input\s*|output\s*)?([mxy])\s*(\d+)\b/);
+  if (pw) { const on = /activa|enciende|prende|arranca|turn on|switch on|enable|set/.test(pw[1]) && !/desactiva/.test(pw[1]), A = pw[2].toUpperCase();
+    return { intent: 'plc_write', plc: { area: A, index: +pw[3], value: on ? 1 : 0 }, rationale: L(`${on ? 'Activar' : 'Desactivar'} ${A}${pw[3]} del PLC.`, `Turn ${on ? 'on' : 'off'} PLC ${A}${pw[3]}.`) }; }
   if (/(diagn[oó]stic|anali[zs]a|qu[eé] (lee|mide|marca)|c[oó]mo (est[aá]|va)|revisa (las )?lecturas|conclusi|diagnos|analy[sz]e|what (does|is) the plc|readings|check the signals)/.test(t)) {
     return { intent: 'answer', answer: localDiagnose(), rationale: L('Diagnóstico local: generador contra lecturas del PLC.', 'Local diagnosis: generator vs PLC readings.') };
   }
@@ -356,7 +357,7 @@ Rules:
 Answer with ONE JSON object only (no markdown, no extra text) with exactly these keys:
 {"intent":"set_output|run_routine|plc_write|answer|stop|reset|unknown","value":number|null,"unit":string|null,"sensor_min":number|null,"sensor_max":number|null,"sensor_unit":string|null,"profile_hint":string|null,"routine":{"start":number|null,"end":number|null,"step":number|null,"dwell_s":number|null,"pattern":"ramp_up|up_down|five_point","loop":boolean,"unit":string|null}|null,"plc":{"area":"D|M","index":number,"value":number}|null,"answer":string|null,"rationale":string}
 Currently selected output (used when the user does not name one): ${p.label} (${p.kind === 'V' ? 'voltage' : 'current'}).
-PLC: a Delta DVP-20SX2 is read over Modbus. Its ISPSoft program stores raw analog readings in D7000 (AD_CH0), D7001 (AD_CH1), D7002 (AD_CH3) and scaled values in D7004 voltaje1 (V, CH0), D7005 voltaje2 (V, CH1), D7003 amp4_20 (mA); coils M0 Aux, M1 Arranque (start), M2 Paro (stop). The telemetry lists the configured map with each register resolution. Writable registers and coils are marked writable in the telemetry.
+PLC: a Delta DVP-20SX2 is read over Modbus. Its ISPSoft program stores raw analog readings in D7000 (AD_CH0), D7001 (AD_CH1), D7002 (AD_CH3) and scaled values in D7004 voltaje1 (V, CH0), D7005 voltaje2 (V, CH1), D7003 amp4_20 (mA); M0 Aux (internal relay, writable), X0 Paro (physical stop push-button input, read-only), X1 Arranque (physical start push-button input, read-only), M2 Paro_MODBUS (stop command over Modbus, writable: set it to 1 to stop the process from the app). The telemetry lists the configured map with each register resolution. Writable registers and coils are marked writable in the telemetry.
 - intent "plc_write" to write a PLC register or coil: plc {area: "D" or "M", index (number after D/M), value (engineering units of that register as listed in telemetry; 1/0 for coils)}. Only use registers marked writable.
 - intent "answer" when the user asks a question, wants a diagnosis, conclusions or an analysis of the readings: put the explanation in "answer" (2-6 short sentences, in ${LANG === 'en' ? 'English' : 'Spanish (Mexico)'}), comparing what the generator sends with what the PLC reads (expected 0-10 V ↔ CH0, 0.5-4.5 V ↔ CH1, 4-20 mA ↔ CH2, NTC temperature ↔ CH3), flagging deviations > 2 % of full scale, open loops (< 4 mA), alarms or a TOTAL STOP state. If an adjustment would help, you may instead return the action intent (set_output / run_routine / plc_write) and still explain it in "answer"; the human confirms every action.
 - "answer" is null for plain commands.

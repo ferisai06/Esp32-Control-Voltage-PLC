@@ -1,5 +1,20 @@
 # Historial de cambios
 
+## [3.4.2] · 2026-12-01
+
+### Cambiado
+- **Mapa por defecto según el programa actual de ISPSoft**:
+  - D7004 `voltaje1`, D7005 `voltaje2` y D7003 `amp4_20`;
+  - M0 `Aux`;
+  - **X1 `Arranque` y X0 `Paro`**, entradas físicas de solo lectura (FC02);
+  - **M2 `Paro_MODBUS`**, paro del proceso desde la app (FC05).
+- Al actualizar, el mapa guardado se cambia al programa nuevo una sola vez y **se conservan las escalas** que el usuario ya ajustó en D7003–D7005 (por ejemplo *Escala ×1000*).
+- El PLC simulado incluye las entradas X0/X1, y la IA conoce las nuevas variables.
+- El intérprete local reconoce también X/Y: «activa X1» responde que es de solo lectura (`E_PLC_RO`) en lugar de no entender.
+
+### Corregido
+- Al retirar el cable USB, la lectura en curso se corta al instante y el motivo (*se perdió el puerto serie*) ya no lo sobrescribe un error posterior.
+
 ## [3.4.1] · 2026-12-01
 
 ### Agregado

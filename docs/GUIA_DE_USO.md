@@ -54,7 +54,7 @@ Ejemplos: *«Simula 3.5 bar en un sensor de 0 a 10 bar»*, *«Pon 12 miliamperio
 - Cada registro muestra valor, crudo y error contra el generador. Si un valor queda fuera de escala, la fila ofrece **Escala ×1000** (o la potencia de 10 que corresponda).
 - **Gráfica:** un carril por señal; pasa el cursor (o toca) para ver todos los valores en ese instante. **30 s / 1 min / 5 min**, **Pausar** y **CSV** están arriba de la gráfica.
 - **Escribir:** usa el interruptor de la bobina o el campo **Escribir** (requiere estar fuera de PARO TOTAL).
-- Por voz: *«Activa M1»* (Arranque), *«Apaga M2»*, *«Hazme un diagnóstico»*.
+- Por voz: *«Activa M2»* (Paro_MODBUS), *«Apaga M0»*, *«Hazme un diagnóstico»*. Arranque (X1) y Paro (X0) son entradas físicas: se leen, pero no se escriben.
 - **Foto:** el botón de cámara manda una foto del tablero a Gemini para revisar el cableado.
 
 Detalle completo en [PLC_MODBUS.md](PLC_MODBUS.md).

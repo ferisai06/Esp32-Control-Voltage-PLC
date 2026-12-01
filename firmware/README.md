@@ -64,8 +64,9 @@ def on_line(line):                     # donde hoy se procesan S1=…, STOP, etc
 | App → ESP32 | Respuesta | Uso |
 |---|---|---|
 | `MBR,3,39771,3` | `MBV,3,39771,4;5;0` | Leer D7003–D7005 (FC03; D4096+ → 36864 + (n − 4096)) |
-| `MBR,1,2048,3` | `MBV,1,2048,0;1;0` | Leer M0–M2 (FC01) |
-| `MBW,5,2049,1` | `MBK,5,2049` | Activar M1 Arranque (FC05, FF00) |
+| `MBR,1,2048,3` | `MBV,1,2048,0;0;1` | Leer M0–M2 (FC01) |
+| `MBR,2,1024,2` | `MBV,2,1024,0;1` | Leer X0 Paro y X1 Arranque (FC02) |
+| `MBW,5,2050,1` | `MBK,5,2050` | Activar M2 Paro_MODBUS (FC05, FF00) |
 | `MBW,6,4196,500` | `MBK,6,4196` | Escribir 500 en D100 (FC06) |
 | cualquiera | `MBE,fc,addr,TIMEOUT` | El PLC no respondió (también `LRC`, `CRC`, `EXC2`, `ARG`, `IO`) |
 

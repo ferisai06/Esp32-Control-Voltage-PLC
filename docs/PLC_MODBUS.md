@@ -2,7 +2,7 @@
 
 [← Volver al README](../README.md)
 
-<img src="img/plc_modbus.jpg" alt="Tarjeta del PLC Delta en línea por USB: lecturas de D7004, D7005 y D7003 comparadas contra el generador, bobinas M0–M2 y gráfica por carriles con el tooltip de todas las señales" width="610">
+<img src="img/plc_modbus.jpg" alt="Tarjeta del PLC Delta en línea por USB: lecturas de D7004, D7005 y D7003 comparadas contra el generador, bobinas y entradas del programa (M0, X1, X0, M2) y gráfica por carriles con el tooltip de todas las señales" width="610">
 
 La tarjeta **PLC Delta DVP-20SX2 · Modbus** reemplaza al VI de LabVIEW (`NTC.vi`): lee y escribe el PLC por Modbus desde la misma página que controla el generador. Así se cierra el lazo de prueba. La ESP32 genera la señal, el PLC la mide en sus entradas analógicas, la app compara ambos valores en vivo y la IA puede explicar la diferencia.
 
@@ -115,7 +115,7 @@ El firmware usa la misma notación de formato que la app (`fmt='8E1'`). Ver [fir
 
 Ejemplos: `D1110` → 4096 + 1110 = **5206** (0x1456); `D7004` → 36864 + (7004 − 4096) = **39772** (0x9B5C); `M1` → **2049** (0x0801). Un número fuera del rango del DVP-20SX2 (por ejemplo `D10000`) se marca *fuera de rango* en el mapa y no se lee ni se escribe.
 
-Las tramas ASCII llevan `:` + hex + LRC + CRLF, y las RTU llevan CRC-16 (0xA001). La app agrupa los registros contiguos para leerlos con una sola petición: D7003–D7005 se leen juntos (`FC03 · 39771 × 3`) y M0–M2 también (`FC01 · 2048 × 3`).
+Las tramas ASCII llevan `:` + hex + LRC + CRLF, y las RTU llevan CRC-16 (0xA001). La app agrupa los registros contiguos para leerlos con una sola petición: D7003–D7005 se leen juntos (`FC03 · 39771 × 3`), M0 y M2 en un bloque (`FC01 · 2048 × 3`) y X0–X1 en otro (`FC02 · 1024 × 2`).
 
 ## Mapa de registros
 
@@ -128,15 +128,17 @@ El mapa inicial usa las variables del programa de ISPSoft (`SenalesModbusNTC`). 
 | Voltaje 1 · CH0 | D7004 (`voltaje1`) | 39772 | 0…10 → 0…10 V | no | 0–10 V |
 | Voltaje 2 · CH1 | D7005 (`voltaje2`) | 39773 | 0…10 → 0…10 V | no | 0.5–4.5 V |
 | Corriente 4-20 mA | D7003 (`amp4_20`) | 39771 | 4…20 → 4…20 mA | no | 4–20 mA |
-| Aux | M0 | 2048 | bobina | sí | — |
-| Arranque | M1 | 2049 | bobina | sí | — |
-| Paro | M2 | 2050 | bobina | sí | — |
+| Aux | M0 | 2048 | bobina (relevador interno) | sí | — |
+| Arranque | X1 | 1025 | entrada física (botón de arranque) | no | — |
+| Paro | X0 | 1024 | entrada física (botón de paro) | no | — |
+| Paro_MODBUS | M2 | 2050 | bobina: paro del proceso desde la app | sí | — |
 
+- **Arranque y Paro son entradas físicas** (`X1`, `X0`): la app muestra su estado pero no puede escribirlas; un intento por voz responde `E_PLC_RO`. Para detener el proceso desde la app se usa **`M2 Paro_MODBUS`**.
+- **Al actualizar desde el mapa anterior** (M1 Arranque / M2 Paro), la app adopta este programa una sola vez y conserva las escalas que ya ajustaste en D7003–D7005.
 - **Con el PLC del autor**, D7004 y D7005 llegan en milésimas: usa **Escala ×1000** en sus filas (o pon RAW MAX = 10000) para leer volts.
 - Los registros crudos del convertidor son `D7000` (AD_CH0), `D7001` (AD_CH1) y `D7002` (AD_CH3). Se pueden agregar con **+ Registro** (±10 V = ±2000, ±20 mA = ±1000).
 - Cada fila define nombre, área (D, M, X, Y), número, rango crudo, rango de ingeniería, unidad, si se puede escribir y sus límites, y con qué salida del generador se compara (`v10`, `v45`, `ma`). La columna **Modbus** muestra la dirección calculada.
 - La tabla tiene anchos fijos por columna y se desplaza de lado en pantallas angostas, sin que ningún campo se encime.
-- Un mapa guardado por la versión 3.3 (D1110…) se reemplaza una sola vez por este; después los cambios se conservan.
 
 > **Resolución:** un registro entero de 16 bits con RAW 0–10 = 0–10 V solo entrega 1 V por cuenta. La comparación contra el generador tolera ±½ cuenta y el diagnóstico avisa cuando la resolución es gruesa. Para ver decimales, guarda el valor escalado en ISPSoft (×1000 o ×100) y ajusta RAW MAX.
 
@@ -186,7 +188,7 @@ En cada consulta, el motor de IA recibe junto con el comando un JSON con el esta
                            "raw": 4980, "writable": false, "resolution": 0.001, "linked_to": "v10" } ] } }
 ```
 
-El prompt también conoce las variables del programa (D7000–D7005, M0 Aux, M1 Arranque, M2 Paro). Con eso la IA puede:
+El prompt también conoce las variables del programa (D7000–D7005, M0 Aux, X0 Paro y X1 Arranque de solo lectura, M2 Paro_MODBUS). Con eso la IA puede:
 
 - **Responder y diagnosticar** (`intent: "answer"`): «¿Qué está leyendo el PLC?», «Hazme un diagnóstico». La respuesta se muestra y se lee en voz alta.
 - **Proponer ajustes al generador** (`set_output`, `run_routine`), que se validan igual que siempre.
@@ -197,7 +199,7 @@ Sin IA externa, el intérprete local también entiende:
 | Frase | Acción |
 |---|---|
 | «escribe 500 en D7010» · «write 500 to D7010» | Escritura de registro, si está marcado como escribible en el mapa (con confirmación) |
-| «activa M1» · «apaga M2» · «turn on M0» | Escritura de bobina (con confirmación) |
+| «activa M2» · «apaga M0» · «turn on M2» | Escritura de bobina (con confirmación). «activa X1» responde que es una entrada de solo lectura |
 | «diagnóstico» · «analiza» · «qué lee el PLC» · «diagnose» | Diagnóstico local: compara generador contra PLC y marca desviaciones mayores a ±½ cuenta + 2 % FS, resolución gruesa o lazo < 3.5 mA |
 
 ## Gemini Vision · revisión del cableado
