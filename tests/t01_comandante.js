@@ -1,0 +1,34 @@
+// Comandante de seguridad: estados, voz/texto, rutinas, PARO TOTAL y Reset (modo demo, intérprete local).
+const T = require('./_util');
+(async () => {
+  const b = await T.launch(), p = await T.page(b);
+  const st = () => p.evaluate(() => document.body.dataset.lab);
+  const vals = () => p.evaluate(() => [0, 1, 2].map(i => document.querySelector('#ch' + i + ' .num').textContent).join('/') + ' · ' + document.querySelector('#modNum').textContent);
+  const say = async t => { await p.fill('#aiText', t); await p.press('#aiText', 'Enter'); await p.waitForTimeout(600); };
+  T.check('arranca en PARO TOTAL (SAFE_STOP)', await st() === 'SAFE_STOP', await st());
+  await p.click('#btnDemo'); await p.click('#labRearm'); await p.waitForTimeout(200);
+  T.check('Rearmar → LISTO (IDLE)', await st() === 'IDLE', await st());
+  await say('pon 12 miliamperios'); const c1 = await T.txt(p, '#aiConfirm');
+  T.check('«pon 12 miliamperios» se valida y pide confirmar', /VALIDADO/.test(c1) && await p.isVisible('#cfOk'), c1);
+  await p.click('#cfOk'); await p.waitForTimeout(1500);
+  T.check('al confirmar, el lazo va a ≈12 mA', /12\.\d+/.test(await vals()), await vals());
+  await say('Pon 9 volts en la salida de 0 a 5 V'); const c2 = await T.txt(p, '#aiConfirm');
+  T.check('9 V en la salida 0–5 V se BLOQUEA (E_OUT_OF_RANGE)', /BLOQUEADO/.test(c2) && /E_OUT_OF_RANGE/.test(c2), c2);
+  await say('haz una rutina de 1 a 4 volts con saltos de 1 volt cada 1 segundo en la salida de 0 a 5 V');
+  const c3 = await T.txt(p, '#aiConfirm');
+  T.check('rutina dictada se valida', /VALIDADO/.test(c3) && /run_routine/.test(c3), c3);
+  await p.click('#cfOk'); await p.waitForTimeout(1600);
+  T.check('rutina en curso → EJECUTANDO', await st() === 'RUNNING', await st());
+  await p.click('#labReset'); await p.waitForTimeout(900);
+  T.check('Reset: salidas al mínimo sin latch', await st() === 'IDLE', await st() + ' · ' + await vals());
+  await p.evaluate(() => document.querySelector('#ch0 .chip[data-v="5"]')?.click()); await p.waitForTimeout(400);
+  await p.click('#estop'); await p.waitForTimeout(900);
+  T.check('PARO TOTAL: latch activo', await st() === 'SAFE_STOP', await st());
+  T.check('PARO TOTAL envía STOP y R2=0 (todo a 0 V)', /R2=0/.test(await p.evaluate(() => [...document.querySelectorAll('#log .tx')].slice(-4).map(e => e.textContent).join(' '))));
+  await say('pon 3 volts'); const c4 = await T.txt(p, '#aiConfirm');
+  T.check('en PARO TOTAL no se puede confirmar ningún comando', !(await p.isVisible('#cfOk')) || await p.isDisabled('#cfOk'), c4);
+  await p.click('#langSw button[data-l="en"]'); await p.waitForTimeout(300);
+  T.check('interfaz en inglés', /TOTAL STOP/i.test(await T.txt(p, '#labStateTxt')), await T.txt(p, '#labStateTxt'));
+  T.check('sin errores de JavaScript', !p.errors.length, p.errors.join(' | '));
+  await b.close(); T.done();
+})();

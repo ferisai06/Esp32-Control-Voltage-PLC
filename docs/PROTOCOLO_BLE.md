@@ -62,6 +62,22 @@ Ejemplo con la calibración ideal (`m = 3.2`, `c = 4`): 12 mA → 2.5 V → `S3=
 
 `GET` responde con `FW`, luego `V`, `E`, `C` y `X` de cada canal, y al final `M`, `D` y `K`.
 
+## Pasarela Modbus (opcional)
+
+Con [`firmware/modbus_gw.py`](../firmware/README.md) la ESP32 también hace de maestro Modbus hacia el PLC por RS-485. La app usa estas líneas cuando el transporte del PLC es **Vía ESP32**:
+
+| App → ESP32 | Respuesta | Uso |
+|---|---|---|
+| `MBR,<fc>,<addr>,<qty>` | `MBV,<fc>,<addr>,<v1>;<v2>;…` | Leer: `fc` 1 bobinas, 2 entradas, 3 registros (enteros con signo de 16 bits) |
+| `MBW,<fc>,<addr>,<valor>` | `MBK,<fc>,<addr>` | Escribir: `fc` 5 bobina (0/1), 6 registro |
+| cualquiera | `MBE,<fc>,<addr>,<código>` | Error: `TIMEOUT`, `LRC`, `CRC`, `EXC<n>` (excepción Modbus), `ARG`, `IO` |
+
+Ejemplo con el mapa por defecto: `MBR,3,39771,3` lee D7003–D7005 y `MBR,1,2048,3` lee M0–M2. Las direcciones son las Modbus de Delta (ver [PLC_MODBUS.md](PLC_MODBUS.md#direccionamiento-modbus-del-dvp)).
+
+- Las respuestas `MBV/MBK/MBE` se atienden aparte y no pasan por el manejo normal de líneas.
+- Si el firmware no tiene la pasarela y responde `ERR`, la app lo informa como *falta modbus_gw.py* y **no** dispara PARO TOTAL.
+- El modo demo responde a `MBR/MBW` con el PLC simulado, así que la ruta *Vía ESP32* se puede probar sin hardware.
+
 ## Ejemplo de sesión
 
 ```

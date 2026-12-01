@@ -102,8 +102,8 @@ Ejemplo: *«Simula 3.5 bar en un sensor de 0 a 10 bar»* en la salida 0–10 V �
 | Patrón | **Subida lineal**, **Ida y vuelta** (histéresis: sube y regresa escalón por escalón) o **5 puntos** (0-25-50-75-100 % de la salida) |
 | Repetición | Ciclo único o bucle continuo |
 
-- **Antes de ejecutar** muestra la cantidad de pasos, la duración y una minigráfica de los escalones. Cualquier error del validador bloquea el botón y muestra el código.
-- **Durante la ejecución** muestra una barra de progreso (`Paso 3 de 9 · 4.00 V · siguiente salto en 1.4 s`) y deja pausar, reanudar, hacer **Reset** o **PARO TOTAL**.
+- **Antes de ejecutar** muestra una gráfica de los escalones con ejes en unidades y segundos, tarjetas de pasos, duración, recorrido y salida, y un chip por valor. Al pasar el cursor por la gráfica o un chip aparece el paso, su valor, su % de la salida y su intervalo de tiempo. Cualquier error del validador bloquea el botón y muestra el código.
+- **Durante la ejecución** una línea de progreso avanza sobre la gráfica (lo pendiente queda tenue), el chip del paso actual se resalta y una barra indica `Paso 3 de 9 · 4.00 V · siguiente salto en 1.4 s`. Se puede pausar, reanudar, hacer **Reset** o **PARO TOTAL**.
 - **En el visor 3D** la etapa activa (LM324 o transmisor) se resalta en azul, con una etiqueta flotante del paso actual.
 - **Por voz, eligiendo la salida:** *«Haz una rutina de 1 a 4 volts con saltos de 1 volt cada 2 segundos en la salida de 0 a 5 V»*, *«rutina de ida y vuelta de 4 a 20 miliamperios de 4 en 4 cada 3 segundos»* (salida de corriente) o *«Run a step routine from 3 to 7 volts in 0.5 V steps every 2 seconds on the 0 to 10 V output»*. La app cambia a esa salida, llena el formulario y pide confirmación.
 
@@ -128,7 +128,7 @@ Esquema de respuesta:
   "sensor_min": 0, "sensor_max": 10, "sensor_unit": "bar",
   "profile_hint": "0-10V | 0-5V | 0.5-4.5V | 4-20mA",
   "routine": { "start": 3, "end": 7, "step": 0.5, "dwell_s": 2, "pattern": "ramp_up | up_down | five_point", "loop": false, "unit": "V" },
-  "plc": { "area": "D | M", "index": 1116, "value": 5 },
+  "plc": { "area": "D | M", "index": 1, "value": 1 },
   "answer": "Respuesta o diagnóstico para leer en voz alta",
   "rationale": "Frase corta en el idioma de la interfaz"
 }
@@ -153,6 +153,10 @@ Dibuja los últimos 60 s de la salida activa:
 - **objetivo**: escalones en cobre punteado;
 - **banda permitida de la salida**: verde;
 - **momentos de PARO TOTAL**: marcas rojas.
+
+Al pasar el cursor aparece una cruz con el valor de la señal, el objetivo, la diferencia, el % de la salida y el estado (LISTO, EJECUTANDO, PARO TOTAL) en ese instante.
+
+La misma lógica de tooltip se usa en la gráfica del PLC (un carril por señal) y en la vista de la rutina; ver [PLC_MODBUS.md](PLC_MODBUS.md#lecturas-y-gráfica-en-vivo).
 
 ## Bitácora de auditoría
 

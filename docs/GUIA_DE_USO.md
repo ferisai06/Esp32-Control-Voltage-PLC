@@ -45,10 +45,15 @@ Ejemplos: *«Simula 3.5 bar en un sensor de 0 a 10 bar»*, *«Pon 12 miliamperio
 
 ## PLC Delta por Modbus
 
-- **Laptop:** en la tarjeta **PLC Delta DVP-20SX2** elige **USB / serie**, pulsa **Conectar PLC** y escoge el puerto COM del PLC (Chrome o Edge; cierra antes ISPSoft o LabVIEW).
+<img src="img/plc_modbus.jpg" alt="Tarjeta del PLC con lecturas, bobinas y gráfica por carriles" width="520">
+
+- **Laptop:** pon ISPSoft en **Offline** (o ciérralo). En la tarjeta **PLC Delta DVP-20SX2** elige **USB / serie**, pulsa **Conectar PLC** y escoge el puerto del PLC (por ejemplo *USB-SERIAL CH340*) en la ventana de Edge.
+- **¿No responde?** Usa **Detectar parámetros**: prueba velocidades, ASCII/RTU y formatos, y se conecta con el que responda. Con el PLC del autor encuentra **RTU 9600 8E1**.
 - **Celular:** elige **Vía ESP32** con la ESP32 conectada; necesita el módulo RS-485 y `firmware/modbus_gw.py`.
 - **Sin PLC:** **PLC simulado** lee las salidas del generador como lo haría el programa de ISPSoft.
-- Cada registro muestra valor, crudo y error contra el generador. Para escribir, usa el campo **Escribir** o el interruptor (requiere estar fuera de PARO TOTAL).
+- Cada registro muestra valor, crudo y error contra el generador. Si un valor queda fuera de escala, la fila ofrece **Escala ×1000** (o la potencia de 10 que corresponda).
+- **Gráfica:** un carril por señal; pasa el cursor (o toca) para ver todos los valores en ese instante. **30 s / 1 min / 5 min**, **Pausar** y **CSV** están arriba de la gráfica.
+- **Escribir:** usa el interruptor de la bobina o el campo **Escribir** (requiere estar fuera de PARO TOTAL).
 - Por voz: *«Activa M1»* (Arranque), *«Apaga M2»*, *«Hazme un diagnóstico»*.
 - **Foto:** el botón de cámara manda una foto del tablero a Gemini para revisar el cableado.
 
@@ -58,10 +63,12 @@ Detalle completo en [PLC_MODBUS.md](PLC_MODBUS.md).
 
 1. Elige la salida y escribe el valor inicial, el final, el salto y el tiempo entre saltos (en sus unidades). También puedes dictarla por voz.
 2. Elige el patrón (**Subida lineal**, **Ida y vuelta** o **5 puntos**) y la repetición (**Ciclo único** o **Bucle**).
-3. Revisa la vista previa (pasos, duración y minigráfica). Si algo excede la salida, aparece el error y no se puede ejecutar.
-4. En LISTO, pulsa **Ejecutar rutina**. Durante la rutina puedes **Pausar / Reanudar**, **Reset** (mínimos) o **PARO**.
+3. Revisa la vista previa: gráfica con ejes en volts o mA y en segundos, tarjetas de **pasos, duración, recorrido y salida**, y un chip por cada valor. Pasa el cursor sobre la gráfica o un chip para ver el paso, su valor, su % y su intervalo de tiempo. Si algo excede la salida, aparece el error y no se puede ejecutar.
+4. En LISTO, pulsa **Ejecutar rutina**. Una línea de progreso avanza sobre la gráfica, el chip del paso actual se resalta y los terminados se atenúan. Puedes **Pausar / Reanudar**, **Reset** (mínimos) o **PARO**.
 
-La **gráfica en vivo** muestra la señal, el objetivo y la banda de la salida, y la **bitácora de auditoría** registra cada paso (exportable a CSV).
+<img src="img/rutinas.jpg" alt="Rutina en ejecución con línea de progreso, tooltip del paso, tarjetas de resumen y chips de pasos" width="520">
+
+La **gráfica en vivo** muestra la señal, el objetivo y la banda de la salida; al pasar el cursor da el valor, el objetivo, el % y el estado en ese instante. La **bitácora de auditoría** registra cada paso (exportable a CSV).
 
 ## Controlar las salidas de voltaje
 
@@ -93,7 +100,7 @@ La corriente se fija moviendo AO3, así que **AO3 y el 4–20 mA cambian juntos*
 
 ## Seguridad
 
-- **PARO** (botón rojo): AO1 0 V · AO2 0.5 V · AO3 0 V (lazo ≈ 4 mA).
+- **PARO TOTAL** (botón rojo, <kbd>Espacio</kbd> o <kbd>Esc</kbd>): AO1, AO2 y AO3 en 0 V (el lazo queda en ≈ 4 mA) y bloquea hasta Rearmar. **Reset** lleva cada salida a su mínimo (AO2 0.5 V) sin bloquear.
 - **Al desconectarse**: *Estado seguro* o *Mantener valor*. Se guarda en la ESP32.
 - **Espera antes del estado seguro**: inmediato, 2, 5, 10 o 30 s, para tolerar cortes breves.
 - **Mantener la pantalla encendida**: usa Screen Wake Lock para que Android no suspenda el Bluetooth.

@@ -1,5 +1,22 @@
 # Historial de cambios
 
+## [3.4.1] · 2026-12-01
+
+### Agregado
+- **Código fuente en el repositorio** (`src/`) y scripts de compilación (`tools/build/build.sh`): `index.html` se genera de forma reproducible, idéntico al publicado.
+- **Pruebas automáticas** (`tests/`): 8 pruebas en navegador con 94 comprobaciones y un puerto Web Serial simulado con un PLC Delta falso (ASCII/RTU), más la prueba del firmware en Python. `tests/run_all.sh` las corre todas.
+- `tools/docs_capturas.js` para regenerar las capturas de la documentación.
+- Documentos nuevos: `docs/PRUEBAS.md` (cobertura, resultados y validación con hardware real) y `docs/DESARROLLO.md` (código fuente, compilación y flujo de trabajo).
+
+### Cambiado
+- Documentación actualizada con todo lo de la serie 3.3–3.4:
+  - README completo;
+  - `PLC_MODBUS.md` reorganizado con la configuración comprobada (RTU 9600 8E1 por CH340), detección de parámetros, tiempos de espera, gráficas y robustez de la conexión;
+  - conexión física con el PLC en `HARDWARE.md`;
+  - pasarela Modbus en `PROTOCOLO_BLE.md`;
+  - rutinas y tooltips en la guía y en el comandante.
+- Capturas nuevas: app en oscuro, claro e inglés, tarjeta del PLC, mapa de registros, rutinas y señal en vivo.
+
 ## [3.4] · 2026-12-01
 
 ### Agregado

@@ -32,6 +32,14 @@ Por defecto usa el de fábrica de Delta, el mismo del VI de LabVIEW: **Modbus AS
 gw = modbus_gw.Gateway(mode='rtu', baud=19200, fmt='8N1')   # misma notación que «Formato» en la app
 ```
 
+Con el PLC del autor, *Detectar parámetros* encontró **RTU 9600 8E1, estación 1** en el puerto conectado por USB. Si el COM2 (RS-485) tiene la misma configuración:
+
+```python
+gw = modbus_gw.Gateway(mode='rtu', baud=9600, fmt='8E1')
+```
+
+Pruebas sin hardware: `python3 tests/test_modbus_gw.py` simula el UART y comprueba tramas, respuestas y formatos ([PRUEBAS.md](../docs/PRUEBAS.md)).
+
 ## Integración con `plc_ble.py`
 
 1. Copia `modbus_gw.py` a la ESP32 junto a `plc_ble.py` (Thonny o `mpremote cp`).

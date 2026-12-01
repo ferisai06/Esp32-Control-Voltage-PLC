@@ -102,8 +102,19 @@ La capa gratuita de Google AI Studio basta para la app: en la lista de claves de
 
 En el uso normal, cualquiera de estos errores hace que la app use el intérprete local para ese comando, así que la demo sigue funcionando.
 
+## Qué recibe cada motor
+
+| Dato | Local | OpenRouter | Ollama | Gemini |
+|---|---|---|---|---|
+| Texto del comando | ✓ | ✓ | ✓ | ✓ |
+| Telemetría en vivo (generador + lecturas del PLC, en JSON) | — (usa los mismos datos para su diagnóstico) | ✓ | ✓ | ✓ |
+| Foto del tablero (Gemini Vision) | — | — | — | ✓ |
+
+La telemetría permite pedir diagnósticos («¿qué está leyendo el PLC?») y que el motor proponga ajustes al generador o escrituras al PLC (`plc_write`). Esas propuestas pasan por el mismo validador y la misma confirmación que un comando normal. Detalle en [PLC_MODBUS.md](PLC_MODBUS.md#voz-e-ia-con-telemetría).
+
 ## Seguridad y privacidad
 
 - **Las keys se guardan solo en el navegador** donde se escriben (localStorage), nunca en el repositorio. Quien comparta la computadora o el navegador podría verlas: usa keys con límite de gasto.
 - **Para publicar la app con una key propia integrada**, lo correcto es un pequeño intermediario (por ejemplo, un Cloudflare Worker) que guarde la key en el servidor. Para uso personal o en clase, cada quien pone su key.
-- **Ninguna respuesta de un motor se ejecuta sin pasar por el validador y la confirmación humana**, excepto `stop`, que siempre lleva a SAFE_STOP.
+- **Ninguna respuesta de un motor se ejecuta sin pasar por el validador y la confirmación humana**, excepto `stop` (PARO TOTAL) y `reset` (salidas al mínimo), que solo llevan a un estado más seguro.
+- La foto de Gemini Vision solo se envía al tocar enviar y no se guarda.

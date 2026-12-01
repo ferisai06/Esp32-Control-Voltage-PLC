@@ -66,6 +66,21 @@ Relación ideal: `I = 3.2 · V + 4` (0 V → 4 mA, 5 V → 20 mA). La relación 
 
 **PARO TOTAL** (app): AO1, AO2 y AO3 en 0 V; el lazo queda en su mínimo ≈ 4 mA. **Reset**: cada salida a su mínimo (AO2 0.5 V). La columna *Estado seguro* es la que aplica el firmware al desconectarse.
 
+### Conexión con el PLC Delta DVP-20SX2
+
+Así se prueba con el programa `SenalesModbusNTC` de ISPSoft, que convierte las entradas analógicas y las deja en registros D que la app lee por Modbus:
+
+| Salida del generador | Entrada del PLC | Registro crudo | Registro escalado |
+|---|---|---|---|
+| AO1 0–10 V (J1) | CH0 en voltaje: `V0+` y `VI0-` | D7000 `AD_CH0` | D7004 `voltaje1` |
+| AO2 0.5–4.5 V (J2) | CH1 en voltaje: `V1+` y `VI1-` | D7001 `AD_CH1` | D7005 `voltaje2` |
+| Lazo 4–20 mA (clema) | CH3 en corriente: `I3+` y `VI3-`, con **puente `V3+` ↔ `I3+`** | D7002 `AD_CH3` | D7003 `amp4_20` |
+
+- La tierra del generador (GND de J1/J2) debe compartir la referencia con el común analógico del PLC (`VI-`); si no, la lectura flota.
+- El modo de cada canal (voltaje o corriente) debe coincidir con lo configurado en el programa.
+- La comunicación con la laptop va por un cable USB-serie (CH340) al puerto del PLC, en **Modbus RTU 9600 8E1, estación 1**. Ver [PLC_MODBUS.md](PLC_MODBUS.md).
+- Gemini Vision revisa estas reglas en una foto del tablero.
+
 En AO2 se consideran **falla baja** los valores < 0.5 V (cable roto) y **falla alta** los valores > 4.5 V (corto a Vcc), igual que en un transmisor ratiométrico real. En el lazo 4–20 mA se marca falla por debajo de 3.8 mA y por encima de 20.5 mA.
 
 ## Voltaje máximo por canal (VMAX)

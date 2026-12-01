@@ -1,0 +1,103 @@
+    <section class="card lab" id="labCard">
+      <div class="sec-head"><h2>Comandante de seguridad</h2><span class="sub">Salida activa · máquina de estados con latch</span></div>
+      <div class="lab-state" id="labState" data-s="SAFE_STOP">
+        <div class="ls-top">
+          <div class="ls-badge"><i></i><b id="labStateTxt">PARO TOTAL</b></div>
+          <div class="ls-actions">
+            <button class="btn sm warnb ls-rearm" id="labRearm" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></svg><span>Rearmar</span></button>
+            <button class="btn sm" id="labReset" type="button" title="Salidas a su mínimo: AO1 0 V · AO2 0.5 V · AO3 0 V (lazo ≈ 4 mA)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg><span>Reset (mínimos)</span></button>
+          </div>
+        </div>
+        <p class="ls-msg" id="labStateMsg"></p>
+        <div class="lab-flow" id="labFlow"><span data-s="SAFE_STOP">SAFE_STOP</span><em>→</em><span data-s="IDLE">IDLE</span><em>⇄</em><span data-s="RUNNING">RUNNING</span></div>
+      </div>
+      <div class="set-row lab-prof">
+        <div><b>Salida activa</b><small id="labProfInfo"></small></div>
+        <div class="seg" id="labProf"></div>
+      </div>
+      <p class="lab-keys"><b>PARO</b>, <kbd>Espacio</kbd> o <kbd>Esc</kbd> = todo a 0 V al instante · <b>Reset</b> = salidas a su mínimo</p>
+    </section>
+
+    <section class="card ai" id="aiCard">
+      <div class="sec-head"><h2>Comandante por voz + IA</h2><span class="sub" id="aiEngine"></span></div>
+      <div class="ai-input">
+        <button class="mic" id="aiMic" type="button" aria-label="Hablar un comando"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+        <button class="mic cam" id="aiCam" type="button" aria-label="Tomar foto del tablero" title="Foto del tablero o del PLC (Gemini Vision)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
+        <input id="aiCamIn" type="file" accept="image/*" capture="environment" hidden>
+        <input id="aiText" type="text" autocomplete="off" enterkeyhint="send" placeholder="Escribe o di un comando…" aria-label="Comando">
+        <button class="btn sm primary" id="aiSend" type="button">Interpretar</button>
+        <button class="btn sm ghost icon tts" id="aiTts" type="button" aria-label="Lectura por voz" title="Lectura por voz (TTS)"><svg class="i-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg><svg class="i-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4zM17 9l5 6M22 9l-5 6"/></svg></button>
+      </div>
+      <div class="ai-photo" id="aiPhoto" hidden data-noi18n></div>
+      <div class="ai-live" id="aiLive"></div>
+      <div class="chips ai-presets" id="aiPresets"><span class="ai-pl">Demo</span>
+        <button class="chip" type="button" data-p="1">3.5 bar · sensor 0–10 bar</button>
+        <button class="chip" type="button" data-p="2">Rutina 3–7 V cada 2 s · salida 0–10 V</button>
+        <button class="chip" type="button" data-p="3">Bloqueo: 9 V en la salida 0–5 V</button>
+      </div>
+      <div class="ai-confirm" id="aiConfirm" hidden></div>
+      <p class="ai-note">La IA solo interpreta. El código convierte a enteros (mV / µA), valida contra la salida elegida y te pide confirmar. «Paro» y «reset» actúan al instante.</p>
+    </section>
+
+    <section class="card rt" id="rtCard">
+      <div class="sec-head"><h2>Rutinas programables</h2><span class="sub" id="rtUnitInfo"></span></div>
+      <div class="rt-grid">
+        <label><span>Inicial</span><div class="rt-in"><input id="rtStart" type="text" inputmode="decimal" autocomplete="off"><em class="rt-u">V</em></div></label>
+        <label><span>Final</span><div class="rt-in"><input id="rtEnd" type="text" inputmode="decimal" autocomplete="off"><em class="rt-u">V</em></div></label>
+        <label><span>Salto</span><div class="rt-in"><input id="rtStep" type="text" inputmode="decimal" autocomplete="off"><em class="rt-u">V</em></div></label>
+        <label><span>Tiempo entre saltos</span><div class="rt-in"><input id="rtDwell" type="text" inputmode="decimal" autocomplete="off"><em>s</em></div></label>
+      </div>
+      <div class="rt-opts">
+        <div class="seg" id="rtPattern"><button type="button" data-p="ramp_up">Subida lineal</button><button type="button" data-p="up_down">Ida y vuelta</button><button type="button" data-p="five_point">5 puntos 0–100 %</button></div>
+        <div class="seg" id="rtLoop"><button type="button" data-l="0">Ciclo único</button><button type="button" data-l="1">Bucle</button></div>
+      </div>
+      <div class="rt-preview"><canvas id="rtMini"></canvas><div class="rt-sum" id="rtSummary" data-noi18n></div></div>
+      <div class="rt-err" id="rtErr" hidden></div>
+      <div class="rt-actions">
+        <button class="btn sm primary" id="rtRun" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 5v14l11-7z" stroke-linejoin="round"/></svg><span>Ejecutar rutina</span></button>
+        <button class="btn sm" id="rtPause" type="button" disabled>Pausar</button>
+        <button class="btn sm warnb" id="rtStop" type="button">Reset</button>
+      </div>
+      <div class="rt-prog" id="rtProg" hidden><div class="rt-bar"><i></i></div><span id="rtProgTxt"></span></div>
+    </section>
+
+    <section class="card live" id="liveCard">
+      <div class="sec-head"><h2>Señal en vivo</h2><span class="sub" id="liveSub"></span></div>
+      <div class="live-read"><span class="live-v"><b id="liveVal">0.00</b><em id="liveUnit">V</em></span><span class="live-p" id="livePct">0 %</span>
+        <span class="live-leg"><i class="lg-s"></i>Señal <i class="lg-t"></i>Objetivo <i class="lg-b"></i>Perfil</span></div>
+      <canvas id="liveChart"></canvas>
+    </section>
+
+    <section class="card plc" id="plcCard">
+      <div class="sec-head"><h2>PLC Delta DVP-20SX2 · Modbus</h2><span class="plcchip" id="plcChip" data-s="off" data-noi18n><i></i><span>Desconectado</span></span></div>
+      <div class="plc-top" data-noi18n>
+        <div class="seg" id="plcTx"><button type="button" data-t="serial">USB / serie</button><button type="button" data-t="esp32">Vía ESP32</button><button type="button" data-t="sim">PLC simulado</button></div>
+        <div class="plc-btns"><button class="btn sm" id="plcScan" type="button" hidden>Detectar parámetros</button>
+        <button class="btn sm primary" id="plcConn" type="button">Conectar PLC</button></div>
+      </div>
+      <p class="plc-hint" id="plcTxHint" data-noi18n></p>
+      <details class="plc-cfg"><summary>Parámetros de comunicación</summary>
+        <div class="plc-cfg-grid">
+          <label><span>Modo</span><select id="plcMode"><option value="ascii">Modbus ASCII</option><option value="rtu">Modbus RTU</option></select></label>
+          <label><span>Baudios</span><select id="plcBaud"><option>9600</option><option>19200</option><option>38400</option><option>57600</option><option>115200</option></select></label>
+          <label><span>Formato</span><select id="plcFmt"><option>7E1</option><option>7O1</option><option>8E1</option><option>8O1</option><option>8N1</option><option>8N2</option></select></label>
+          <label><span>Estación</span><input id="plcUnit" type="number" min="1" max="247"></label>
+          <label><span>Lectura cada (ms)</span><input id="plcPoll" type="number" min="200" step="100"></label>
+        </div>
+        <small class="plc-note">Fábrica Delta: ASCII · 9600 · 7E1 · estación 1 (como el VI de LabVIEW). Si en ISPSoft cambiaste el puerto, usa esos valores.</small>
+      </details>
+      <div class="plc-rows" id="plcRows" data-noi18n></div>
+      <div class="viz-bar" id="plcVizBar" data-noi18n>
+        <div class="seg" id="plcWin"><button type="button" data-w="30">30 s</button><button type="button" data-w="60">1 min</button><button type="button" data-w="300">5 min</button></div>
+        <button class="btn sm ghost" id="plcPause" type="button">Pausar</button>
+        <button class="btn sm ghost" id="plcCsv" type="button">CSV</button>
+        <span class="viz-leg" id="plcLeg" tabindex="0"><i class="lk-s"></i><span id="plcLegS">PLC</span><i class="lk-g"></i><span id="plcLegG">Generador</span></span>
+      </div>
+      <canvas id="plcChart"></canvas>
+      <p class="plc-info" id="plcInfo" data-noi18n></p>
+      <details class="plc-mapbox"><summary>Mapa de registros (D · M · X · Y)</summary>
+        <p class="plc-note">D0–D4095 → Modbus 4096 + n (0x1000) · D4096–D9999 → 36864 + (n − 4096) (0x9000) · M0–M1535 → 2048 + n (0x0800) · M1536+ → 45056 + (n − 1536) (0xB000) · X/Y en octal → 1024 / 1280 + n. El escalado convierte el valor del registro a unidades de ingeniería. Por defecto: variables del programa de ISPSoft (D7004 voltaje1, D7005 voltaje2, D7003 amp4_20, ya escaladas; D7000–D7002 son AD_CH0, AD_CH1 y AD_CH3 crudos) y M0 Aux, M1 Arranque, M2 Paro.</p>
+        <div class="plc-map-wrap" id="plcMap" data-noi18n></div>
+        <div class="cal-foot"><button class="btn sm" id="plcAdd" type="button">+ Registro</button><button class="btn sm" id="plcExport" type="button">Exportar JSON</button><label class="btn sm">Importar JSON<input id="plcImport" type="file" accept="application/json" hidden></label><button class="btn sm ghost warnb" id="plcReset" type="button">Restaurar</button></div>
+      </details>
+    </section>
