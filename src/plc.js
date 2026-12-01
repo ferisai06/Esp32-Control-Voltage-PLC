@@ -13,21 +13,31 @@ const PLC_BASE = { D: 0x1000, M: 0x0800, X: 0x0400, Y: 0x0500 };
 //   D7000 AD_CH0 crudo · D7001 AD_CH1 crudo · D7002 AD_CH3 crudo
 //   D7003 amp4_20 (mA) · D7004 voltaje1 (V) · D7005 voltaje2 (V)
 //   M0 Aux · X0 Paro (entrada física) · X1 Arranque (entrada física) · M2 Paro_MODBUS (paro por Modbus)
-const PLC_MAP_VER = 3;
+const PLC_MAP_VER = 4;
+// NTC en divisor de voltaje: NTC a GND y resistencia fija a Vs (o al revés). Ecuación Beta.
+const NTC_DEF = { vs: 5, rfix: 10000, r0: 10000, beta: 3950, t0: 25, pos: 'low' };
+const NTC_ROW = { key: 'ntc', name: 'Temperatura NTC', area: 'D', index: 1112, rmin: 0, rmax: 2000, emin: 0, emax: 10, unit: '°C', write: false, link: '', conv: 'ntc', ntc: { ...NTC_DEF }, tmin: 0, tmax: 60 };
 const PLC_DEF_MAP = [
-  { key: 'v1', name: 'Voltaje 1 · CH0', area: 'D', index: 7004, rmin: 0, rmax: 10, emin: 0, emax: 10, unit: 'V', write: false, link: 'v10' },
-  { key: 'v2', name: 'Voltaje 2 · CH1', area: 'D', index: 7005, rmin: 0, rmax: 10, emin: 0, emax: 10, unit: 'V', write: false, link: 'v45' },
+  // voltaje1 / voltaje2 llegan en mV (el VI de LabVIEW los graficaba como «Voltaje 1 (mV)» 0–10000): RAW 0–10000 = 0–10 V
+  { key: 'v1', name: 'Voltaje 1 · CH0', area: 'D', index: 7004, rmin: 0, rmax: 10000, emin: 0, emax: 10, unit: 'V', write: false, link: 'v10' },
+  { key: 'v2', name: 'Voltaje 2 · CH1', area: 'D', index: 7005, rmin: 0, rmax: 10000, emin: 0, emax: 10, unit: 'V', write: false, link: 'v45' },
   { key: 'ma', name: 'Corriente 4-20 mA', area: 'D', index: 7003, rmin: 4, rmax: 20, emin: 4, emax: 20, unit: 'mA', write: false, link: 'ma' },
   { key: 'm0', name: 'Aux', area: 'M', index: 0, write: true, link: '' },
   { key: 'x1', name: 'Arranque', area: 'X', index: 1, write: false, link: '' },
   { key: 'x0', name: 'Paro', area: 'X', index: 0, write: false, link: '' },
   { key: 'm2', name: 'Paro_MODBUS', area: 'M', index: 2, write: true, link: '' },
+  NTC_ROW,
 ];
 // Mapa inicial: el guardado si es de esta versión. Si es de la versión 2 (M1 Arranque / M2 Paro), se cambia al
 // programa actual, pero se conservan las escalas que el usuario ya ajustó en D7003–D7005 (p. ej. «Escala ×1000»).
 function plcInitMap() {
   const saved = store.get('plc_map', null), ver = store.get('plc_map_v', 1);
   if (saved && ver === PLC_MAP_VER) return saved;
+  if (saved && ver === 3) {                                       // v3 → v4: se agrega la fila del NTC, sin tocar lo demás
+    const map = saved.slice(); if (!map.some(e => e.conv === 'ntc')) map.push(JSON.parse(JSON.stringify(NTC_ROW)));
+    map.forEach(e => { if ((e.key === 'v1' || e.key === 'v2') && e.area === 'D' && +e.rmax === 10 && +e.emax === 10) e.rmax = 10000; });   // mV
+    store.set('plc_map', map); store.set('plc_map_v', PLC_MAP_VER); return map;
+  }
   const map = JSON.parse(JSON.stringify(PLC_DEF_MAP));
   if (saved && ver === 2) map.forEach(e => {
     const o = saved.find(x => x.key === e.key && x.area === e.area && +x.index === +e.index);
@@ -40,6 +50,7 @@ const PLC = {
   cfg: Object.assign({ transport: 'sim', mode: 'ascii', baud: 9600, fmt: '7E1', unit: 1, poll: 500 }, store.get('plc_cfg', {})),
   map: plcInitMap(),
   st: 'off', err: '', vals: {}, hist: [], lastOk: 0, ok: 0, fail: 0, timer: null, busy: false,
+  edges: {}, ftimer: null, fbusy: false, qn: 0,
 };
 // Delta DVP-20SX2: D0–D4095 → 0x1000 + n · D4096–D9999 → 0x9000 + (n − 4096)
 //                  M0–M1535 → 0x0800 + n · M1536–M4095 → 0xB000 + (n − 1536)
@@ -62,7 +73,22 @@ const plcFromAddr = (area, addr) => {
 const plcRes = e => Math.abs((e.emax - e.emin) / ((e.rmax - e.rmin) || 1));
 const plcName = e => `${e.area}${e.index}`;
 const isCoil = e => e.area === 'M' || e.area === 'Y' || e.area === 'X';
-const plcEng = (e, raw) => (isCoil(e) ? raw : e.emin + (raw - e.rmin) * (e.emax - e.emin) / ((e.rmax - e.rmin) || 1));
+const plcLin = (e, raw) => e.emin + (raw - e.rmin) * (e.emax - e.emin) / ((e.rmax - e.rmin) || 1);
+const isNtc = e => e && e.conv === 'ntc';
+// volts del divisor → resistencia del NTC → °C (Beta). NaN si el voltaje no es físico (cable abierto o en corto).
+function ntcTemp(e, v) {
+  const n = Object.assign({}, NTC_DEF, e.ntc || {});
+  if (!(v > 0.001 && v < n.vs - 0.001)) return NaN;
+  const r = n.pos === 'high' ? n.rfix * (n.vs - v) / v : n.rfix * v / (n.vs - v);
+  return 1 / (1 / (n.t0 + 273.15) + Math.log(r / n.r0) / n.beta) - 273.15;
+}
+function ntcVolts(e, tC) {                                       // inversa (la usa el PLC simulado)
+  const n = Object.assign({}, NTC_DEF, e.ntc || {}), r = n.r0 * Math.exp(n.beta * (1 / (tC + 273.15) - 1 / (n.t0 + 273.15)));
+  return n.pos === 'high' ? n.vs * n.rfix / (r + n.rfix) : n.vs * r / (r + n.rfix);
+}
+const plcEng = (e, raw) => (isCoil(e) ? raw : isNtc(e) ? ntcTemp(e, plcLin(e, raw)) : plcLin(e, raw));
+const plcRange = e => (isNtc(e) ? [e.tmin ?? 0, e.tmax ?? 60] : [Math.min(e.emin, e.emax), Math.max(e.emin, e.emax)]);
+const plcUnit = e => (isNtc(e) ? '°C' : e.unit || '');
 const plcRaw = (e, eng) => Math.round(e.rmin + (eng - e.emin) * (e.rmax - e.rmin) / ((e.emax - e.emin) || 1));
 const plcOn = () => PLC.st === 'on';
 
@@ -265,15 +291,19 @@ function plcOnLine(l) {                                          // respuestas d
 /* ---------- PLC virtual (DVP-20SX2 simulado) ---------- */
 const VPLC = { D: new Int16Array(10000), M: new Uint8Array(4096), X: new Uint8Array(256), t0: performance.now() };
 function vplcTick() {                                            // replica el programa de ISPSoft
-  const out = i => (S.mode === 'demo' && vfw.on ? vfw.out[i] : S.ch[i].out);
+  // en modo demo el PLC "mide" la salida real de la ESP32 virtual (con su error de ganancia y desfase), como un multímetro
+  const out = i => (S.mode === 'demo' ? sim.measure(i) : S.ch[i].out);
   const noise = k => Math.round((Math.random() - 0.5) * k);
-  const ma = linkUp() ? modMA(out(2)) : 0;
+  const ma = linkUp() ? (S.mode === 'demo' ? sim.measureMA() : modMA(out(2))) : 0;
   VPLC.D[7000] = clamp(Math.round(out(0) / 10 * 2000) + noise(3), -2000, 2000);  // AD_CH0 crudo (±10 V = ±2000)
   VPLC.D[7001] = clamp(Math.round(out(1) / 10 * 2000) + noise(3), -2000, 2000);  // AD_CH1 crudo
   VPLC.D[7002] = clamp(Math.round(ma / 20 * 1000) + noise(2), -1000, 1000);      // AD_CH3 crudo (±20 mA = ±1000)
-  VPLC.D[7004] = Math.round(VPLC.D[7000] * 10 / 2000);                            // voltaje1 (V)
-  VPLC.D[7005] = Math.round(VPLC.D[7001] * 10 / 2000);                            // voltaje2 (V)
+  VPLC.D[7004] = clamp(Math.round(out(0) * 1000), -32768, 32767);                 // voltaje1 (mV)
+  VPLC.D[7005] = clamp(Math.round(out(1) * 1000), -32768, 32767);                 // voltaje2 (mV)
   VPLC.D[7003] = Math.round(VPLC.D[7002] * 20 / 1000);                            // amp4_20 (mA)
+  const tC = 24.5 + 1.2 * Math.sin((performance.now() - VPLC.t0) / 40000) + (Math.random() - 0.5) * 0.1;
+  const en = PLC.map.find(isNtc) || NTC_ROW;                                       // NTC en CH2 (±10 V = ±2000)
+  VPLC.D[1112] = clamp(Math.round(ntcVolts(en, tC) / 10 * 2000), -2000, 2000);
 }
 function vplcXfer(fc, addr, a2) {
   vplcTick();
@@ -302,7 +332,8 @@ function plcXfer(fc, addr, a2) {                                 // una petició
     const pdu = await serialXfer(fc, addr, a2);
     return mbDecode(fc, a2, pdu);
   };
-  const p = plcQ.then(run, run); plcQ = p.catch(() => {}); return p;
+  PLC.qn++;
+  const p = plcQ.then(run, run); plcQ = p.catch(() => {}); p.then(() => { PLC.qn--; }, () => { PLC.qn--; }); return p;
 }
 function plcBlocks() {                                           // agrupa registros/bobinas contiguos para leerlos juntos
   const groups = [];
@@ -319,6 +350,34 @@ function plcBlocks() {                                           // agrupa regis
   return groups;
 }
 const plcLive = () => PLC.st === 'on' || PLC.st === 'error';
+// guarda una lectura; en bobinas y entradas cuenta los flancos de subida (pulsos de los botones)
+function plcSet(e, raw, snap) {
+  const eng = plcEng(e, raw), prev = PLC.vals[e.key];
+  // pulsos: solo en entradas físicas X (botones)
+  if (e.area === 'X' && prev && !prev.raw && raw) { const g = PLC.edges[e.key] || (PLC.edges[e.key] = { n: 0, t: 0 }); g.n++; g.t = Date.now(); }
+  PLC.vals[e.key] = { raw, eng, t: Date.now() };
+  if (snap) snap[e.key] = eng;
+}
+// lectura rápida de las entradas X (botones): cada 150 ms (300 ms vía ESP32), sin apilarse con el sondeo normal
+async function plcFastPoll() {
+  if (!plcLive() || PLC.fbusy || PLC.qn > 1) return;
+  const gs = plcBlocks().filter(g => g.fc === 2); if (!gs.length) return;
+  PLC.fbusy = true;
+  try {
+    const snap = {}; let changed = false;
+    for (const g of gs) {
+      const v = await plcXfer(2, g.a0, g.last - g.a0 + 1);
+      g.items.forEach(it => { const raw = v[it.a - g.a0]; if (raw === undefined) return; if (!PLC.vals[it.e.key] || PLC.vals[it.e.key].raw !== raw) changed = true; plcSet(it.e, raw, snap); });
+    }
+    if (changed) { PLC.hist.push({ t: performance.now(), v: snap }); renderPlcVals(); }
+  } catch (e) { /* el sondeo normal informa los errores */ }
+  finally { PLC.fbusy = false; }
+}
+function plcFastSchedule() {
+  clearTimeout(PLC.ftimer); PLC.ftimer = null;
+  if (!plcLive() || !PLC.map.some(e => e.area === 'X')) return;
+  PLC.ftimer = setTimeout(async () => { await plcFastPoll(); plcFastSchedule(); }, document.hidden ? 2000 : PLC.cfg.transport === 'esp32' ? 300 : 150);
+}
 async function plcPoll(strict) {
   if (!plcLive() || PLC.busy) return;
   PLC.busy = true;
@@ -328,7 +387,7 @@ async function plcPoll(strict) {
       if (!plcLive()) return;                                    // desconectado a media lectura
       const qty = g.last - g.a0 + 1;
       const v = await plcXfer(g.fc, g.a0, qty);
-      g.items.forEach(it => { const raw = v[it.a - g.a0]; if (raw === undefined) return; const eng = plcEng(it.e, raw); PLC.vals[it.e.key] = { raw, eng, t: Date.now() }; snap[it.e.key] = eng; });
+      g.items.forEach(it => { const raw = v[it.a - g.a0]; if (raw === undefined) return; plcSet(it.e, raw, snap); });
     }
     PLC.hist.push({ t: performance.now(), v: snap, g: plcGenSnap() }); const cut = performance.now() - 300000; while (PLC.hist.length && PLC.hist[0].t < cut) PLC.hist.shift();
     const wasErr = PLC.st === 'error';
@@ -370,7 +429,7 @@ async function plcConnect(port) {
     if (PLC.cfg.transport === 'esp32' && !linkUp()) throw new Error(errMsg('E_NO_LINK'));
     PLC.st = 'on'; PLC.hist = []; PLC.vals = {}; PLC.lastOk = Date.now();
     await plcPoll(true);                                         // la primera lectura debe responder
-    plcSchedule();
+    PLC.edges = {}; plcSchedule(); plcFastSchedule();
     audit('state', `PLC conectado (${plcTxName()})`, `PLC connected (${plcTxName()})`, { src: 'ui' });
     toast(L('PLC conectado: ', 'PLC connected: ') + plcTxName(), 'ok');
   } catch (e) {
@@ -383,7 +442,7 @@ async function plcConnect(port) {
   renderPlc();
 }
 async function plcDisconnect(quiet) {
-  clearTimeout(PLC.timer); PLC.timer = null;
+  clearTimeout(PLC.timer); PLC.timer = null; clearTimeout(PLC.ftimer); PLC.ftimer = null;
   const was = PLC.st; PLC.st = 'off';                            // primero se detiene el sondeo…
   if (SER.port) { SER.closing = true; if (SER.wait) SER.wait(); }  // la lectura en curso se corta sin esperar su tiempo límite
   await Promise.race([plcQ, sleep(2500)]);                        // …se espera la petición en curso…
@@ -442,7 +501,8 @@ async function plcScan() {
   if (!stopped) toast(L('Detección sin respuesta: ', 'Detection without answer: ') + PLC.err, 'bad', 8000);
   renderPlc();
 }
-const plcTxName = () => ({ serial: L('USB / serie', 'USB / serial'), esp32: L('vía ESP32', 'via ESP32'), sim: L('PLC simulado', 'simulated PLC') }[PLC.cfg.transport]);
+const plcTxName = () => (PLC.cfg.transport === 'remote' ? L('sesión compartida', 'shared session') + (SHARE.tx ? ' · ' + ({ serial: L('USB / serie en la laptop', 'USB / serial on the laptop'), esp32: L('vía ESP32', 'via ESP32'), sim: L('PLC simulado', 'simulated PLC') }[SHARE.tx] || '') : '')
+  : { serial: L('USB / serie', 'USB / serial'), esp32: L('vía ESP32', 'via ESP32'), sim: L('PLC simulado', 'simulated PLC') }[PLC.cfg.transport]);
 
 /* ---------- escritura validada (UI y comandos de IA) ---------- */
 function plcFind(area, index) { return PLC.map.find(e => e.area === String(area).toUpperCase() && +e.index === +index); }
@@ -451,7 +511,7 @@ function validatePlc(w) {
   if (LAB.state === 'SAFE_STOP') return { ok: false, code: 'E_LATCHED' };
   if (!plcOn()) return { ok: false, code: 'E_PLC_OFF' };
   const e = plcFind(w.area, w.index);
-  if (!e || !e.write) return { ok: false, code: 'E_PLC_RO', d: { reg: `${String(w.area).toUpperCase()}${w.index}` } };
+  if (!e || !e.write || isNtc(e)) return { ok: false, code: 'E_PLC_RO', d: { reg: `${String(w.area).toUpperCase()}${w.index}` } };
   if (Number.isNaN(plcAddr(e.area, e.index))) return { ok: false, code: 'E_HW_LIMIT', d: { lim: L('dirección fuera del rango del DVP-20SX2', 'address outside the DVP-20SX2 range') } };
   if (isCoil(e)) {
     const v = w.value === true || +w.value >= 1 || /^(on|true|1)$/i.test(String(w.value)) ? 1 : 0;
@@ -467,6 +527,7 @@ function validatePlc(w) {
 }
 async function plcWrite(plan, src) {
   const e = PLC.map.find(x => x.key === plan.e);
+  if (PLC.cfg.transport === 'remote') { shareSend({ t: 'plcw', key: plan.e, value: plan.eng }); return true; }   // invitado: escribe la laptop
   const v = validatePlc({ area: e.area, index: e.index, value: plan.eng });
   if (!v.ok) { toast(`${v.code}: ${errMsg(v.code, v.d)}`, 'bad', 4200); return false; }
   try {
@@ -493,8 +554,11 @@ function plcTelemetry() {
   };
   const plc = { connected: plcOn(), transport: PLC.cfg.transport, error: PLC.err || null, readings: PLC.map.map(e => {
     const v = PLC.vals[e.key];
-    return { reg: plcName(e), modbus: plcAddr(e.area, e.index), name: e.name, value: v ? +fmt(v.eng, 3) : null, unit: isCoil(e) ? 'bool' : e.unit, raw: v ? v.raw : null,
-      writable: !!e.write, range: isCoil(e) ? null : [e.wmin ?? e.emin, e.wmax ?? e.emax], resolution: isCoil(e) ? null : +fmt(plcRes(e), 4), linked_to: e.link || null };
+    const ed = PLC.edges[e.key];
+    return { reg: plcName(e), modbus: plcAddr(e.area, e.index), name: e.name, value: v && isFinite(v.eng) ? +fmt(v.eng, 3) : null, unit: isCoil(e) ? 'bool' : plcUnit(e), raw: v ? v.raw : null,
+      writable: !!e.write && !isNtc(e), kind: e.area === 'X' ? 'physical input' : isCoil(e) ? 'coil' : isNtc(e) ? 'NTC temperature (Beta)' : 'register',
+      range: isCoil(e) ? null : isNtc(e) ? plcRange(e) : [e.wmin ?? e.emin, e.wmax ?? e.emax], resolution: isCoil(e) || isNtc(e) ? null : +fmt(plcRes(e), 4), linked_to: e.link || null,
+      presses: ed ? { count: ed.n, last_s_ago: +fmt((Date.now() - ed.t) / 1000, 1) } : undefined };
   }) };
   return { generator: gen, plc };
 }
@@ -504,7 +568,8 @@ function localDiagnose() {
   if (!plcOn()) return L('El PLC no está conectado: conéctalo en la tarjeta PLC Delta para poder comparar lecturas.', 'The PLC is not connected: connect it in the Delta PLC card to compare readings.');
   PLC.map.forEach(e => {
     const v = PLC.vals[e.key]; if (!v) return;
-    if (isCoil(e)) { lines.push(`${plcName(e)} ${e.name}: ${v.raw ? 'ON' : 'OFF'}`); return; }
+    if (isCoil(e)) { const ed = PLC.edges[e.key]; lines.push(`${plcName(e)} ${e.name}: ${v.raw ? 'ON' : 'OFF'}${ed ? L(` · ${ed.n} pulsos, el último hace ${fmt((Date.now() - ed.t) / 1000, 0)} s`, ` · ${ed.n} presses, last ${fmt((Date.now() - ed.t) / 1000, 0)} s ago`) : ''}`); return; }
+    if (isNtc(e)) { lines.push(`${plcName(e)} ${e.name}: ${isFinite(v.eng) ? fmt(v.eng, 1) + ' °C' : L('sin lectura válida (¿NTC desconectado?)', 'no valid reading (NTC disconnected?)')}`); if (!isFinite(v.eng)) esp.push(L(`El NTC en ${plcName(e)} da un voltaje fuera del divisor: revisa el cableado o los parámetros (Vs, R fija) en el mapa.`, `The NTC on ${plcName(e)} gives a voltage outside the divider: check the wiring or the parameters (Vs, fixed R) in the map.`)); return; }
     let s = `${plcName(e)} ${e.name}: ${fmt(v.eng, 2)} ${e.unit}`;
     const p = e.link && PROFILES[e.link];
     if (p) {
@@ -561,12 +626,14 @@ function renderPlcRows() {
     const how = e.area === 'D' ? (e.index < 4096 ? `4096 + ${e.index}` : `36864 + (${e.index} − 4096)`) : e.area === 'M' ? (e.index < 1536 ? `2048 + ${e.index}` : `45056 + (${e.index} − 1536)`) : `${e.area === 'X' ? 1024 : 1280} + ${e.index}₈`;
     const fc = e.area === 'D' ? (e.write ? 'FC03 / FC06' : 'FC03') : e.area === 'X' ? 'FC02' : e.write ? 'FC01 / FC05' : 'FC01';
     const tipA = L(`Dirección Modbus ${addr} = ${how} · ${fc}${e.write ? ' · se puede escribir (con validación)' : ' · solo lectura'}`, `Modbus address ${addr} = ${how} · ${fc}${e.write ? ' · writable (validated)' : ' · read only'}`);
-    const ctl = !e.write ? '' : isCoil(e)
+    const acal = !e.write && !isCoil(e) && !isNtc(e) && e.link && PROFILES[e.link] && plcRes(e) <= (PROFILES[e.link].max - PROFILES[e.link].min) / 1000 * 0.005
+      ? `<button class="btn sm ghost plc-acal" type="button" data-k="${e.key}" data-tip="${escAttr(L(`Recorre la salida ${PROFILES[e.link].label} en 5 puntos, compara con lo que lee ${plcName(e)} y propone la corrección (C=a,b) para que coincidan. Pide confirmación antes de mover la salida y antes de guardar.`, `Steps the ${PROFILES[e.link].label} output through 5 points, compares with what ${plcName(e)} reads and proposes the correction (C=a,b) so they match. Asks for confirmation before moving the output and before storing.`))}">${L('Calibrar con el PLC', 'Calibrate with the PLC')}</button>` : '';
+    const ctl = !e.write ? acal : isCoil(e)
       ? `<label class="switch plc-sw" style="--c:${col}"><input type="checkbox" data-k="${e.key}"><span class="track"><span class="knob"></span></span></label>`
       : `<div class="plc-w"><input type="text" inputmode="decimal" data-k="${e.key}" placeholder="${e.wmin ?? e.emin}–${e.wmax ?? e.emax}"><button class="btn sm" type="button" data-k="${e.key}">${L('Escribir', 'Write')}</button></div>`;
     return `<div class="plc-row" data-k="${e.key}" style="--c:${col}">
       <div class="pr-name"><i></i><b>${escapeHtml(e.name)}</b><small tabindex="0" data-tip="${escAttr(tipA)}">${plcName(e)} · ${addr} · 0x${addr.toString(16).toUpperCase()}${e.write ? ' · ' + L('escritura', 'write') : ''}</small></div>
-      <div class="pr-val" tabindex="0"><b class="pv">—</b><span class="pu">${isCoil(e) ? '' : escapeHtml(e.unit)}</span><small class="pr">raw —</small></div>
+      <div class="pr-val" tabindex="0"><b class="pv">—</b><span class="pu">${isCoil(e) ? '' : escapeHtml(plcUnit(e))}</span><small class="pr">raw —</small></div>
       <div class="pr-cmp"><span class="cmp-t"></span><span class="cmp-fix"></span></div>${ctl}</div>`;
   }).join('');
   $$('#plcRows .plc-w button').forEach(b => b.addEventListener('click', () => {
@@ -580,6 +647,12 @@ function renderPlcRows() {
     const v = validatePlc({ area: e.area, index: e.index, value: c.checked ? 1 : 0 });
     if (!v.ok) { c.checked = !c.checked; toast(`${v.code}: ${errMsg(v.code, v.d)}`, 'bad', 4200); return; }
     plcWrite(v.plan, 'ui');
+  }));
+  $$('#plcRows .plc-acal').forEach(b => b.addEventListener('click', () => {
+    const e = PLC.map.find(x => x.key === b.dataset.k), p = PROFILES[e.link];
+    const cmd = { intent: 'auto_calibrate', profile_hint: p.hint, rationale: L(`Calibración automática de ${p.label} con ${plcName(e)}.`, `Automatic calibration of ${p.label} with ${plcName(e)}.`) };
+    showConfirm(cmd, validate(cmd), L(`Calibrar ${p.label} con el PLC`, `Calibrate ${p.label} with the PLC`), 'UI');
+    $('#aiCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
   }));
   $$('#plcRows .pr-cmp').forEach(cm => cm.addEventListener('click', ev => {   // sugerencia de escala (×10ⁿ)
     const b = ev.target.closest('.plc-fix'); if (!b) return;
@@ -596,16 +669,17 @@ function renderPlcVals() {
   PLC.map.forEach(e => {
     const row = $(`#plcRows .plc-row[data-k="${e.key}"]`); if (!row) return;
     const v = PLC.vals[e.key];
-    row.querySelector('.pv').textContent = v ? (isCoil(e) ? (v.raw ? 'ON' : 'OFF') : fmt(v.eng, 2)) : '—';
+    row.querySelector('.pv').textContent = v ? (isCoil(e) ? (v.raw ? 'ON' : 'OFF') : isFinite(v.eng) ? fmt(v.eng, isNtc(e) ? 1 : 2) : '—') : '—';
     row.querySelector('.pr').textContent = 'raw ' + (v ? v.raw : '—');
     row.classList.toggle('stale', !plcOn());
     const sw = row.querySelector('.plc-sw input'); if (sw && v && document.activeElement !== sw) sw.checked = !!v.raw;
     const cmp = row.querySelector('.pr-cmp'), p = e.link && PROFILES[e.link], val = row.querySelector('.pr-val');
-    if (v && !isCoil(e)) val.dataset.tip = L(`raw ${v.raw} → ${e.emin} + (${v.raw} − ${e.rmin}) × (${e.emax} − ${e.emin}) / (${e.rmax} − ${e.rmin}) = ${fmt(v.eng, 3)} ${e.unit} · resolución ${fmt(plcRes(e), 4)} ${e.unit} por cuenta`, `raw ${v.raw} → ${e.emin} + (${v.raw} − ${e.rmin}) × (${e.emax} − ${e.emin}) / (${e.rmax} − ${e.rmin}) = ${fmt(v.eng, 3)} ${e.unit} · resolution ${fmt(plcRes(e), 4)} ${e.unit} per count`);
+    if (v && isNtc(e)) { const n = Object.assign({}, NTC_DEF, e.ntc || {}), vv = plcLin(e, v.raw); val.dataset.tip = L(`raw ${v.raw} → ${fmt(vv, 3)} V en el divisor (Vs ${n.vs} V, R fija ${n.rfix} Ω, NTC a ${n.pos === 'high' ? 'Vs' : 'GND'}) → R₂₅ ${n.r0} Ω, β ${n.beta} → ${isFinite(v.eng) ? fmt(v.eng, 2) + ' °C' : 'fuera del divisor'}`, `raw ${v.raw} → ${fmt(vv, 3)} V at the divider (Vs ${n.vs} V, fixed R ${n.rfix} Ω, NTC to ${n.pos === 'high' ? 'Vs' : 'GND'}) → R₂₅ ${n.r0} Ω, β ${n.beta} → ${isFinite(v.eng) ? fmt(v.eng, 2) + ' °C' : 'outside the divider'}`); }
+    else if (v && !isCoil(e)) val.dataset.tip = L(`raw ${v.raw} → ${e.emin} + (${v.raw} − ${e.rmin}) × (${e.emax} − ${e.emin}) / (${e.rmax} − ${e.rmin}) = ${fmt(v.eng, 3)} ${e.unit} · resolución ${fmt(plcRes(e), 4)} ${e.unit} por cuenta`, `raw ${v.raw} → ${e.emin} + (${v.raw} − ${e.rmin}) × (${e.emax} − ${e.emin}) / (${e.rmax} − ${e.rmin}) = ${fmt(v.eng, 3)} ${e.unit} · resolution ${fmt(plcRes(e), 4)} ${e.unit} per count`);
     else if (v) val.dataset.tip = L(`Bobina ${plcName(e)}: ${v.raw ? 'activada (1)' : 'desactivada (0)'}`, `Coil ${plcName(e)}: ${v.raw ? 'on (1)' : 'off (0)'}`);
     // valor muy fuera de la escala del mapa: sugiere multiplicar RAW MIN/MAX por 10ⁿ (un clic, el usuario decide)
     let fix = '';
-    if (v && !isCoil(e)) {
+    if (v && !isCoil(e) && !isNtc(e)) {
       const ref = Math.max(Math.abs(e.rmin), Math.abs(e.rmax)) || 1, ratio = Math.abs(v.raw) / ref;
       if (ratio >= 5) {
         const f = 10 ** Math.ceil(Math.log10(ratio) - 0.02);        // potencia de 10 que deja el valor dentro de la escala
@@ -617,6 +691,10 @@ function renderPlcVals() {
       const tol = plcRes(e) / 2 / span * 100 + 1;                // ±½ cuenta del registro + 1 %
       cmp.querySelector('.cmp-t').dataset.tip = L(`Diferencia entre lo que lee el PLC y lo que manda el generador (${p.label}), en % de la escala de la salida. Verde: dentro de ±½ cuenta del registro + 1 %.`, `Difference between what the PLC reads and what the generator sends (${p.label}), in % of the output scale. Green: within ±½ register count + 1 %.`);
       setHtml(cmp.querySelector('.cmp-t'), `${L('generador', 'generator')} <b>${fmt(sent, 2)} ${p.kind === 'V' ? 'V' : 'mA'}</b> · <b class="${Math.abs(err) < tol ? 'e-ok' : Math.abs(err) < tol + 1.5 ? 'e-mid' : 'e-bad'}">${Math.abs(err) >= 1000 ? (err > 0 ? '>' : '<') + ' ' + (err > 0 ? '+' : '−') + '999' : (err >= 0 ? '+' : '') + fmt(err, 1)} % FS</b>`);
+    } else if (isCoil(e) && PLC.edges[e.key]) {                 // botones: pulsos detectados aunque sean breves
+      const ed = PLC.edges[e.key], ago = (Date.now() - ed.t) / 1000;
+      cmp.querySelector('.cmp-t').dataset.tip = L('Flancos de subida detectados (OFF → ON) desde que se conectó el PLC. Las entradas X se leen cada 150 ms.', 'Rising edges detected (OFF → ON) since the PLC was connected. X inputs are read every 150 ms.');
+      setHtml(cmp.querySelector('.cmp-t'), `<span class="${ago < 2 ? 'e-ok' : ''}">${L('pulsado', 'pressed')} <b>${ed.n}</b> ${ed.n === 1 ? L('vez', 'time') : L('veces', 'times')} · ${L('último hace', 'last')} <b>${ago < 60 ? fmt(ago, 1) + ' s' : fmt(ago / 60, 0) + ' min'}</b>${L('', ' ago')}</span>`);
     } else { delete cmp.querySelector('.cmp-t').dataset.tip; setHtml(cmp.querySelector('.cmp-t'), ''); }
     setHtml(cmp.querySelector('.cmp-fix'), fix);
   });
@@ -627,7 +705,7 @@ function renderPlcMap() {
   const box = $('#plcMap'); if (!box) return;
   const A = ['D', 'M', 'X', 'Y'];
   const head = [['name', L('Nombre', 'Name')], ['area', L('Área', 'Area')], ['idx', '#'], ['addr', 'Modbus'], ['num', 'raw min'], ['num', 'raw max'],
-    ['num', L('ing. min', 'eng. min')], ['num', L('ing. max', 'eng. max')], ['unit', L('Unidad', 'Unit')], ['wr', L('Escritura · rango', 'Write · range')], ['link', L('Vínculo', 'Link')], ['del', '']];
+    ['num', L('ing. min', 'eng. min')], ['num', L('ing. max', 'eng. max')], ['unit', L('Unidad', 'Unit')], ['wr', L('Escritura · rango', 'Write · range')], ['link', L('Vínculo', 'Link')], ['conv', L('Conversión', 'Conversion')], ['del', '']];
   box.innerHTML = `<table class="plc-map"><colgroup>${head.map(([c]) => `<col class="c-${c}">`).join('')}</colgroup>
     <thead><tr>${head.map(([c, t]) => `<th class="c-${c}">${t}</th>`).join('')}</tr></thead><tbody>${
     PLC.map.map((e, k) => {
@@ -641,16 +719,37 @@ function renderPlcMap() {
       <td><input data-f="unit" value="${coil ? '' : escapeHtml(e.unit || '')}" ${dis} aria-label="${L('Unidad', 'Unit')}"></td>
       <td><div class="pm-wr"><label class="pm-chk"><input type="checkbox" data-f="write" ${e.write ? 'checked' : ''} ${/[XY]/.test(e.area) ? 'disabled' : ''}><span>${L('sí', 'yes')}</span></label>${coil ? '' : `<input data-f="wmin" value="${e.wmin ?? ''}" inputmode="decimal" placeholder="min" ${e.write ? '' : 'disabled'} aria-label="min"><em>–</em><input data-f="wmax" value="${e.wmax ?? ''}" inputmode="decimal" placeholder="max" ${e.write ? '' : 'disabled'} aria-label="max">`}</div></td>
       <td><select data-f="link" ${coil ? 'disabled' : ''} aria-label="${L('Vínculo', 'Link')}"><option value="">—</option>${Object.values(PROFILES).map(p => `<option value="${p.id}" ${e.link === p.id ? 'selected' : ''}>${p.label}</option>`).join('')}</select></td>
-      <td><button class="pm-del" type="button" data-del="${k}" aria-label="${L('Eliminar', 'Delete')}" title="${L('Eliminar', 'Delete')}">✕</button></td></tr>`;
+      <td><select data-f="conv" ${e.area !== 'D' ? 'disabled' : ''} aria-label="${L('Conversión', 'Conversion')}"><option value="">${L('lineal', 'linear')}</option><option value="ntc" ${isNtc(e) ? 'selected' : ''}>NTC (β) → °C</option></select></td>
+      <td><button class="pm-del" type="button" data-del="${k}" aria-label="${L('Eliminar', 'Delete')}" title="${L('Eliminar', 'Delete')}">✕</button></td></tr>${isNtc(e) ? (() => { const n = Object.assign({}, NTC_DEF, e.ntc || {}), f = (key, lab, val, tip) => `<label data-tip="${escAttr(tip)}"><span>${lab}</span><input data-n="${key}" value="${val}" inputmode="decimal"></label>`; return `<tr class="pm-ntc" data-i="${k}"><td colspan="13"><div class="pm-ntc-grid">
+        <b>${L('NTC', 'NTC')} · ${escapeHtml(e.name)}</b>
+        ${f('vs', 'Vs (V)', n.vs, L('Voltaje que alimenta el divisor del NTC', 'Voltage feeding the NTC divider'))}
+        ${f('rfix', L('R fija (Ω)', 'Fixed R (Ω)'), n.rfix, L('Resistencia fija del divisor', 'Fixed resistor of the divider'))}
+        ${f('r0', 'R₂₅ (Ω)', n.r0, L('Resistencia del NTC a la temperatura de referencia (hoja de datos)', 'NTC resistance at the reference temperature (datasheet)'))}
+        ${f('beta', 'β (K)', n.beta, L('Constante Beta del NTC (hoja de datos, p. ej. 3950)', 'NTC Beta constant (datasheet, e.g. 3950)'))}
+        ${f('t0', 'T₀ (°C)', n.t0, L('Temperatura de referencia de R₂₅', 'Reference temperature of R₂₅'))}
+        <label data-tip="${escAttr(L('Dónde está el NTC en el divisor: entre la entrada y GND, o entre Vs y la entrada', 'Where the NTC sits in the divider: between the input and GND, or between Vs and the input'))}"><span>${L('NTC a', 'NTC to')}</span><select data-n="pos"><option value="low" ${n.pos !== 'high' ? 'selected' : ''}>GND</option><option value="high" ${n.pos === 'high' ? 'selected' : ''}>Vs</option></select></label>
+        ${f('tmin', L('Gráfica mín (°C)', 'Chart min (°C)'), e.tmin ?? 0, L('Límite inferior del carril de la gráfica', 'Lower limit of the chart lane'))}
+        ${f('tmax', L('Gráfica máx (°C)', 'Chart max (°C)'), e.tmax ?? 60, L('Límite superior del carril de la gráfica', 'Upper limit of the chart lane'))}
+        <small>${L('RAW → volts con raw min/max e ing. min/max (DVP: ±10 V = ±2000); luego divisor → resistencia → °C con la ecuación Beta.', 'RAW → volts with raw/eng min/max (DVP: ±10 V = ±2000); then divider → resistance → °C with the Beta equation.')}</small>
+      </div></td></tr>`; })() : ''}`;
     }).join('')}</tbody></table>`;
-  box.querySelectorAll('input, select').forEach(inp => inp.addEventListener('change', () => {
+  box.querySelectorAll('[data-n]').forEach(inp => inp.addEventListener('change', () => {
+    const e = PLC.map[+inp.closest('tr').dataset.i], k = inp.dataset.n;
+    if (k === 'tmin' || k === 'tmax') e[k] = parseNum(inp.value);
+    else { e.ntc = Object.assign({}, NTC_DEF, e.ntc || {}); e.ntc[k] = k === 'pos' ? inp.value : parseNum(inp.value); }
+    const v = PLC.vals[e.key]; if (v) v.eng = plcEng(e, v.raw);
+    savePlcMap(); renderPlcRows(); renderPlcVals();
+  }));
+  box.querySelectorAll('[data-f]').forEach(inp => inp.addEventListener('change', () => {
     const tr = inp.closest('tr'), e = PLC.map[+tr.dataset.i], f = inp.dataset.f;
     let v = inp.type === 'checkbox' ? inp.checked : inp.value;
     if (['index', 'rmin', 'rmax', 'emin', 'emax', 'wmin', 'wmax'].includes(f)) v = v === '' ? null : parseNum(v);
     if (f === 'area' && /[XY]/.test(v)) e.write = false;
-    e[f] = v; if (f === 'area' && v !== 'D') e.link = '';
+    e[f] = v; if (f === 'area' && v !== 'D') { e.link = ''; e.conv = ''; }
+    if (f === 'conv' && v === 'ntc') { e.ntc = Object.assign({}, NTC_DEF, e.ntc || {}); e.unit = '°C'; e.write = false; e.link = ''; if (e.rmax === e.emax) { e.rmin = 0; e.rmax = 2000; e.emin = 0; e.emax = 10; } }
+    if (f === 'conv' && !v && e.unit === '°C') e.unit = '';
     savePlcMap(); renderPlcRows(); renderPlcVals();
-    if (['area', 'write', 'index', 'rmin', 'rmax', 'emin', 'emax'].includes(f)) renderPlcMap();
+    if (['area', 'write', 'index', 'rmin', 'rmax', 'emin', 'emax', 'conv'].includes(f)) renderPlcMap();
   }));
   box.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => { PLC.map.splice(+b.dataset.del, 1); savePlcMap(); renderPlc(); }));
 }

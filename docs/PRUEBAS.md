@@ -2,14 +2,14 @@
 
 [← Volver al README](../README.md)
 
-El proyecto tiene **8 pruebas automáticas con 97 comprobaciones** que recorren la app en un navegador real (Chromium con Playwright), además de pruebas del firmware en Python. Todas pasan en la versión 3.4. Esta página explica cómo correrlas, qué cubre cada una y qué se ha validado con hardware real.
+El proyecto tiene **10 pruebas automáticas con 130 comprobaciones** que recorren la app en un navegador real (Chromium con Playwright), además de pruebas del firmware en Python. Todas pasan en la versión 3.4. Esta página explica cómo correrlas, qué cubre cada una y qué se ha validado con hardware real.
 
 ## Cómo correrlas
 
 Requisitos: Node 18 o mayor, Python 3 y Playwright con Chromium.
 
 ```bash
-npm install --no-save playwright three@0.128.0
+npm install --no-save playwright three@0.128.0 peer peerjs@1.5.4 qrcode-generator@1.4.4
 ```
 
 ```bash
@@ -24,6 +24,7 @@ tests/run_all.sh
 - Cada prueba se puede correr sola, por ejemplo `node tests/t04_puerto_serie.js`, con el servidor ya levantado (`python3 -m http.server 8765` en la raíz del repositorio).
 - Si `three` está instalado, las pruebas lo usan en lugar del CDN, para correr sin internet. También se puede indicar con la variable `THREE_JS=/ruta/a/three.min.js`. Para otra dirección de la app, usa `PLCSL_URL`.
 - Las capturas que generan las pruebas quedan en `tests/out/` (no se suben al repositorio).
+- `t09` necesita los paquetes `peer`, `peerjs` y `qrcode-generator`; sin ellos se omite (SKIP).
 
 Las pruebas no necesitan la placa, el PLC ni keys de IA: usan el **modo demo** (ESP32 virtual), el **PLC simulado**, un **puerto Web Serial simulado** (`tests/_serial_mock.js`, un PLC Delta falso en Modbus ASCII o RTU) y una **API de Gemini simulada**.
 
@@ -38,6 +39,8 @@ Las pruebas no necesitan la placa, el PLC ni keys de IA: usan el **modo demo** (
 | `t05_detectar_parametros.js` | 4 | *Detectar parámetros* encuentra RTU 9600 8E1 (la configuración real del PLC del autor), conecta y la guarda; sin respuesta indica que no llegó ningún byte |
 | `t06_graficas.js` | 23 | En tema oscuro y claro: tooltip con todas las señales, lecturas fuera de escala señaladas, errores absurdos acotados (> +999 %), sugerencia *Escala ×1000* con los valores reales (8925 y 3300), lectura en volts tras escalar, información al pasar el cursor por un texto, ventana de 30 s y pausa, tooltip de la señal en vivo, tooltip y chip del paso actual en la rutina, sin errores de JavaScript; en celular, sin desplazamiento horizontal |
 | `t07_mapa_registros.js` | 4 | Ningún campo de la tabla del mapa se sale de su celda a 1440, 1100, 820 y 390 px |
+| `t09_sesion_compartida.js` | 17 | Servidor PeerJS local + laptop y celular emulado: conexión por WebRTC, QR, lecturas en vivo (con el NTC), comando del celular interpretado por Gemini en la laptop y confirmado desde el celular, foto revisada con Gemini Vision con la key de la laptop, escritura al PLC, PARO desde el celular, rechazo con PARO activo, límite de 6 dispositivos y fin de la sesión |
+| `t10_entradas_ntc_calibracion.js` | 16 | Pulsos de 200–250 ms en X1/X0 contados; NTC 510 cuentas ≈ 24.1 °C y recálculo al cambiar β; «activa X1» → `E_PLC_RO`; calibración por voz con 1 y 2 puntos, `E_CAL_RANGE`, `E_CAL_RES`; calibración automática con el PLC (ganancia ≈ 1.011 del error simulado), envío de `C1`, PLC = generador después de calibrar y cancelación con PARO |
 | `t08_tramas_modbus.js` | 6 | Tramas de `src/plc.js` contra vectores de referencia (ASCII `:01031456000290`, `:0106145C0BB8C6`; RTU `010300000001840A`), decodificación con signo y el firmware `modbus_gw.py` con un `machine` simulado (`tests/test_modbus_gw.py`, 8 casos) |
 
 ## Último resultado
@@ -53,7 +56,9 @@ t05_detectar_parametros.js    4/4
 t06_graficas.js              23/23
 t07_mapa_registros.js         4/4
 t08_tramas_modbus.js          6/6
-TODAS LAS PRUEBAS PASARON   (97/97)
+t09_sesion_compartida.js     17/17
+t10_entradas_ntc_calibracion 16/16
+TODAS LAS PRUEBAS PASARON   (130/130)
 ```
 
 ## Validación con hardware real
@@ -63,7 +68,9 @@ TODAS LAS PRUEBAS PASARON   (97/97)
 | App ↔ ESP32 por Bluetooth (BLE) | ✅ Probado | Conexión, control de salidas y modo LISTO con la placa del autor (Edge en Windows) |
 | Gemini con key real | ✅ Probado | Funcionó con `gemini-3.5-flash-lite` después de agregar la selección automática de modelo y el respaldo por saturación |
 | PLC DVP-20SX2 por USB (Web Serial) | ✅ Probado | Conecta con *Detectar parámetros* en **RTU 9600 8E1 · estación 1** por un USB-SERIAL CH340. Lecturas reales: D7004 raw 8925 con el generador en 10 V, D7005 raw 3300 con 4.5 V, D7003 = 20 con 20 mA, M0 = ON (con el programa anterior; el programa actual se probó en simulación) |
-| Escalado de D7004/D7005 | ⚠️ Por ajustar | Los valores llegan en milésimas: usar *Escala ×1000*. Con esa escala, CH0 lee ≈ 8.9 V con 10 V enviados y CH1 ≈ 3.3 V con 4.5 V: conviene calibrar AO1/AO2 con multímetro y revisar el escalado de CH1 en el programa |
+| Escalado de D7004/D7005 | ✅ Resuelto en la 3.5 | Llegan en mV (lo confirma el VI de LabVIEW, «Voltaje 1 (mV)» 0–10000): el mapa usa RAW 0–10000 por defecto. Con esa escala CH0 leía ≈ 8.9 V con 10 V enviados y CH1 ≈ 3.3 V con 4.5 V: es lo que corrige *Calibrar con el PLC* (revisar también el escalado de CH1 en el programa) |
+| Botones X0 / X1, NTC, calibración con el PLC | ⏳ Por probar con el PLC | Probados con PLC simulado y puerto serie simulado; el registro del NTC (D1112 por defecto) debe confirmarse en ISPSoft |
+| Sesión compartida | ⏳ Por probar en red real | Probada con servidor PeerJS local entre navegadores del mismo equipo |
 | Pasarela `firmware/modbus_gw.py` | ⏳ Sin probar | Verificada solo con UART simulado; falta el módulo RS-485 y el cableado al COM2 |
 | Gemini Vision con foto real del tablero | ⏳ Sin confirmar | Probado con API simulada |
 
@@ -71,5 +78,5 @@ TODAS LAS PRUEBAS PASARON   (97/97)
 
 - Web Serial y Web Bluetooth solo existen en Chrome y Edge de escritorio (y Bluetooth en Chrome de Android). En iPhone y Firefox la app funciona solo en modo demo.
 - Web Serial no expone el número de COM: el puerto se elige en la ventana del navegador.
-- Las pruebas usan WebGL por software, así que no miden el rendimiento del visor 3D; el perfil de la página mostró que el JavaScript propio de la app consume muy poco.
+- Las pruebas usan WebGL por software, así que no miden el rendimiento del visor 3D; el perfil de la página mostró que el JavaScript propio de la app consume muy poco. En ese entorno cada cuadro 3D bloquea el hilo ~1 s, por eso las pruebas de tiempo real (puerto serie, pulsos, calibración, sesión) corren con `NO3D=1`, que deja la app sin visor.
 - El firmware principal `plc_ble.py` no está en el repositorio, así que no tiene pruebas automáticas.

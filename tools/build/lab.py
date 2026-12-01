@@ -108,6 +108,7 @@ a = h.index('function estop() {'); b = h.index('\n}\n', a) + 3
 h = h[:a] + '''function estop() {
   const b = $('#estop'); b.classList.remove('hit'); void b.offsetWidth; b.classList.add('hit');
   if (navigator.vibrate) navigator.vibrate(120);
+  if (SHARE.guest) { if (shareSend({ t: 'stop' })) toast(L('PARO TOTAL enviado a la laptop', 'TOTAL STOP sent to the laptop'), 'warn', 3000); speak('Paro total', 'Total stop'); return; }
   const had = linkUp();
   labSafeStop('PARO TOTAL', 'TOTAL STOP', 'ui');
   toast(had ? L('PARO TOTAL: AO1 0 V · AO2 0 V · AO3 0 V (lazo al mínimo ≈ 4 mA) · bloqueado hasta Rearmar', 'TOTAL STOP: AO1 0 V · AO2 0 V · AO3 0 V (loop at its ≈ 4 mA minimum) · latched until Rearm')
@@ -159,7 +160,7 @@ rep("function handleLine(l) {\n  let m;", "function handleLine(l) {\n  if (/^MB[
 rep("    const l = cmd.trim().toUpperCase(); let m;", "    const l = cmd.trim().toUpperCase(); let m;\n    if (/^MB[RW],/.test(l)) return simModbus(l);")
 
 # ---------------------------------------------------------------- JS: laboratorio
-lab = rd('lab.js') + '\n' + rd('plc.js') + '\n' + rd('charts.js') + '''
+lab = rd('lab.js') + '\n' + rd('plc.js') + '\n' + rd('calib.js') + '\n' + rd('charts.js') + '\n' + rd('share.js') + '''
 /* enlace con el resto de la app */
 function labOnMode(m) {
   if (m !== 'demo') vfwStop();
@@ -185,6 +186,7 @@ rep('''/* =====================================================================
 rep("""  renderSettings();
   setMode('idle');""", """  buildLab();
   buildPlc();
+  buildShare();
   $$('#langSw button').forEach(b => b.addEventListener('click', () => setLang(b.dataset.l, true)));
   renderSettings();
   setMode('idle');""")

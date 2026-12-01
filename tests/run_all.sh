@@ -6,7 +6,7 @@ if ! curl -s -o /dev/null http://localhost:8765/index.html; then
   python3 -m http.server 8765 >/dev/null 2>&1 & SRV=$!; trap 'kill $SRV 2>/dev/null' EXIT; sleep 1
 fi
 fail=0
-for t in tests/t0*.js; do
+for t in tests/t[0-9][0-9]_*.js; do
   echo "=================== $t"
   node "$t" || fail=1
 done

@@ -1,4 +1,5 @@
 // USB / serie con un puerto simulado: conexión, cierre ordenado, errores claros y página siempre fluida.
+process.env.NO3D = process.env.NO3D || '1';                      // pruebas de tiempo real: sin el WebGL por software
 const T = require('./_util'), mock = require('./_serial_mock');
 async function caso(b, opts, fn) {
   const p = await T.page(b, { init: { fn: mock, arg: Object.assign({ cfg: { transport: 'serial', mode: 'ascii', baud: 9600, fmt: '7E1', unit: 1, poll: 500 }, values: { 39772: 5, 39771: 12 } }, opts) } });

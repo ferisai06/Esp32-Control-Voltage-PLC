@@ -47,6 +47,10 @@ function errMsg(code, d) {
     E_PLC_OFF: ['El PLC no está conectado: conéctalo en la tarjeta PLC Delta.', 'The PLC is not connected: connect it in the Delta PLC card.'],
     E_PLC_RO: [`${d.reg || 'Ese registro'} no está habilitado para escritura en el mapa de registros.`, `${d.reg || 'That register'} is not enabled for writing in the register map.`],
     E_PARSE: ['No entendí un valor o una rutina en el comando.', 'I could not find a value or a routine in the command.'],
+    E_CAL_MAP: [`No hay un registro del PLC vinculado a la salida ${d.prof || ''}: vincúlalo en el Mapa de registros (columna Vínculo).`, `No PLC register is linked to output ${d.prof || ''}: link one in the Register map (Link column).`],
+    E_CAL_RES: [`${d.reg || 'El registro'} solo tiene ${d.res || ''} por cuenta: no alcanza para calibrar. Usa «Escala ×1000» si el PLC manda milésimas, escala el valor en ISPSoft, o calibra con el multímetro por voz.`, `${d.reg || 'The register'} only has ${d.res || ''} per count: not enough to calibrate. Use "Scale ×1000" if the PLC sends thousandths, scale the value in ISPSoft, or calibrate with the multimeter by voice.`],
+    E_CAL_RANGE: [`La corrección calculada (${d.what || ''}) está fuera de lo que acepta la ESP32 (${d.lim || ''}): revisa los valores medidos o el cableado.`, `The computed correction (${d.what || ''}) is outside what the ESP32 accepts (${d.lim || ''}): check the measured values or the wiring.`],
+    E_CAL_POINTS: ['Los puntos de calibración están demasiado juntos o no forman una recta: usa valores separados (p. ej. 2 V y 8 V).', 'The calibration points are too close together or do not form a line: use spread values (e.g. 2 V and 8 V).'],
     E_MISSING: [`Falta ${d.what || 'un dato'} para la rutina.`, `Missing ${d.what || 'a value'} for the routine.`],
   };
   const m = M2[code] || [code, code];
@@ -122,6 +126,12 @@ function validate(cmd) {
   if (cmd.intent === 'stop' || cmd.intent === 'reset') return { ok: true, plan: { kind: cmd.intent } };
   if (cmd.intent === 'answer') return { ok: true, plan: { kind: 'answer' } };
   if (cmd.intent === 'plc_write') return validatePlc(cmd.plc);
+  if (cmd.intent === 'calibrate') { if (LAB.state === 'SAFE_STOP') return { ok: false, code: 'E_LATCHED' }; return calValidate(cmd); }
+  if (cmd.intent === 'auto_calibrate') {
+    if (LAB.state === 'SAFE_STOP') return { ok: false, code: 'E_LATCHED' };
+    if (LAB.state === 'RUNNING') return { ok: false, code: 'E_BUSY' };
+    return autoCalValidate(cmd);
+  }
   const p = outputFor(cmd);
   if (!p) return { ok: false, code: 'E_UNIT_MISMATCH', d: { unit: 'V', prof: LAB.prof.label } };
   const v = validateOn(cmd, p);
@@ -204,6 +214,22 @@ function localParse(text) {
     out.profile_hint = { '0.5-4.5': '0.5-4.5V', '0-10': '0-10V', '0-5': '0-5V', '4-20': '4-20mA' }[h] || null;
   }
   if (!out.profile_hint && /(de corriente|la corriente|current output|current loop|lazo|4 ?- ?20 ?ma)/.test(t)) out.profile_hint = '4-20mA';
+  // calibración automática con el PLC: «calibra la salida de 0 a 10 con el PLC», «ajusta automáticamente la de 0.5 a 4.5»
+  if (/(calibr|ajust|adjust|corrig|correct|match|coincid)/.test(t) && /(plc|modbus|autom[aá]tic|auto ?calibr|automatic)/.test(t)) {
+    return { intent: 'auto_calibrate', profile_hint: out.profile_hint, rationale: L('Calibración automática de la salida con las lecturas del PLC.', 'Automatic calibration of the output with the PLC readings.') };
+  }
+  // calibración dictada: «pedí 5 V y el multímetro marca 4.87», «a 2 volts mide 1.95 y a 8 volts mide 7.82»
+  if (/(calibr|mult[ií]metro|multimeter|tester)/.test(t) || /\b(marca|mide|lee|leo|reads|measures|shows)\b\s*-?\d/.test(t)) {
+    const re = new RegExp(`${num}\\s*${U}?[^0-9]{0,40}?\\b(?:marca|mide|lee|leo|da|sale|reads?|measures?|shows?|gives?)\\b\\s*(?:el\\s*mult[ií]metro\\s*|the\\s*meter\\s*)?${num}\\s*${U}?`, 'g');
+    // se quitan los nombres de salida («de 0 a 10», «0.5-4.5»…) para no confundirlos con valores pedidos
+    const tc = t.replace(new RegExp(RG, 'g'), ' ');
+    const pts = []; let m, unit = null;
+    while ((m = re.exec(tc))) { pts.push({ set: +m[1], measured: +m[3] }); unit = unit || normUnit(m[2] || m[4]); }
+    if (pts.length) {
+      if (!out.profile_hint && (unit === 'mA' || unit === 'uA')) out.profile_hint = '4-20mA';
+      return { intent: 'calibrate', profile_hint: out.profile_hint, cal: { unit, points: pts }, rationale: L(`Calibración con ${pts.length} punto${pts.length > 1 ? 's' : ''} medido${pts.length > 1 ? 's' : ''}.`, `Calibration with ${pts.length} measured point${pts.length > 1 ? 's' : ''}.`) };
+    }
+  }
   const isRoutine = /(rutina|barrido|escal[oó]n|escalones|saltos|routine|sweep|ramp|staircase|steps? routine|hist[eé]resis|hysteresis|5 puntos|five[- ]point|cinco puntos)/.test(t);
   if (isRoutine) {
     const r = {};
@@ -275,7 +301,7 @@ function aiReady(c) {
   return false;
 }
 
-const INTENTS = ['set_output', 'run_routine', 'plc_write', 'answer', 'stop', 'reset', 'unknown'];
+const INTENTS = ['set_output', 'run_routine', 'plc_write', 'calibrate', 'auto_calibrate', 'answer', 'stop', 'reset', 'unknown'];
 // esquema para Gemini (formato OpenAPI de Google)
 const GEMINI_SCHEMA = {
   type: 'OBJECT',
@@ -296,6 +322,7 @@ const GEMINI_SCHEMA = {
       },
     },
     plc: { type: 'OBJECT', nullable: true, properties: { area: { type: 'STRING', enum: ['D', 'M'] }, index: { type: 'INTEGER' }, value: { type: 'NUMBER' } } },
+    cal: { type: 'OBJECT', nullable: true, properties: { unit: { type: 'STRING', nullable: true }, points: { type: 'ARRAY', items: { type: 'OBJECT', properties: { set: { type: 'NUMBER' }, measured: { type: 'NUMBER' } }, required: ['set', 'measured'] } } } },
     answer: { type: 'STRING', nullable: true },
     rationale: { type: 'STRING' },
   },
@@ -316,10 +343,11 @@ const JSON_SCHEMA = {
       required: ['start', 'end', 'step', 'dwell_s', 'pattern', 'loop', 'unit'],
     },
     plc: { type: ['object', 'null'], additionalProperties: false, properties: { area: { type: 'string', enum: ['D', 'M'] }, index: { type: 'integer' }, value: { type: 'number' } }, required: ['area', 'index', 'value'] },
+    cal: { type: ['object', 'null'], additionalProperties: false, properties: { unit: nul('string'), points: { type: 'array', items: { type: 'object', additionalProperties: false, properties: { set: { type: 'number' }, measured: { type: 'number' } }, required: ['set', 'measured'] } } }, required: ['unit', 'points'] },
     answer: nul('string'),
     rationale: { type: 'string' },
   },
-  required: ['intent', 'value', 'unit', 'sensor_min', 'sensor_max', 'sensor_unit', 'profile_hint', 'routine', 'plc', 'answer', 'rationale'],
+  required: ['intent', 'value', 'unit', 'sensor_min', 'sensor_max', 'sensor_unit', 'profile_hint', 'routine', 'plc', 'cal', 'answer', 'rationale'],
 };
 // inspección por foto (Gemini Vision)
 const VISION_SCHEMA = {
@@ -355,11 +383,13 @@ Rules:
 - intent "unknown" if the request is not about outputs, routines or stopping.
 - "rationale": one short sentence in ${LANG === 'en' ? 'English' : 'Spanish (Mexico)'} explaining what you understood.
 Answer with ONE JSON object only (no markdown, no extra text) with exactly these keys:
-{"intent":"set_output|run_routine|plc_write|answer|stop|reset|unknown","value":number|null,"unit":string|null,"sensor_min":number|null,"sensor_max":number|null,"sensor_unit":string|null,"profile_hint":string|null,"routine":{"start":number|null,"end":number|null,"step":number|null,"dwell_s":number|null,"pattern":"ramp_up|up_down|five_point","loop":boolean,"unit":string|null}|null,"plc":{"area":"D|M","index":number,"value":number}|null,"answer":string|null,"rationale":string}
+{"intent":"set_output|run_routine|plc_write|calibrate|auto_calibrate|answer|stop|reset|unknown","value":number|null,"unit":string|null,"sensor_min":number|null,"sensor_max":number|null,"sensor_unit":string|null,"profile_hint":string|null,"routine":{"start":number|null,"end":number|null,"step":number|null,"dwell_s":number|null,"pattern":"ramp_up|up_down|five_point","loop":boolean,"unit":string|null}|null,"plc":{"area":"D|M","index":number,"value":number}|null,"cal":{"unit":string|null,"points":[{"set":number,"measured":number}]}|null,"answer":string|null,"rationale":string}
 Currently selected output (used when the user does not name one): ${p.label} (${p.kind === 'V' ? 'voltage' : 'current'}).
 PLC: a Delta DVP-20SX2 is read over Modbus. Its ISPSoft program stores raw analog readings in D7000 (AD_CH0), D7001 (AD_CH1), D7002 (AD_CH3) and scaled values in D7004 voltaje1 (V, CH0), D7005 voltaje2 (V, CH1), D7003 amp4_20 (mA); M0 Aux (internal relay, writable), X0 Paro (physical stop push-button input, read-only), X1 Arranque (physical start push-button input, read-only), M2 Paro_MODBUS (stop command over Modbus, writable: set it to 1 to stop the process from the app). The telemetry lists the configured map with each register resolution. Writable registers and coils are marked writable in the telemetry.
 - intent "plc_write" to write a PLC register or coil: plc {area: "D" or "M", index (number after D/M), value (engineering units of that register as listed in telemetry; 1/0 for coils)}. Only use registers marked writable.
-- intent "answer" when the user asks a question, wants a diagnosis, conclusions or an analysis of the readings: put the explanation in "answer" (2-6 short sentences, in ${LANG === 'en' ? 'English' : 'Spanish (Mexico)'}), comparing what the generator sends with what the PLC reads (expected 0-10 V ↔ CH0, 0.5-4.5 V ↔ CH1, 4-20 mA ↔ CH2, NTC temperature ↔ CH3), flagging deviations > 2 % of full scale, open loops (< 4 mA), alarms or a TOTAL STOP state. If an adjustment would help, you may instead return the action intent (set_output / run_routine / plc_write) and still explain it in "answer"; the human confirms every action.
+- intent "answer" when the user asks a question, wants a diagnosis, conclusions or an analysis of the readings: put the explanation in "answer" (2-6 short sentences, in ${LANG === 'en' ? 'English' : 'Spanish (Mexico)'}), comparing what the generator sends with what the PLC reads (expected 0-10 V ↔ CH0, 0.5-4.5 V ↔ CH1, 4-20 mA ↔ CH3, NTC temperature ↔ CH2 / D1112 by default), flagging deviations > 2 % of full scale, open loops (< 4 mA), alarms or a TOTAL STOP state. If an adjustment would help, you may instead return the action intent (set_output / run_routine / plc_write) and still explain it in "answer"; the human confirms every action.
+- intent "calibrate" when the user dictates calibration measurements of a generator output ("pedí 5 volts y el multímetro marca 4.87", "a 2 V mide 1.95 y a 8 V mide 7.82", "at 12 mA the meter reads 11.8"): cal {unit, points: [{set: value requested, measured: value read on the multimeter}]} and profile_hint for the output. Never compute the correction yourself.
+- intent "auto_calibrate" when the user asks to calibrate / adjust / match an output automatically using the PLC readings ("calibra la salida de 0 a 10 con el PLC", "ajusta las salidas para que coincidan con lo que mide el PLC", "auto calibrate the 0.5-4.5 V output"): set profile_hint for the output (one output per command). The app steps the output, reads the PLC and asks the human to confirm the correction.
 - "answer" is null for plain commands.
 Live telemetry (JSON, generator + PLC): ${JSON.stringify(typeof plcTelemetry === 'function' ? plcTelemetry() : {})}`;
 }
@@ -376,6 +406,7 @@ function normAI(o) {
   const out = { intent: INTENTS.includes(o.intent) ? o.intent : 'unknown', rationale: String(o.rationale || ''), answer: o.answer ? String(o.answer) : null };
   if (o.plc && typeof o.plc === 'object' && o.plc.area) out.plc = { area: String(o.plc.area).toUpperCase(), index: num(o.plc.index), value: num(o.plc.value) };
   if (Array.isArray(o.findings) || Array.isArray(o.wiring)) { out.findings = o.findings || []; out.wiring = o.wiring || []; }
+  if (o.cal && typeof o.cal === 'object') out.cal = { unit: o.cal.unit == null ? null : String(o.cal.unit), points: (Array.isArray(o.cal.points) ? o.cal.points : []).map(q => ({ set: num(q && q.set), measured: num(q && q.measured) })).filter(q => q.set != null && q.measured != null).slice(0, 12) };
   ['value', 'sensor_min', 'sensor_max'].forEach(k => { out[k] = num(o[k]); });
   ['unit', 'sensor_unit', 'profile_hint'].forEach(k => { out[k] = o[k] == null ? null : String(o[k]); });
   if (o.routine && typeof o.routine === 'object') {
@@ -713,6 +744,7 @@ function setLab(st, rEs, rEn) {
   renderLab();
 }
 function labSafeStop(reasonEs, reasonEn, src) {
+  if (SHARE.guest) { shareSend({ t: 'stop' }); return; }      // invitado: el PARO lo ejecuta la laptop
   const wasRun = !!LAB.run;
   LAB.run = null; LAB.pending = null; LAB.target = null;
   if (linkUp()) {
@@ -739,6 +771,7 @@ function rearm() {
 }
 // Reset: detiene la rutina y lleva cada salida a su mínimo normal (AO1 0 V · AO2 0.5 V · AO3 0 V → lazo ≈ 4 mA), sin latch
 function labReset(src) {
+  if (SHARE.guest) { if (shareSend({ t: 'reset' })) toast(L('Reset enviado a la laptop', 'Reset sent to the laptop'), 'info'); return; }
   if (!linkUp()) { toast(errMsg('E_NO_LINK'), 'warn'); return; }
   if (LAB.state === 'SAFE_STOP') { toast(errMsg('E_LATCHED'), 'warn'); return; }
   const wasRun = !!LAB.run;
@@ -813,6 +846,7 @@ function vfwStop() { vfw.on = false; clearInterval(vfw.timer); vfw.timer = null;
 let busy = false;
 async function submitCommand(text, src) {
   text = String(text || '').trim();
+  if (SHARE.guest) { shareGuestCmd(text); return; }            // invitado: se ejecuta en la laptop
   if (LAB.photo) { if (!busy) inspectPhoto(text, src); return; }
   if (!text || busy) return;
   busy = true; $('#aiSend').disabled = true;
@@ -912,6 +946,8 @@ async function inspectPhoto(text, src) {
 }
 function planText(plan, lang) {
   if (plan.kind === 'plc') return 'PLC ' + plcPlanText(plan);
+  if (plan.kind === 'cal') return calText(plan, lang);
+  if (plan.kind === 'autocal') return (lang === 'en' ? 'Automatic calibration of ' : 'Calibración automática de ') + PROFILES[plan.prof].label + (lang === 'en' ? ' with the PLC' : ' con el PLC');
   if (plan.kind === 'answer') return lang === 'en' ? 'Answer' : 'Respuesta';
   const p = PROFILES[plan.prof] || LAB.prof, en = lang === 'en';
   if (plan.kind === 'set') return `${p.label} → ${fmtEng(p, plan.raw)} (${plan.raw} ${p.kind === 'V' ? 'mV' : 'µA'}) · ${fmt(plan.pct, 1)} %`;
@@ -924,6 +960,8 @@ function planText(plan, lang) {
 }
 const sayNum = (v, d) => fmt(v, d).replace(/\.00$/, '');
 function speakPlan(plan) {
+  if (plan.kind === 'cal') { const p = PROFILES[plan.prof]; speak(`Calibración de la salida ${p.label.replace('–', ' a ')} con ${plan.pts.length} puntos. ¿Guardar en la ESP32?`, `Calibration of the ${p.label.replace('–', ' to ')} output with ${plan.pts.length} points. Store it on the ESP32?`); return; }
+  if (plan.kind === 'autocal') { const p = PROFILES[plan.prof]; speak(`Calibración automática de la salida ${p.label.replace('–', ' a ')} con el PLC, unos ${plan.secs} segundos. ¿Iniciar?`, `Automatic calibration of the ${p.label.replace('–', ' to ')} output with the PLC, about ${plan.secs} seconds. Start?`); return; }
   if (plan.kind === 'plc') { speak('Escribir en el PLC: ' + plcPlanText(plan) + '. ¿Confirmar?', 'Write to the PLC: ' + plcPlanText(plan) + '. Confirm?'); return; }
   const p = PROFILES[plan.prof] || LAB.prof;
   if (plan.kind === 'set') {
@@ -952,6 +990,10 @@ function showConfirm(cmd, v, text, engine, photoUrl) {
       <div class="cf-grid"><span>PLC</span><b>${plcName(e)} · ${escapeHtml(e.name)}</b>
       <span>Modbus</span><b>${isCoil(e) ? `FC05 · ${a} ← ${v.plan.raw ? 'FF00' : '0000'}` : `FC06 · ${a} ← ${v.plan.raw}`}</b>
       <span>${L('Transporte', 'Transport')}</span><b>${plcTxName()}</b></div>`;
+  } else if (v.ok && v.plan.kind === 'cal') {
+    body = ans + calCardHtml(v.plan);
+  } else if (v.ok && v.plan.kind === 'autocal') {
+    body = ans + autoCalCardHtml(v.plan);
   } else if (!v.ok) {
     body = `<div class="cf-err"><b>${v.code}</b> ${escapeHtml(errMsg(v.code, v.d))}</div>`;
   } else if (v.plan.kind === 'set') {
@@ -978,7 +1020,7 @@ function showConfirm(cmd, v, text, engine, photoUrl) {
     ${v.ok ? '' : ans}${body}
     ${why ? `<div class="cf-note">${why}</div>` : ''}
     <div class="cf-act">
-      ${v.ok && v.plan.kind !== 'answer' ? `<button class="btn sm primary" id="cfOk" type="button" ${can ? '' : 'disabled'}>${v.plan.kind === 'routine' ? L('Confirmar y ejecutar rutina', 'Confirm and run routine') : v.plan.kind === 'plc' ? L('Confirmar y escribir en el PLC', 'Confirm and write to the PLC') : L('Confirmar', 'Confirm')}</button>` : ''}
+      ${v.ok && v.plan.kind !== 'answer' ? `<button class="btn sm primary" id="cfOk" type="button" ${can ? '' : 'disabled'}>${v.plan.kind === 'routine' ? L('Confirmar y ejecutar rutina', 'Confirm and run routine') : v.plan.kind === 'plc' ? L('Confirmar y escribir en el PLC', 'Confirm and write to the PLC') : v.plan.kind === 'cal' ? L('Guardar calibración en la ESP32', 'Store calibration on the ESP32') : v.plan.kind === 'autocal' ? L('Iniciar calibración automática', 'Start automatic calibration') : L('Confirmar', 'Confirm')}</button>` : ''}
       ${v.ok && LAB.state === 'SAFE_STOP' ? `<button class="btn sm" id="cfArm" type="button">${L('Rearmar', 'Rearm')}</button>` : ''}
       <button class="btn sm ghost" id="cfNo" type="button">${v.ok && v.plan.kind !== 'answer' ? L('Cancelar', 'Cancel') : L('Cerrar', 'Close')}</button>
     </div>`;
@@ -1000,6 +1042,8 @@ function confirmPending() {
   if (!v.ok) { const m = errMsg(v.code, v.d), [mEs, mEn] = both(() => errMsg(v.code, v.d)); audit('block', mEs, mEn, { code: v.code, src: 'ui' }); toast(`${v.code}: ${m}`, 'bad', 4200); return; }
   LAB.pending = null; $('#aiConfirm').hidden = true;
   if (v.plan.kind === 'plc') { plcWrite(v.plan, 'ui'); speak('Confirmado', 'Confirmed'); return; }
+  if (v.plan.kind === 'cal') { applyCal(v.plan); return; }
+  if (v.plan.kind === 'autocal') { runAutoCal(v.plan); return; }
   if (v.plan.prof && !useOutput(v.plan.prof, 'ui')) return;
   if (v.plan.kind === 'set') {
     labWrite(v.plan.raw, PROFILES[v.plan.prof]);
@@ -1216,7 +1260,7 @@ function buildLab() {
   $('#auditClear').addEventListener('click', () => { if (!LAB.audit.length || !confirm(L('¿Borrar la bitácora?', 'Clear the audit log?'))) return; LAB.audit = []; store.set('audit', []); renderAudit(); });
   // motor de IA (local, OpenRouter, Ollama o Gemini); las keys se guardan solo en este navegador
   $('#btnKey').addEventListener('click', openAIDialog);
-  $('#aiEngine').addEventListener('click', openAIDialog);
+  $('#aiEngine').addEventListener('click', () => { if (!SHARE.guest) openAIDialog(); });
   // atajos físicos de seguridad: Escape siempre; Espacio fuera de campos de texto
   document.addEventListener('keydown', e => {
     const tg = e.target, typing = tg && (tg.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName));

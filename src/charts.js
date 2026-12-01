@@ -86,6 +86,8 @@ function plcGenSnap() {
   return g;
 }
 const fmtErr = err => (Math.abs(err) >= 1000 ? (err > 0 ? '> +999' : '< −999') : (err >= 0 ? '+' : '') + fmt(err, 1));
+// muestra más cercana a i que tenga el canal k (las lecturas rápidas de entradas solo traen X)
+function vzNear(H, i, k) { for (let d = 0; d < H.length; d++) { if (H[i - d] && H[i - d].v[k] !== undefined) return H[i - d]; if (H[i + d] && H[i + d].v[k] !== undefined) return H[i + d]; } return null; }
 function plcErrPct(e, eng, sent) { const p = e.link && PROFILES[e.link]; if (!p || sent == null) return null; return (eng - sent) / ((p.max - p.min) / 1000) * 100; }
 function drawPlc() {
   const cv = $('#plcChart'); if (!cv || !PLC_VIS.on || document.hidden) return;
@@ -108,19 +110,19 @@ function drawPlc() {
   const rows = [];
   let y = 6;
   A.forEach(({ e, k }) => {
-    const col = seriesColor(k), lo0 = Math.min(e.emin, e.emax), hi0 = Math.max(e.emin, e.emax), span = (hi0 - lo0) || 1, dec = vzDec(span);
+    const col = seriesColor(k), [lo0, hi0] = plcRange(e), span = (hi0 - lo0) || 1, dec = vzDec(span), unit = plcUnit(e);
     const lo = lo0 - span * 0.06, hiV = hi0 + span * 0.06;
     const top = y + 22, bot = y + LH - 10, Y = v => bot - (bot - top) * (clamp(v, lo, hiV) - lo) / (hiV - lo);
     const cur = PLC.vals[e.key], over = v => v > hi0 + span * 0.002, under = v => v < lo0 - span * 0.002;
-    const outNow = cur && (over(cur.eng) || under(cur.eng));
+    const outNow = cur && isFinite(cur.eng) && (over(cur.eng) || under(cur.eng));
     // encabezado: nombre · registro · unidad  |  valor actual
     g.textAlign = 'left'; g.textBaseline = 'alphabetic';
     g.font = `600 12.5px ${ink.ui}`; g.fillStyle = ink.text; g.fillText(e.name, pad.l, y + 12);
     const nw = g.measureText(e.name).width;
-    g.font = `500 10.5px ${ink.mono}`; g.fillStyle = ink.muted; g.fillText(`${plcName(e)} · ${e.unit}`, pad.l + nw + 8, y + 12);
+    g.font = `500 10.5px ${ink.mono}`; g.fillStyle = ink.muted; g.fillText(`${plcName(e)} · ${unit}`, pad.l + nw + 8, y + 12);
     g.fillStyle = col; g.fillRect(pad.l - 12, y + 4, 4, 10);
     g.textAlign = 'right'; g.font = `700 12.5px ${ink.mono}`; g.fillStyle = outNow ? ink.bad : ink.text;
-    const vtxt = cur ? `${fmt(cur.eng, dec)} ${e.unit}` : '—'; g.fillText(vtxt, pad.l + W, y + 12);
+    const vtxt = cur && isFinite(cur.eng) ? `${fmt(cur.eng, dec)} ${unit}` : '—'; g.fillText(vtxt, pad.l + W, y + 12);
     if (outNow) { const vw = g.measureText(vtxt).width; g.font = `600 10.5px ${ink.ui}`; g.fillText(L('fuera de escala', 'out of scale') + (over(cur.eng) ? ' ▲' : ' ▼'), pad.l + W - vw - 10, y + 12); }
     // rejilla y eje
     g.strokeStyle = ink.line; g.lineWidth = 1; g.font = `500 10px ${ink.mono}`; g.fillStyle = ink.muted; g.textAlign = 'right';
@@ -133,20 +135,21 @@ function drawPlc() {
     g.stroke(); g.setLineDash([]);
     // señal del PLC
     g.strokeStyle = col; g.lineWidth = 2; g.lineJoin = 'round'; g.beginPath(); st = false;
-    H2.forEach(s => { const v = s.v[e.key]; if (v === undefined) { st = false; return; } const xx = X(s.t), yy = Y(v); if (st) g.lineTo(xx, yy); else { g.moveTo(xx, yy); st = true; } });
+    H2.forEach(s => { const v = s.v[e.key]; if (v === undefined) return; if (!isFinite(v)) { st = false; return; } const xx = X(s.t), yy = Y(v); if (st) g.lineTo(xx, yy); else { g.moveTo(xx, yy); st = true; } });
     g.stroke();
     // marcas fuera de escala en el borde
     let lastTri = -1e9;                                          // como máximo una marca cada 14 px
-    H2.forEach(s => { const v = s.v[e.key]; if (v === undefined || !(over(v) || under(v))) return; const xx = X(s.t); if (xx - lastTri < 14) return; lastTri = xx; if (over(v)) vzTri(g, xx, top - 4, true, ink.bad); else vzTri(g, xx, bot + 4, false, ink.bad); });
-    const last = H2[H2.length - 1]; if (last && last.v[e.key] !== undefined) vzDot(g, X(last.t), Y(last.v[e.key]), col, ring, 3);
+    H2.forEach(s => { const v = s.v[e.key]; if (v === undefined || !isFinite(v) || !(over(v) || under(v))) return; const xx = X(s.t); if (xx - lastTri < 14) return; lastTri = xx; if (over(v)) vzTri(g, xx, top - 4, true, ink.bad); else vzTri(g, xx, bot + 4, false, ink.bad); });
+    const last = [...H2].reverse().find(s => s.v[e.key] !== undefined && isFinite(s.v[e.key])); if (last) vzDot(g, X(last.t), Y(last.v[e.key]), col, ring, 3);
     g.restore();
-    if (hi >= 0 && H2[hi].v[e.key] !== undefined) vzDot(g, X(H2[hi].t), Y(H2[hi].v[e.key]), col, ring, 4);
+    const sk = hi >= 0 ? vzNear(H2, hi, e.key) : null;
+    if (sk && isFinite(sk.v[e.key])) vzDot(g, X(sk.t), Y(sk.v[e.key]), col, ring, 4);
     if (hi >= 0) {
-      const s = H2[hi], v = s.v[e.key], sent = s.g ? s.g[e.key] : null, err = v === undefined ? null : plcErrPct(e, v, sent);
-      const bad = v !== undefined && (over(v) || under(v));
-      let sub = sent != null ? `${L('generador', 'generator')} ${fmt(sent, 2)} ${escapeHtml(e.unit)}${err != null ? ` · ${fmtErr(err)} % FS` : ''}` : '';
-      if (bad) sub = `<em>${L('fuera de escala', 'out of scale')} (${fmt(lo0, dec)}–${fmt(hi0, dec)} ${escapeHtml(e.unit)})</em>${sub ? ' · ' + sub : ''}`;
-      rows.push(vzRow(col, v === undefined ? '—' : `${fmt(v, dec)} ${escapeHtml(e.unit)}`, `${e.name} · ${plcName(e)}`, sub));
+      const s = sk || H2[hi], v = s.v[e.key], sent = s.g ? s.g[e.key] : null, err = v === undefined ? null : plcErrPct(e, v, sent);
+      const bad = v !== undefined && isFinite(v) && (over(v) || under(v));
+      let sub = sent != null ? `${L('generador', 'generator')} ${fmt(sent, 2)} ${escapeHtml(unit)}${err != null ? ` · ${fmtErr(err)} % FS` : ''}` : '';
+      if (bad) sub = `<em>${L('fuera de escala', 'out of scale')} (${fmt(lo0, dec)}–${fmt(hi0, dec)} ${escapeHtml(unit)})</em>${sub ? ' · ' + sub : ''}`;
+      rows.push(vzRow(col, v === undefined || !isFinite(v) ? '—' : `${fmt(v, dec)} ${escapeHtml(unit)}`, `${e.name} · ${plcName(e)}`, sub));
     }
     y += LH;
   });
@@ -159,12 +162,13 @@ function drawPlc() {
     g.textAlign = 'right'; g.font = `700 12px ${ink.mono}`; g.fillStyle = cur && cur.raw ? col : ink.muted; g.fillText(cur ? (cur.raw ? 'ON' : 'OFF') : '—', pad.l + W, y + 11);
     const sy = y + 17;
     g.fillStyle = ink.line; g.fillRect(pad.l, sy + 5, W, 1);
-    H2.forEach((s, i) => {
+    const P = H2.filter(s => s.v[e.key] !== undefined);
+    P.forEach((s, i) => {
       if (!s.v[e.key]) return;
-      const x0 = Math.max(pad.l, X(s.t)), x1 = Math.min(pad.l + W, X(i + 1 < H2.length ? H2[i + 1].t : tNow));
-      if (x1 > x0) { g.fillStyle = col; g.fillRect(x0, sy, x1 - x0, 10); }
+      const x0 = Math.max(pad.l, X(s.t)), x1 = Math.min(pad.l + W, X(i + 1 < P.length ? P[i + 1].t : tNow));
+      if (x1 > x0) { g.fillStyle = col; g.fillRect(x0, sy, Math.max(2, x1 - x0), 10); }
     });
-    if (hi >= 0) { const v = H2[hi].v[e.key]; rows.push(vzRow(col, v === undefined ? '—' : v ? 'ON' : 'OFF', `${e.name} · ${plcName(e)}`)); }
+    if (hi >= 0) { const sk = vzNear(H2, hi, e.key), v = sk ? sk.v[e.key] : undefined, ed = PLC.edges[e.key]; rows.push(vzRow(col, v === undefined ? '—' : v ? 'ON' : 'OFF', `${e.name} · ${plcName(e)}`, ed ? `${ed.n} ${L('pulsos', 'presses')}` : '')); }
     y += CH;
   });
   // eje de tiempo
@@ -184,7 +188,7 @@ function drawPlc() {
 function plcCsv() {
   if (!PLC.hist.length) { toast(L('Aún no hay lecturas para exportar', 'No readings to export yet'), 'warn'); return; }
   const keys = PLC.map.map(e => e.key), t0 = PLC.hist[0].t, wall = Date.now() - performance.now();
-  const head = ['fecha_hora', 't_s', ...PLC.map.map(e => `${plcName(e)} ${e.name}${isCoil(e) ? '' : ' (' + e.unit + ')'}`), ...PLC.map.filter(e => e.link && !isCoil(e)).map(e => `generador ${plcName(e)} (${e.unit})`)];
+  const head = ['fecha_hora', 't_s', ...PLC.map.map(e => `${plcName(e)} ${e.name}${isCoil(e) ? '' : ' (' + plcUnit(e) + ')'}`), ...PLC.map.filter(e => e.link && !isCoil(e)).map(e => `generador ${plcName(e)} (${e.unit})`)];
   const q = v => `"${String(v).replace(/"/g, '""')}"`;
   const lines = [head.map(q).join(',')].concat(PLC.hist.map(s => [new Date(wall + s.t).toISOString(), fmt((s.t - t0) / 1000, 2), ...keys.map(k => (s.v[k] === undefined ? '' : s.v[k])), ...PLC.map.filter(e => e.link && !isCoil(e)).map(e => (s.g && s.g[e.key] != null ? fmt(s.g[e.key], 3) : ''))].join(',')));
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv' }));

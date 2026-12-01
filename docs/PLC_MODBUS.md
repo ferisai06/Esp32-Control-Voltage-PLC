@@ -16,7 +16,10 @@ La tarjeta **PLC Delta DVP-20SX2 · Modbus** reemplaza al VI de LabVIEW (`NTC.vi
 - [Parámetros y tiempos de espera](#parámetros-y-tiempos-de-espera)
 - [Direccionamiento Modbus del DVP](#direccionamiento-modbus-del-dvp)
 - [Mapa de registros](#mapa-de-registros)
+- [Botones físicos (X0 / X1)](#botones-físicos-x0--x1)
+- [Temperatura NTC](#temperatura-ntc)
 - [Lecturas y gráfica en vivo](#lecturas-y-gráfica-en-vivo)
+- [Calibración con el PLC](#calibración-con-el-plc)
 - [Escritura segura](#escritura-segura)
 - [Voz e IA con telemetría](#voz-e-ia-con-telemetría)
 - [Gemini Vision](#gemini-vision--revisión-del-cableado)
@@ -34,7 +37,7 @@ Primera conexión con el PLC real del autor (1 de diciembre de 2026, laptop Wind
 | Programa | `SenalesModbusNTC` en ISPSoft, que pasa las entradas analógicas a D7000–D7005 |
 | Lecturas | D7004 `voltaje1` y D7005 `voltaje2` llegan en **milésimas de volt** (raw 8925 ≈ 8.93 V). D7003 `amp4_20` llega en mA enteros (raw 20 = 20 mA) |
 
-Con esas lecturas, D7004 y D7005 se escalan con **RAW 0–10000 = 0–10 V** (el botón *Escala ×1000* de cada fila lo hace con un clic).
+Lo mismo indicaba el VI de LabVIEW, que graficaba «Voltaje 1 (mV)» de 0 a 10000 y «Voltaje 2 (mV)» de 0 a 4500. Por eso, desde la versión 3.5 el mapa usa **RAW 0–10000 = 0–10 V** por defecto para D7004 y D7005.
 
 ## Transportes
 
@@ -125,22 +128,48 @@ El mapa inicial usa las variables del programa de ISPSoft (`SenalesModbusNTC`). 
 
 | Nombre | Registro | Modbus | Crudo → ingeniería (por defecto) | Escritura | Vínculo |
 |---|---|---|---|---|---|
-| Voltaje 1 · CH0 | D7004 (`voltaje1`) | 39772 | 0…10 → 0…10 V | no | 0–10 V |
-| Voltaje 2 · CH1 | D7005 (`voltaje2`) | 39773 | 0…10 → 0…10 V | no | 0.5–4.5 V |
+| Voltaje 1 · CH0 | D7004 (`voltaje1`) | 39772 | 0…10000 mV → 0…10 V | no | 0–10 V |
+| Voltaje 2 · CH1 | D7005 (`voltaje2`) | 39773 | 0…10000 mV → 0…10 V | no | 0.5–4.5 V |
 | Corriente 4-20 mA | D7003 (`amp4_20`) | 39771 | 4…20 → 4…20 mA | no | 4–20 mA |
 | Aux | M0 | 2048 | bobina (relevador interno) | sí | — |
 | Arranque | X1 | 1025 | entrada física (botón de arranque) | no | — |
 | Paro | X0 | 1024 | entrada física (botón de paro) | no | — |
 | Paro_MODBUS | M2 | 2050 | bobina: paro del proceso desde la app | sí | — |
+| Temperatura NTC | D1112 (promedio de AI CH2) | 5208 | 0…2000 → 0…10 V → NTC β → °C | no | — |
 
 - **Arranque y Paro son entradas físicas** (`X1`, `X0`): la app muestra su estado pero no puede escribirlas; un intento por voz responde `E_PLC_RO`. Para detener el proceso desde la app se usa **`M2 Paro_MODBUS`**.
-- **Al actualizar desde el mapa anterior** (M1 Arranque / M2 Paro), la app adopta este programa una sola vez y conserva las escalas que ya ajustaste en D7003–D7005.
-- **Con el PLC del autor**, D7004 y D7005 llegan en milésimas: usa **Escala ×1000** en sus filas (o pon RAW MAX = 10000) para leer volts.
+- **Al actualizar desde un mapa guardado**, la app hace los cambios una sola vez y conserva tus ajustes:
+  - desde M1 Arranque / M2 Paro, adopta el programa actual y conserva las escalas de D7003–D7005;
+  - desde la versión 3.4, agrega la fila del NTC y cambia D7004/D7005 de RAW 0–10 a 0–10000.
+- **Si tu programa guarda los voltajes de otra forma** (por ejemplo, en volts enteros), cambia RAW MAX en el mapa. La fila te ofrece **Escala ×10ⁿ** si el valor no cuadra con la escala.
 - Los registros crudos del convertidor son `D7000` (AD_CH0), `D7001` (AD_CH1) y `D7002` (AD_CH3). Se pueden agregar con **+ Registro** (±10 V = ±2000, ±20 mA = ±1000).
-- Cada fila define nombre, área (D, M, X, Y), número, rango crudo, rango de ingeniería, unidad, si se puede escribir y sus límites, y con qué salida del generador se compara (`v10`, `v45`, `ma`). La columna **Modbus** muestra la dirección calculada.
+- Cada fila define nombre, área (D, M, X, Y), número, rango crudo, rango de ingeniería, unidad, si se puede escribir y sus límites, con qué salida del generador se compara (`v10`, `v45`, `ma`) y la **conversión** (lineal o NTC). La columna **Modbus** muestra la dirección calculada.
 - La tabla tiene anchos fijos por columna y se desplaza de lado en pantallas angostas, sin que ningún campo se encime.
 
-> **Resolución:** un registro entero de 16 bits con RAW 0–10 = 0–10 V solo entrega 1 V por cuenta. La comparación contra el generador tolera ±½ cuenta y el diagnóstico avisa cuando la resolución es gruesa. Para ver decimales, guarda el valor escalado en ISPSoft (×1000 o ×100) y ajusta RAW MAX.
+> **Resolución:** con RAW 0–10000 = 0–10 V la resolución es de 1 mV. Un registro con RAW 0–10 = 0–10 V solo entregaría 1 V por cuenta. La comparación contra el generador tolera ±½ cuenta y el diagnóstico avisa cuando la resolución es gruesa. Para ver decimales, guarda el valor escalado en ISPSoft (×1000 o ×100) y ajusta RAW MAX.
+
+## Botones físicos (X0 / X1)
+
+`X0 Paro` y `X1 Arranque` son botones de pulso: si se leen solo cada medio segundo, una pulsación breve se pierde entre dos lecturas. Por eso las entradas `X` se leen aparte:
+
+- **Lectura rápida:** cada 150 ms (300 ms vía ESP32), con `FC02 · 1024 × 2`. Se intercala con la lectura normal sin apilar peticiones.
+- **Memoria de pulsos:** cada flanco OFF → ON se cuenta. La fila muestra *pulsado N veces · último hace X s* aunque el botón ya se haya soltado, y la gráfica marca el pulso en su franja.
+- Los pulsos también van en la telemetría para la IA y en el diagnóstico local.
+- Un pulso de menos de ~150 ms todavía puede escaparse. Si hace falta, el programa de ISPSoft puede retener la entrada en una marca M.
+
+## Temperatura NTC
+
+La fila **Temperatura NTC** convierte una entrada analógica a °C con la ecuación Beta, como hacía el VI de LabVIEW:
+
+1. **RAW → volts** con raw/ing. min/max (en el DVP, ±10 V = ±2000 cuentas).
+2. **Volts → resistencia** del NTC según el divisor: NTC a GND con la resistencia fija a Vs, o al revés.
+3. **Resistencia → °C:** `1/T = 1/T₀ + ln(R/R₂₅)/β`.
+
+Los parámetros se editan en el **Mapa de registros**, en la fila que aparece bajo el NTC: Vs, R fija, R₂₅, β, T₀, posición del NTC y límites del carril de la gráfica. Por defecto: Vs 5 V, R fija 10 kΩ, R₂₅ 10 kΩ, β 3950, T₀ 25 °C, NTC a GND, carril 0–60 °C.
+
+> **Verifica el registro.** Tu tabla de símbolos actual no tiene una variable de temperatura, así que el valor por defecto es **D1112** (promedio del canal CH2, el único canal analógico libre). Si en ISPSoft la temperatura está en otro registro, cámbialo. Si el PLC ya calcula los °C (por ejemplo ×10), elige **Conversión → lineal** y pon la escala (RAW 0–1000 = 0–100 °C).
+
+Si el voltaje queda fuera del divisor (NTC desconectado o en corto), la fila muestra «—» y el diagnóstico lo avisa.
 
 ## Lecturas y gráfica en vivo
 
@@ -163,6 +192,26 @@ El mapa inicial usa las variables del programa de ISPSoft (`SenalesModbusNTC`). 
 - La paleta de las series está validada para daltonismo y contraste en tema claro y oscuro.
 
 Si el PLC deja de responder, la tarjeta pasa a **Error**, sigue reintentando con espera creciente y lo anota en la bitácora. Al volver a responder regresa sola a **En línea**.
+
+## Calibración con el PLC
+
+El PLC puede servir como instrumento para calibrar las salidas del generador: compara lo que manda cada salida con lo que mide su entrada y corrige la ESP32 para que coincidan.
+
+1. Pulsa **Calibrar con el PLC** en la fila del registro (D7004 o D7005), o di *«calibra la salida de 0 a 10 con el PLC»*.
+2. La tarjeta muestra el plan: 5 puntos (0, 2.5, 5, 7.5 y 10 V en AO1), el registro que se lee y su resolución. Se confirma con **Iniciar calibración automática**.
+3. La app pasa a EJECUTANDO y recorre los puntos **sin corrección** (`R<n>`). En cada uno espera 1.8 s a que se estabilicen el filtro RC y el promedio del PLC, y luego promedia 3 lecturas nuevas.
+4. Al terminar, la salida vuelve a su valor y aparece la recta `V_real = a · V_mando + b`, con la tabla de errores antes y después.
+5. **Guardar calibración en la ESP32** envía `C<n>=a,b`. Desde ese momento el generador entrega lo que mide el PLC.
+
+En modo demo (la ESP32 virtual tiene un error de ganancia de 1.1 %) la calibración encuentra a ≈ 1.010, y después el PLC lee 7.50 V con 7.50 V pedidos.
+
+**Protecciones:**
+
+- **Resolución:** solo calibra si el registro tiene resolución suficiente (al menos 0.5 % de la escala). `amp4_20` en mA enteros no alcanza, y la app responde `E_CAL_RES`: calibra el 4–20 mA con el multímetro por voz, o escálalo ×100 en ISPSoft.
+- **Límites de la ESP32:** la corrección debe estar dentro de lo que acepta el firmware (a 0.5–2, b ±1 V; m 0.5–10 mA/V, c ±10 mA). Si no, `E_CAL_RANGE`.
+- **Interrupciones:** PARO TOTAL, perder el PLC o la ESP32, o pulsar **Detener**, cancelan la medición sin guardar nada.
+
+También se puede calibrar **dictando lo que marca el multímetro** (con Gemini o con el intérprete local); ver [GUIA_DE_USO.md](GUIA_DE_USO.md#calibración-por-voz).
 
 ## Escritura segura
 
@@ -244,8 +293,11 @@ Todo esto está cubierto por pruebas automáticas con un puerto serie simulado (
 | *el puerto no abrió en 6 s* | Puerto Bluetooth o driver colgado: desconecta y conecta el cable |
 | *se desconectó el cable USB del PLC* | Se retiró el cable o Windows reinició el driver; vuelve a conectar |
 | Aviso de *parece el USB de una ESP32* | Elegiste el COM de la placa ESP32 (CP210x/Espressif); elige el del PLC |
-| Valores enormes (8925 V) y *fuera de escala* | El PLC manda milésimas: pulsa **Escala ×1000** en esa fila |
-| Solo se ven números enteros | Las variables del PLC son enteras con RAW 0–10: escálalas ×1000 en ISPSoft y ajusta RAW MAX |
+| Valores enormes y *fuera de escala* | La escala del mapa no coincide con el programa: pulsa **Escala ×10ⁿ** en esa fila |
+| Solo se ven números enteros | La variable del PLC está en unidades enteras: escálala ×1000 en ISPSoft y ajusta RAW MAX |
+| Un botón no cambia en la app | Revisa que esté en el mapa (X0 / X1) y su cableado al común `S/S`; la fila cuenta los pulsos aunque sean breves |
+| La temperatura sale «—» | El voltaje está fuera del divisor: revisa el NTC, el registro (D1112 por defecto) y Vs / R fija en el mapa |
+| *E_CAL_RES* al calibrar con el PLC | El registro no tiene resolución suficiente: escálalo en ISPSoft o calibra con el multímetro por voz |
 | *este navegador no tiene Web Serial* | Firefox, Safari o celular: usa Chrome o Edge en la laptop, o **Vía ESP32** |
 | *la ESP32 respondió ERR* | El firmware de la ESP32 no tiene `modbus_gw.py` |
 | `MBE,…,TIMEOUT` vía ESP32 | Cableado A/B invertido, tierra sin unir o pin DE incorrecto |

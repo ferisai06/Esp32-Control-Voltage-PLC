@@ -7,6 +7,7 @@ module.exports = function serialMock(o) {
   const D = Object.assign({}, o.values), M = {}, t0 = Date.now();
   const reg = a => (o.wave && a in D ? Math.round(D[a] * (1 + 0.06 * Math.sin((Date.now() - t0) / 2500))) : (D[a] ?? 0));
   window.__ser = { opens: 0, closes: 0, writes: 0 };
+  window.__bits = M;                                                // para simular botones: __bits[1025] = 1 (X1)
   function reply(pdu) {
     const [u, fc, ah, al, qh, ql] = pdu, addr = ah << 8 | al, q = qh << 8 | ql; let r;
     if (fc === 3) { r = [u, 3, q * 2]; for (let k = 0; k < q; k++) { const v = reg(addr + k) & 0xFFFF; r.push(v >> 8, v & 255); } }

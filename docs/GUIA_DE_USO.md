@@ -56,6 +56,9 @@ Ejemplos: *«Simula 3.5 bar en un sensor de 0 a 10 bar»*, *«Pon 12 miliamperio
 - **Escribir:** usa el interruptor de la bobina o el campo **Escribir** (requiere estar fuera de PARO TOTAL).
 - Por voz: *«Activa M2»* (Paro_MODBUS), *«Apaga M0»*, *«Hazme un diagnóstico»*. Arranque (X1) y Paro (X0) son entradas físicas: se leen, pero no se escriben.
 - **Foto:** el botón de cámara manda una foto del tablero a Gemini para revisar el cableado.
+- **Botones Arranque (X1) y Paro (X0):** se leen cada 150 ms y la fila cuenta los pulsos, aunque sean breves.
+- **Temperatura NTC:** fila en °C (D1112 por defecto, conversión Beta configurable en el mapa).
+- **Desde el celular:** con la laptop conectada al PLC y a la ESP32, usa la **sesión compartida** (botón del celular en la barra superior, se une escaneando el QR) para usar la cámara y la voz del celular. Ver [SESION_COMPARTIDA.md](SESION_COMPARTIDA.md).
 
 Detalle completo en [PLC_MODBUS.md](PLC_MODBUS.md).
 
@@ -128,6 +131,20 @@ Necesitas un multímetro. Elige la pestaña del canal en la tarjeta **Calibraci�
 ### Tabla y CSV
 
 Cada medición queda en la tabla (fase antes / después, error y % de escala completa) y se guarda en el navegador. **Exportar CSV** descarga todo para el reporte.
+
+### Calibración por voz
+
+Con el multímetro conectado, dicta o escribe lo que pediste y lo que marca, en la tarjeta **Comandante por voz + IA** (con Gemini o con el intérprete local):
+
+- *«Pedí 5 volts en la salida de 0 a 10 y el multímetro marca 4.87»*: con un punto se corrige solo el desfase.
+- *«Calibra la salida de 0 a 10: a 2 volts mide 1.95 y a 8 volts mide 7.82»*: con dos o más puntos se ajusta la recta completa.
+- *«A 12 miliamperios el multímetro marca 11.8»*: se corrige el transmisor 4–20 mA (`K=m,c`).
+
+La tarjeta muestra la corrección, el error antes y después en cada punto y **Guardar calibración en la ESP32**. Nada se guarda sin confirmar. Si la corrección queda fuera de lo que acepta el firmware, se bloquea con `E_CAL_RANGE`.
+
+### Calibración automática con el PLC
+
+Si el PLC mide la salida con buena resolución (D7004 y D7005 en mV), la app puede calibrarla sola: botón **Calibrar con el PLC** en la fila del registro, o *«calibra la salida de 0 a 10 con el PLC»*. La salida recorre 5 puntos, se compara con lo que lee el PLC y se propone la corrección para que ambos coincidan. Detalle en [PLC_MODBUS.md](PLC_MODBUS.md#calibración-con-el-plc).
 
 ## Visor 3D
 

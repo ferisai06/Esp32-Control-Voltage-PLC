@@ -78,7 +78,8 @@ Así se prueba con el programa `SenalesModbusNTC` de ISPSoft, que convierte las 
 
 - La tierra del generador (GND de J1/J2) debe compartir la referencia con el común analógico del PLC (`VI-`); si no, la lectura flota.
 - El modo de cada canal (voltaje o corriente) debe coincidir con lo configurado en el programa.
-- Los botones físicos de **Paro** y **Arranque** van a las entradas digitales `X0` y `X1` (común `S/S`). La app los muestra en vivo y puede detener el proceso con la marca `M2 Paro_MODBUS`.
+- Los botones físicos de **Paro** y **Arranque** van a las entradas digitales `X0` y `X1` (común `S/S`). La app los lee cada 150 ms, cuenta los pulsos y puede detener el proceso con la marca `M2 Paro_MODBUS`.
+- **NTC:** en el divisor de voltaje hacia una entrada analógica libre del PLC (CH2 → D1112 por defecto en la app). La app convierte a °C con la ecuación Beta; Vs, la resistencia fija, R₂₅ y β se ajustan en el mapa de registros. La bornera J4 de la PCB (GND / SIG / VCC) también está pensada para un NTC, leído por la ESP32 (por implementar en el firmware).
 - La comunicación con la laptop va por un cable USB-serie (CH340) al puerto del PLC, en **Modbus RTU 9600 8E1, estación 1**. Ver [PLC_MODBUS.md](PLC_MODBUS.md).
 - Gemini Vision revisa estas reglas en una foto del tablero.
 

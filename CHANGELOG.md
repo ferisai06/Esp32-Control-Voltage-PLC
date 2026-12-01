@@ -1,5 +1,29 @@
 # Historial de cambios
 
+## [3.5] · 2026-12-01
+
+### Agregado
+- **Sesión compartida:** la laptop (con la ESP32 y el PLC) comparte su sesión con hasta 5 celulares, tablets o computadoras.
+  - Se unen escaneando un QR; la conexión es directa y cifrada por WebRTC (PeerJS, cargado solo al usarse).
+  - Los invitados ven el estado y las lecturas en vivo, usan su **cámara con Gemini Vision** (con la key de la laptop), dictan comandos, confirman tarjetas, escriben al PLC y activan PARO TOTAL.
+  - Todo se valida y se ejecuta en la laptop; Rearmar solo en la laptop.
+- **Temperatura NTC:** fila nueva en el mapa (D1112, canal CH2, por defecto) con conversión Beta (Vs, R fija, R₂₅, β, T₀, posición del NTC) editable en el mapa, carril en °C, telemetría y diagnóstico. Columna **Conversión** (lineal o NTC).
+- **Calibración por voz:** «pedí 5 V y el multímetro marca 4.87» o varios puntos en una frase, con Gemini o el intérprete local. Se calcula la recta (o solo el desfase con 1 punto), se muestra el error antes y después, y `C<n>=a,b` / `K=m,c` se guarda en la ESP32 al confirmar.
+- **Calibración automática con el PLC:** botón *Calibrar con el PLC* o «calibra la salida de 0 a 10 con el PLC».
+  - Recorre 5 puntos, promedia las lecturas del PLC y propone la corrección para que generador y PLC coincidan.
+  - Verifica la resolución del registro (`E_CAL_RES`) y los límites del firmware (`E_CAL_RANGE`).
+  - Se cancela con PARO.
+- Intents de IA `calibrate` y `auto_calibrate`; códigos `E_CAL_MAP`, `E_CAL_RES`, `E_CAL_RANGE` y `E_CAL_POINTS`.
+
+### Corregido
+- **Botones X0 Paro / X1 Arranque:** una pulsación breve se perdía entre lecturas. Ahora las entradas se leen cada 150 ms (sin apilar peticiones) y la fila cuenta los pulsos (*pulsado N veces · último hace X s*).
+
+### Cambiado
+- D7004 `voltaje1` y D7005 `voltaje2` se leen en **mV por defecto** (RAW 0–10000 = 0–10 V), como los graficaba el VI de LabVIEW. El mapa guardado se actualiza solo una vez.
+- El PLC simulado mide la salida real de la ESP32 virtual (con su error), entrega D7004/D7005 en mV e incluye el NTC.
+- El prompt de la IA corrige la asignación de canales (4–20 mA en CH3, NTC en CH2).
+- Pruebas nuevas `t09` (sesión compartida) y `t10` (botones, NTC y calibración): 130 comprobaciones en total.
+
 ## [3.4.2] · 2026-12-01
 
 ### Cambiado

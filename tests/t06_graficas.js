@@ -1,12 +1,23 @@
 // Gráficas interactivas: carriles del PLC, tooltips, sugerencia de escala, señal en vivo y rutina.
 // Reproduce el caso real: el PLC manda voltaje1/voltaje2 en milésimas (8925, 3300) con RAW MAX = 10.
 const T = require('./_util'), mock = require('./_serial_mock'), path = require('path');
+// mapa con RAW 0–10 en D7004/D7005 (como antes de saber que el PLC manda mV) para probar «Escala ×1000»
+const OLD = [
+  { key: 'v1', name: 'Voltaje 1 · CH0', area: 'D', index: 7004, rmin: 0, rmax: 10, emin: 0, emax: 10, unit: 'V', write: false, link: 'v10' },
+  { key: 'v2', name: 'Voltaje 2 · CH1', area: 'D', index: 7005, rmin: 0, rmax: 10, emin: 0, emax: 10, unit: 'V', write: false, link: 'v45' },
+  { key: 'ma', name: 'Corriente 4-20 mA', area: 'D', index: 7003, rmin: 4, rmax: 20, emin: 4, emax: 20, unit: 'mA', write: false, link: 'ma' },
+  { key: 'm0', name: 'Aux', area: 'M', index: 0, write: true, link: '' },
+  { key: 'x1', name: 'Arranque', area: 'X', index: 1, write: false, link: '' },
+  { key: 'x0', name: 'Paro', area: 'X', index: 0, write: false, link: '' },
+  { key: 'm2', name: 'Paro_MODBUS', area: 'M', index: 2, write: true, link: '' },
+];
+const initOld = { fn: o => { (new Function('return ' + o.mock))()(o.arg); localStorage.setItem('plcsl:plc_map', JSON.stringify(o.map)); localStorage.setItem('plcsl:plc_map_v', '4'); } };
 // espera a que el tooltip muestre el texto (las gráficas se redibujan cada ~0.1 s; bajo carga puede tardar más)
 const tipWith = (p, re) => p.waitForFunction(r => { const t = document.getElementById('vtip'); return t && !t.hidden && new RegExp(r).test(t.textContent); }, re, { timeout: 3000 }).catch(() => {});
 (async () => {
   const b = await T.launch();
   for (const theme of ['dark', 'light']) {
-    const p = await T.page(b, { colorScheme: theme, init: { fn: mock, arg: { cfg: { transport: 'serial', mode: 'rtu', baud: 9600, fmt: '8E1', unit: 1, poll: 500 }, mode: 'rtu', dataBits: 8, parity: 'even', values: { 39772: 8925, 39773: 3300, 39771: 12 }, wave: true } } });
+    const p = await T.page(b, { colorScheme: theme, init: { fn: initOld.fn, arg: { mock: mock.toString(), map: OLD, arg: { cfg: { transport: 'serial', mode: 'rtu', baud: 9600, fmt: '8E1', unit: 1, poll: 500 }, mode: 'rtu', dataBits: 8, parity: 'even', values: { 39772: 8925, 39773: 3300, 39771: 12 }, wave: true } } } });
     await p.click('#btnDemo'); await p.click('#labRearm');
     await p.evaluate(() => document.querySelector('#ch0 .chip[data-v="10"]')?.click());
     await p.click('#plcConn'); await p.waitForTimeout(9000);

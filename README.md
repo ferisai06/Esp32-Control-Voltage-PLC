@@ -12,12 +12,12 @@
 ![Web Serial](https://img.shields.io/badge/Web%20Serial-Modbus%20ASCII%20%2F%20RTU-0097E6)
 ![Delta PLC](https://img.shields.io/badge/PLC-Delta%20DVP--20SX2-D47A46)
 ![Three.js](https://img.shields.io/badge/3D-Three.js%20r128-D47A46?logo=threedotjs&logoColor=white)
-![Pruebas](https://img.shields.io/badge/pruebas-97%2F97-3FB950)
+![Pruebas](https://img.shields.io/badge/pruebas-130%2F130-3FB950)
 ![GitHub Pages](https://img.shields.io/badge/deploy-GitHub%20Pages-222?logo=github)
 
 <img src="docs/img/app_oscuro.jpg" alt="Interfaz de PLC Signal Lab en modo oscuro: visor 3D de la PCB con valores en vivo, Comandante de seguridad en LISTO y Comandante por voz + IA" width="900">
 
-**[Abrir la app](https://ferisai06.github.io/Esp32-Control-Voltage-PLC/)** · versión 3.4
+**[Abrir la app](https://ferisai06.github.io/Esp32-Control-Voltage-PLC/)** · versión 3.5
 
 </div>
 
@@ -36,6 +36,8 @@ La aplicación web es una sola página, sin instalación, que funciona desde el 
 - **Leer y escribir el PLC** (registros D y bobinas M) por USB desde la laptop o a través de la ESP32 desde el celular, con gráficas interactivas por señal.
 - Dar órdenes **por voz o texto, en español o inglés** (*«Simula 3.5 bar en un sensor de 0 a 10 bar»*, *«Activa M2»*, *«Hazme un diagnóstico»*). Las interpreta la IA que prefieras o un intérprete local, siempre validadas y confirmadas por una persona.
 - Pedir a **Gemini** un **diagnóstico** con las lecturas en vivo, o enviarle una **foto del tablero** para que revise el cableado y recomiende bornes.
+- **Calibrar las salidas** dictando lo que marca el multímetro, o **automáticamente con el PLC**: la app compara lo que manda con lo que mide el PLC y propone la corrección.
+- **Compartir la sesión** de la laptop con hasta 5 celulares: usan su cámara y su voz con el PLC y la ESP32 que están en la laptop.
 - Programar **rutinas escalonadas** (subida, ida y vuelta, 5 puntos) con vista previa interactiva.
 - Simular fallas de un transmisor de 0.5–4.5 V, calibrar cada salida contra un multímetro y llevar todo a **PARO TOTAL** con un botón.
 
@@ -61,6 +63,9 @@ GitHub: [ferisai06](https://github.com/ferisai06)
 | **Voz + IA** | Reconocimiento de voz y lectura (TTS) en `es-MX` / `en-US`; validador determinista con códigos `E_…` |
 | **Varios motores de IA** | Local (sin red), OpenRouter, Ollama o Gemini (modelo elegido automáticamente y respaldo si está saturado) |
 | **Diagnóstico con telemetría** | Cada consulta a la IA lleva el estado del generador y las lecturas del PLC; responde, diagnostica y propone ajustes |
+| **Botones y temperatura** | Entradas físicas X0 Paro y X1 Arranque leídas cada 150 ms con memoria de pulsos; temperatura del NTC en °C (ecuación Beta configurable) |
+| **Calibración por voz y con el PLC** | Puntos dictados («pedí 5 V y marca 4.87») o recorrido automático de 5 puntos leyendo el PLC; recta de corrección con error antes/después y confirmación antes de guardarla en la ESP32 |
+| **Sesión compartida** | La laptop comparte con hasta 5 dispositivos por WebRTC (QR): lecturas en vivo, cámara y voz desde el celular, PARO desde cualquiera; todo se valida y confirma en la laptop |
 | **Gemini Vision** | Foto con la cámara trasera → hallazgos de cableado (polaridad, comunes, puente V+↔I+) y tabla de bornes del DVP-20SX2 |
 | **Rutinas programables** | Inicio, final, salto, tiempo, patrón y repetición; vista previa con ejes, tooltip por paso, progreso y resumen |
 | **Canal 4–20 mA** | Deslizador, valor exacto en mA o en % (`12` o `50%`), atajos 4 / 8 / 12 / 16 / 20 mA |
@@ -70,7 +75,7 @@ GitHub: [ferisai06](https://github.com/ferisai06)
 | **Bitácora de auditoría** | Cada comando, validación, escritura al PLC y cambio de estado, exportable a CSV |
 | **Visor 3D** | Modelo real de la PCB (STEP de KiCad + LM2596 + ESP32), bloques numerados, vista explotada, LEDs y valores en vivo |
 | **Bilingüe y temas** | Interfaz, voz y respuestas de la IA en español o inglés; tema claro / oscuro |
-| **Pruebas automáticas** | 8 pruebas en navegador con 97 comprobaciones (puerto serie, Modbus, IA, gráficas…) |
+| **Pruebas automáticas** | 10 pruebas en navegador con 130 comprobaciones (puerto serie, Modbus, IA, gráficas, calibración, sesión compartida…) |
 
 ## Capturas
 
@@ -140,7 +145,13 @@ Más detalle en [docs/HARDWARE.md](docs/HARDWARE.md) y [docs/PLC_MODBUS.md](docs
 1. Conecta el cable USB-serie del PLC y pon ISPSoft en **Offline**: el puerto no puede estar abierto en dos programas.
 2. En la tarjeta **PLC Delta DVP-20SX2** elige **USB / serie** y pulsa **Detectar parámetros** (o **Conectar PLC** si ya conoces el formato).
 3. Elige el puerto del PLC (por ejemplo *USB-SERIAL CH340*) en la ventana de Edge.
-4. Si D7004/D7005 marcan valores enormes, pulsa **Escala ×1000** en su fila.
+4. Revisa en el **Mapa de registros** que el NTC apunte al registro de temperatura de tu programa (D1112 por defecto).
+5. Para calibrar las salidas contra el PLC: **Calibrar con el PLC** en la fila de D7004 o D7005.
+
+**Celular con la laptop**
+
+1. En la laptop, botón del celular de la barra superior → **Iniciar sesión compartida**.
+2. Escanea el QR con el celular: verás las lecturas y podrás usar la cámara y la voz ([docs/SESION_COMPARTIDA.md](docs/SESION_COMPARTIDA.md)).
 
 > Web Bluetooth y Web Serial necesitan HTTPS (GitHub Pages lo da) y Chrome o Edge. No funcionan en iPhone ni en Firefox. Sin hardware, usa **Demo** y **PLC simulado**.
 
@@ -151,7 +162,8 @@ Guía completa en [docs/GUIA_DE_USO.md](docs/GUIA_DE_USO.md).
 | Documento | Contenido |
 |---|---|
 | [docs/GUIA_DE_USO.md](docs/GUIA_DE_USO.md) | Conexión, comandante, voz, PLC, rutinas, salidas, 4–20 mA, fallas, seguridad, calibración y visor 3D |
-| [docs/PLC_MODBUS.md](docs/PLC_MODBUS.md) | PLC Delta por Modbus: configuración comprobada, transportes, COM correcto, detectar parámetros, direcciones, mapa, gráficas, escritura segura, telemetría, Gemini Vision y problemas comunes |
+| [docs/PLC_MODBUS.md](docs/PLC_MODBUS.md) | PLC Delta por Modbus: configuración comprobada, transportes, COM correcto, detectar parámetros, direcciones, mapa, botones, NTC, gráficas, calibración con el PLC, escritura segura, telemetría, Gemini Vision y problemas comunes |
+| [docs/SESION_COMPARTIDA.md](docs/SESION_COMPARTIDA.md) | Sesión compartida: laptop anfitrión y hasta 5 celulares, qué puede hacer cada uno, cómo funciona y límites |
 | [docs/COMANDANTE_IA.md](docs/COMANDANTE_IA.md) | Máquina de estados, PARO TOTAL y Reset, validador y códigos, rutinas, motores de IA, voz, gráfica y bitácora |
 | [docs/MOTORES_IA.md](docs/MOTORES_IA.md) | Cómo configurar OpenRouter, Ollama o Gemini, y qué hace el intérprete local |
 | [docs/HARDWARE.md](docs/HARDWARE.md) | Bloques de la PCB, borneras, rangos, conexión con el PLC, mapa de pines y resistencias |
@@ -172,7 +184,9 @@ Esp32-Control-Voltage-PLC/
 │   ├── viewer.js         #   visor 3D
 │   ├── lab.js            #   comandante, voz, IA, rutinas, gráfica en vivo, bitácora
 │   ├── plc.js            #   PLC Delta por Modbus (Web Serial, ESP32, simulado)
+│   ├── calib.js          #   calibración por voz y automática con el PLC
 │   ├── charts.js         #   gráficas interactivas y tooltips
+│   ├── share.js          #   sesión compartida (WebRTC)
 │   ├── …                 #   estilos, HTML de tarjetas, traducciones
 │   └── assets/           #   modelo 3D empaquetado
 ├── tools/
@@ -180,7 +194,7 @@ Esp32-Control-Voltage-PLC/
 │   ├── step2glb.py       # Tesela un STEP y lo exporta a GLB
 │   ├── pack.py           # Empaqueta las mallas del visor
 │   └── docs_capturas.js  # Regenera las capturas de la documentación
-├── tests/                # 8 pruebas automáticas (Playwright) + prueba del firmware
+├── tests/                # 10 pruebas automáticas (Playwright) + prueba del firmware
 ├── firmware/             # modbus_gw.py: pasarela BLE → Modbus para la ESP32
 ├── docs/                 # Documentación técnica y capturas
 ├── CHANGELOG.md
@@ -203,7 +217,7 @@ Esp32-Control-Voltage-PLC/
 tests/run_all.sh
 ```
 
-Recorre la app en un navegador real sin necesitar hardware ni keys: comandante, IA, PLC simulado, puerto serie (ocupado, Bluetooth, sin respuesta, cable retirado…), detección de parámetros, gráficas, mapa de registros y tramas Modbus. Resultado actual: **97/97**. Detalle y validación con hardware real en [docs/PRUEBAS.md](docs/PRUEBAS.md).
+Recorre la app en un navegador real sin necesitar hardware ni keys: comandante, IA, PLC simulado, puerto serie (ocupado, Bluetooth, sin respuesta, cable retirado…), detección de parámetros, gráficas, mapa de registros, tramas Modbus, botones y NTC, calibración y sesión compartida. Resultado actual: **130/130**. Detalle y validación con hardware real en [docs/PRUEBAS.md](docs/PRUEBAS.md).
 
 ## Despliegue
 

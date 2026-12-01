@@ -13,7 +13,9 @@ src/
 ├── modcard.js         Tarjeta del canal 4–20 mA
 ├── lab.js             Comandante de seguridad, voz, motores de IA, rutinas, gráfica en vivo, bitácora
 ├── plc.js             PLC Delta por Modbus: tramas, Web Serial, pasarela ESP32, PLC simulado, mapa, escritura segura
+├── calib.js           Calibración por voz (puntos dictados) y automática con el PLC (C<n>=a,b / K=m,c)
 ├── charts.js          Gráficas interactivas: tooltip común, carriles del PLC, vista de la rutina, cruz de la señal en vivo
+├── share.js           Sesión compartida: anfitrión e invitados por WebRTC (PeerJS bajo demanda), QR, estado en vivo
 ├── lab.css            Estilos de las tarjetas nuevas (tema claro y oscuro)
 ├── lab_html.html      HTML de las tarjetas: comandante, voz + IA, rutinas, señal en vivo, PLC
 ├── i18n_core.js       Motor de traducción ES/EN
@@ -44,7 +46,7 @@ Genera `index.html` en la raíz (o en la ruta que se pase como argumento) con tr
 
 1. `build.py`: toma `src/base.html`, inserta el visor 3D con el modelo en base64 y la tarjeta del 4–20 mA.
 2. `theme.py`: agrega el tema claro y el crédito del autor.
-3. `lab.py`: agrega `lab.css`, `lab_html.html`, `lab.js` + `plc.js` + `charts.js`, el motor de traducción con su diccionario y los "ganchos" con el código base (compuerta del latch, respuestas `MBV/MBK/MBE` de la ESP32, AO3 interna, etc.).
+3. `lab.py`: agrega `lab.css`, `lab_html.html`, `lab.js` + `plc.js` + `calib.js` + `charts.js` + `share.js`, el motor de traducción con su diccionario y los "ganchos" con el código base (compuerta del latch, respuestas `MBV/MBK/MBE` de la ESP32, AO3 interna, etc.).
 
 Cada paso busca textos exactos de la página base y se detiene con un error si no los encuentra, para que un cambio en `src/base.html` no rompa la app en silencio. La compilación es determinista: con los mismos fuentes produce exactamente el mismo `index.html`.
 
@@ -70,6 +72,17 @@ Cada paso busca textos exactos de la página base y se detiene con un error si n
 - **IA:** motores (`askGemini`, `askOpenRouter`, `askOllama`) y Gemini Vision (`inspectPhoto`).
 - **Operación:** tarjeta de confirmación, rutinas, gráfica en vivo y bitácora.
 
+**`calib.js`**
+
+- **`calValidate`:** convierte los puntos dictados o medidos a la tensión que realmente mandó el firmware, ajusta la recta por mínimos cuadrados (1 punto: solo desfase) y la valida contra los límites del firmware.
+- **`autoCalValidate` y `runAutoCal`:** recorren 5 puntos con `R<n>` (o `S3` para el lazo), esperan, promedian 3 lecturas del PLC, restauran la salida y proponen la corrección.
+- **`applyCal`:** envía `C<n>` o `K` solo después de la confirmación.
+
+**`share.js`**
+
+- **Anfitrión:** `shareStart`, `shareAccept` (máximo 5 invitados), `shareBroadcast` (estado cada 500 ms), `shareHostMsg` (comandos, fotos, confirmaciones, escrituras, PARO).
+- **Invitado:** `shareJoin`, `shareGuestMsg`, `shareGuestCmd`. Los ganchos en `submitCommand`, `labSafeStop`, `labReset` y `plcWrite` desvían las acciones del invitado a la laptop.
+
 **`charts.js`**
 
 - **Paleta categórica** validada (daltonismo y contraste) para cada tema.
@@ -84,7 +97,7 @@ Todo se guarda en `localStorage` con el prefijo `plcsl:`. No hay servidor ni bas
 |---|---|
 | `ai` | Motor de IA elegido y sus keys (solo en este navegador) |
 | `plc_cfg` | Transporte, modo, baudios, formato, estación, intervalo |
-| `plc_map`, `plc_map_v` | Mapa de registros y su versión (3). Al pasar de la 2 a la 3 se adopta el programa nuevo y se conservan las escalas de D7003–D7005 |
+| `plc_map`, `plc_map_v` | Mapa de registros y su versión (4). 2 → 4: se adopta el programa nuevo conservando las escalas de D7003–D7005. 3 → 4: se agrega el NTC y D7004/D7005 pasan de RAW 0–10 a 0–10000 (mV) |
 | `plc_view` | Ventana de la gráfica del PLC |
 | `audit` | Bitácora (últimos 300 eventos) |
 | `lang`, `theme`, `tts`, `wake`, `prof` | Idioma, tema, lectura por voz, pantalla encendida, salida activa |
