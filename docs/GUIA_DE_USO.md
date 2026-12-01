@@ -49,7 +49,7 @@ Ejemplos: *«Simula 3.5 bar en un sensor de 0 a 10 bar»*, *«Pon 12 miliamperio
 - **Celular:** elige **Vía ESP32** con la ESP32 conectada; necesita el módulo RS-485 y `firmware/modbus_gw.py`.
 - **Sin PLC:** **PLC simulado** lee las salidas del generador como lo haría el programa de ISPSoft.
 - Cada registro muestra valor, crudo y error contra el generador. Para escribir, usa el campo **Escribir** o el interruptor (requiere estar fuera de PARO TOTAL).
-- Por voz: *«Escribe 5 en D1116»*, *«Activa M0»*, *«Hazme un diagnóstico»*.
+- Por voz: *«Activa M1»* (Arranque), *«Apaga M2»*, *«Hazme un diagnóstico»*.
 - **Foto:** el botón de cámara manda una foto del tablero a Gemini para revisar el cableado.
 
 Detalle completo en [PLC_MODBUS.md](PLC_MODBUS.md).

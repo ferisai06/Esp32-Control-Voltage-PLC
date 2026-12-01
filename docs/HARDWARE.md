@@ -98,7 +98,7 @@ Mapeo real de la placa armada. Vista superior con las borneras (`0.5 - 4.5v`, `0
 
 | Posición | Ref. | Valor | Bandas | Cuerpo |
 |---|---|---|---|---|
-| Fila superior 1 (izquierda) | R5 | 470 Ω | amarillo · morado · café · dorado | Azul (película metálica) |
+| Fila superior 1 (izquierda) | R5 | 4.7 kΩ | amarillo · morado · rojo · dorado | Azul (película metálica) |
 | Fila superior 2 | R3 | 1 kΩ | café · negro · rojo · dorado | Azul |
 | Fila superior 3 | R4 | 10 kΩ | café · negro · naranja · dorado | Azul |
 | Fila superior 4 | R7 | 4.7 kΩ | amarillo · morado · rojo · dorado | Azul |

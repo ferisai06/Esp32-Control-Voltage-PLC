@@ -652,9 +652,22 @@ html[data-theme=light] .lab-flow span.on,html[data-theme=light] .lang button.on{
 .plc-w{display:flex;gap:6px} .plc-w input{width:86px;height:32px;padding:0 8px;border-radius:9px;border:1px solid var(--line2);background:#0D1117;font:600 13px var(--mono)}
 .plc-sw{--cg:rgba(0,151,230,.3)}
 #plcChart{width:100%;height:150px;display:block;margin-top:10px;position:relative;z-index:1}
-.plc-map-wrap{overflow:auto;margin-top:8px;border:1px solid var(--line);border-radius:10px}
-.plc-map{font-size:12px} .plc-map th,.plc-map td{padding:5px 6px;text-align:left} .plc-map input.n{width:72px} .plc-map td:first-child input{min-width:150px}
-.plc-map select{width:auto}
+.plc-map-wrap{overflow-x:auto;overflow-y:hidden;margin-top:8px;border:1px solid var(--line);border-radius:10px;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.plc-map{font-size:12px;border-collapse:separate;border-spacing:0;table-layout:fixed;width:max-content;min-width:100%}
+.plc-map th,.plc-map td{padding:6px;text-align:left;vertical-align:middle;white-space:nowrap;overflow:hidden}
+.plc-map th{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;border-bottom:1px solid var(--line)}
+.plc-map tbody tr+tr td{border-top:1px solid var(--line)}
+.plc-map input,.plc-map select{display:block;box-sizing:border-box;min-width:0}
+.plc-map input:disabled,.plc-map select:disabled{opacity:.4}
+.plc-map .c-name{width:178px} .plc-map .c-area{width:66px} .plc-map .c-idx{width:80px} .plc-map .c-addr{width:84px}
+.plc-map .c-num{width:76px} .plc-map .c-unit{width:66px} .plc-map .c-wr{width:224px} .plc-map .c-link{width:128px} .plc-map .c-del{width:46px}
+.plc-map .pm-addr{font:600 12px var(--mono);color:var(--text);line-height:1.2} .plc-map .pm-addr small{display:block;font-size:10.5px;color:var(--muted)} .plc-map .pm-addr.bad{color:var(--bad,#E5484D);white-space:normal}
+.pm-wr{display:grid;grid-template-columns:auto minmax(0,1fr) 10px minmax(0,1fr);align-items:center;gap:6px}
+.pm-wr em{font-style:normal;color:var(--muted);text-align:center}
+.plc-map .pm-chk{display:inline-flex;align-items:center;gap:5px;cursor:pointer;color:var(--text)}
+.plc-map .pm-chk input{width:16px;height:16px;padding:0;margin:0;accent-color:var(--accent,#0097E6)}
+.pm-del{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;border:1px solid rgba(229,72,77,.45);background:transparent;color:#E5484D;font-size:14px;cursor:pointer}
+.pm-del:hover{background:rgba(229,72,77,.14)}
 .cal-foot label.btn{cursor:pointer}
 .mic.cam{background:linear-gradient(135deg,#0097E6,#005f99);width:44px;height:44px}
 .ai-photo{display:flex;align-items:center;gap:10px;margin-top:10px;padding:8px;border-radius:12px;border:1px dashed rgba(0,151,230,.5);background:rgba(0,151,230,.06);position:relative;z-index:1}
@@ -813,7 +826,7 @@ html[data-theme=light] .plcchip[data-s=on]{color:#1a7f37} html[data-theme=light]
       <canvas id="plcChart"></canvas>
       <p class="plc-info" id="plcInfo" data-noi18n></p>
       <details class="plc-mapbox"><summary>Mapa de registros (D · M · X · Y)</summary>
-        <p class="plc-note">D n → Modbus 4096 + n · M n → 2048 + n · X/Y en octal → 1024 / 1280 + n. El escalado convierte el valor crudo del PLC a unidades de ingeniería. Valores de fábrica del DVP-20SX2 (AI ±10 V = ±2000, ±20 mA = ±1000; verifica con tu programa de ISPSoft).</p>
+        <p class="plc-note">D0–D4095 → Modbus 4096 + n (0x1000) · D4096–D9999 → 36864 + (n − 4096) (0x9000) · M0–M1535 → 2048 + n (0x0800) · M1536+ → 45056 + (n − 1536) (0xB000) · X/Y en octal → 1024 / 1280 + n. El escalado convierte el valor del registro a unidades de ingeniería. Por defecto: variables del programa de ISPSoft (D7004 voltaje1, D7005 voltaje2, D7003 amp4_20, ya escaladas; D7000–D7002 son AD_CH0, AD_CH1 y AD_CH3 crudos) y M0 Aux, M1 Arranque, M2 Paro.</p>
         <div class="plc-map-wrap" id="plcMap" data-noi18n></div>
         <div class="cal-foot"><button class="btn sm" id="plcAdd" type="button">+ Registro</button><button class="btn sm" id="plcExport" type="button">Exportar JSON</button><label class="btn sm">Importar JSON<input id="plcImport" type="file" accept="application/json" hidden></label><button class="btn sm ghost warnb" id="plcReset" type="button">Restaurar</button></div>
       </details>
@@ -1184,7 +1197,7 @@ const EN = {
 "Lectura cada (ms)": "Read every (ms)",
 "Fábrica Delta: ASCII · 9600 · 7E1 · estación 1 (como el VI de LabVIEW). Si en ISPSoft cambiaste el puerto, usa esos valores.": "Delta default: ASCII · 9600 · 7E1 · station 1 (like the LabVIEW VI). If you changed the port in ISPSoft, use those values.",
 "Mapa de registros (D · M · X · Y)": "Register map (D · M · X · Y)",
-"D n → Modbus 4096 + n · M n → 2048 + n · X/Y en octal → 1024 / 1280 + n. El escalado convierte el valor crudo del PLC a unidades de ingeniería. Valores de fábrica del DVP-20SX2 (AI ±10 V = ±2000, ±20 mA = ±1000; verifica con tu programa de ISPSoft).": "D n → Modbus 4096 + n · M n → 2048 + n · X/Y in octal → 1024 / 1280 + n. Scaling converts the raw PLC value to engineering units. DVP-20SX2 defaults (AI ±10 V = ±2000, ±20 mA = ±1000; check against your ISPSoft program).",
+"D0–D4095 → Modbus 4096 + n (0x1000) · D4096–D9999 → 36864 + (n − 4096) (0x9000) · M0–M1535 → 2048 + n (0x0800) · M1536+ → 45056 + (n − 1536) (0xB000) · X/Y en octal → 1024 / 1280 + n. El escalado convierte el valor del registro a unidades de ingeniería. Por defecto: variables del programa de ISPSoft (D7004 voltaje1, D7005 voltaje2, D7003 amp4_20, ya escaladas; D7000–D7002 son AD_CH0, AD_CH1 y AD_CH3 crudos) y M0 Aux, M1 Arranque, M2 Paro.": "D0–D4095 → Modbus 4096 + n (0x1000) · D4096–D9999 → 36864 + (n − 4096) (0x9000) · M0–M1535 → 2048 + n (0x0800) · M1536+ → 45056 + (n − 1536) (0xB000) · X/Y in octal → 1024 / 1280 + n. Scaling converts the register value to engineering units. Defaults: variables of the ISPSoft program (D7004 voltaje1, D7005 voltaje2, D7003 amp4_20, already scaled; D7000–D7002 are raw AD_CH0, AD_CH1 and AD_CH3) and M0 Aux, M1 Start (Arranque), M2 Stop (Paro).",
 "+ Registro": "+ Register",
 "Exportar JSON": "Export JSON",
 "Importar JSON": "Import JSON",
@@ -2761,7 +2774,7 @@ function init3D() {
     '6.8k': ['cafe', 'cafe', 'negro', 'dorado', 'azul'],              // única de 5 bandas
   };
   const RMAP = {
-    R5: '470', R3: '1k', R4: '10k', R7: '4.7k', R8: '1k', R9: '10k',   // fila superior, posiciones 1 → 6
+    R5: '4.7k', R3: '1k', R4: '10k', R7: '4.7k', R8: '1k', R9: '10k',   // fila superior, posiciones 1 → 6
     R2: '10k', R6: '10k',                                              // junto a 0.5-4.5v · horizontal
     R1: '10k', R12: '10k',                                             // junto a 0-10v · derecha de NTC
     R14: '6.8k', R13: '15k',                                           // bajo el LM7810 · beige junto al ESP32
@@ -3485,7 +3498,7 @@ function localParse(text) {
   if (/\b(paro|para|parar|det[eé]n|detener|alto|emergencia|stop|halt|emergency|abort|apaga todo)\b/.test(t)) {
     return { intent: 'stop', rationale: L('Paro total solicitado: todas las salidas a 0 V de inmediato.', 'Total stop requested: all outputs to 0 V immediately.') };
   }
-  // escritura en el PLC: «escribe 5 en D1116», «write 5 to D1116», «activa M0», «apaga M1», «set M0 on»
+  // escritura en el PLC: «escribe 5 en D7004», «write 5 to D7004», «activa M0», «apaga M1», «set M0 on»
   let pw = t.match(/(?:escribe|escribir|pon|manda|write|set)\s*(-?\d+(?:\.\d+)?)\s*(?:\S+\s*)?(?:en|a|al|to|into|in)\s*(?:el\s*|the\s*)?(?:registro\s*|register\s*)?d\s*(\d+)/);
   if (pw) return { intent: 'plc_write', plc: { area: 'D', index: +pw[2], value: +pw[1] }, rationale: L(`Escribir ${pw[1]} en D${pw[2]} del PLC.`, `Write ${pw[1]} to PLC D${pw[2]}.`) };
   pw = t.match(/\b(activa|enciende|prende|arranca|turn on|switch on|enable|set)\s*(?:la\s*|el\s*|the\s*)?(?:marca\s*|bobina\s*|coil\s*|relay\s*)?m\s*(\d+)(\s*on)?/) ||
@@ -3661,7 +3674,7 @@ Rules:
 Answer with ONE JSON object only (no markdown, no extra text) with exactly these keys:
 {"intent":"set_output|run_routine|plc_write|answer|stop|reset|unknown","value":number|null,"unit":string|null,"sensor_min":number|null,"sensor_max":number|null,"sensor_unit":string|null,"profile_hint":string|null,"routine":{"start":number|null,"end":number|null,"step":number|null,"dwell_s":number|null,"pattern":"ramp_up|up_down|five_point","loop":boolean,"unit":string|null}|null,"plc":{"area":"D|M","index":number,"value":number}|null,"answer":string|null,"rationale":string}
 Currently selected output (used when the user does not name one): ${p.label} (${p.kind === 'V' ? 'voltage' : 'current'}).
-PLC: a Delta DVP-20SX2 is read over Modbus. Its analog input averages are D1110-D1113 (CH0-CH3), outputs D1116-D1117, internal relays M. Writable registers and coils are marked writable in the telemetry.
+PLC: a Delta DVP-20SX2 is read over Modbus. Its ISPSoft program stores raw analog readings in D7000 (AD_CH0), D7001 (AD_CH1), D7002 (AD_CH3) and scaled values in D7004 voltaje1 (V, CH0), D7005 voltaje2 (V, CH1), D7003 amp4_20 (mA); coils M0 Aux, M1 Arranque (start), M2 Paro (stop). The telemetry lists the configured map with each register resolution. Writable registers and coils are marked writable in the telemetry.
 - intent "plc_write" to write a PLC register or coil: plc {area: "D" or "M", index (number after D/M), value (engineering units of that register as listed in telemetry; 1/0 for coils)}. Only use registers marked writable.
 - intent "answer" when the user asks a question, wants a diagnosis, conclusions or an analysis of the readings: put the explanation in "answer" (2-6 short sentences, in ${LANG === 'en' ? 'English' : 'Spanish (Mexico)'}), comparing what the generator sends with what the PLC reads (expected 0-10 V ↔ CH0, 0.5-4.5 V ↔ CH1, 4-20 mA ↔ CH2, NTC temperature ↔ CH3), flagging deviations > 2 % of full scale, open loops (< 4 mA), alarms or a TOTAL STOP state. If an adjustment would help, you may instead return the action intent (set_output / run_routine / plc_write) and still explain it in "answer"; the human confirms every action.
 - "answer" is null for plain commands.
@@ -4561,24 +4574,43 @@ function buildLab() {
    (X / Y se numeran en octal, como en ISPSoft).
    ===================================================================== */
 const PLC_BASE = { D: 0x1000, M: 0x0800, X: 0x0400, Y: 0x0500 };
+// mapa por defecto = variables del programa de ISPSoft (SenalesModbusNTC):
+//   D7000 AD_CH0 crudo · D7001 AD_CH1 crudo · D7002 AD_CH3 crudo
+//   D7003 amp4_20 (mA) · D7004 voltaje1 (V) · D7005 voltaje2 (V) · M0 Aux · M1 Arranque · M2 Paro
+const PLC_MAP_VER = 2;
 const PLC_DEF_MAP = [
-  { key: 'ai0', name: 'Voltaje 1 · CH0', area: 'D', index: 1110, rmin: -2000, rmax: 2000, emin: -10, emax: 10, unit: 'V', link: 'v10' },
-  { key: 'ai1', name: 'Voltaje 2 · CH1', area: 'D', index: 1111, rmin: -2000, rmax: 2000, emin: -10, emax: 10, unit: 'V', link: 'v45' },
-  { key: 'ai2', name: 'Corriente 4-20 mA · CH2', area: 'D', index: 1112, rmin: -1000, rmax: 1000, emin: -20, emax: 20, unit: 'mA', link: 'ma' },
-  { key: 'ai3', name: 'Temperatura NTC · CH3', area: 'D', index: 1113, rmin: 0, rmax: 1000, emin: 0, emax: 100, unit: '°C', link: '' },
-  { key: 'ao0', name: 'Salida analógica AO CH0', area: 'D', index: 1116, rmin: 0, rmax: 4000, emin: 0, emax: 10, unit: 'V', link: '', write: true, wmin: 0, wmax: 10 },
-  { key: 'm0', name: 'Arranque', area: 'M', index: 0, write: true },
-  { key: 'm1', name: 'Alarma', area: 'M', index: 1 },
+  { key: 'v1', name: 'Voltaje 1 · CH0', area: 'D', index: 7004, rmin: 0, rmax: 10, emin: 0, emax: 10, unit: 'V', write: false, link: 'v10' },
+  { key: 'v2', name: 'Voltaje 2 · CH1', area: 'D', index: 7005, rmin: 0, rmax: 10, emin: 0, emax: 10, unit: 'V', write: false, link: 'v45' },
+  { key: 'ma', name: 'Corriente 4-20 mA', area: 'D', index: 7003, rmin: 4, rmax: 20, emin: 4, emax: 20, unit: 'mA', write: false, link: 'ma' },
+  { key: 'm0', name: 'Aux', area: 'M', index: 0, write: true, link: '' },
+  { key: 'm1', name: 'Arranque', area: 'M', index: 1, write: true, link: '' },
+  { key: 'm2', name: 'Paro', area: 'M', index: 2, write: true, link: '' },
 ];
 const PLC = {
   cfg: Object.assign({ transport: 'sim', mode: 'ascii', baud: 9600, fmt: '7E1', unit: 1, poll: 500 }, store.get('plc_cfg', {})),
-  map: store.get('plc_map', null) || JSON.parse(JSON.stringify(PLC_DEF_MAP)),
+  // un mapa guardado por una versión anterior (D1110…) se reemplaza por el del programa de ISPSoft
+  map: (store.get('plc_map_v', 1) === PLC_MAP_VER && store.get('plc_map', null)) || JSON.parse(JSON.stringify(PLC_DEF_MAP)),
   st: 'off', err: '', vals: {}, hist: [], lastOk: 0, ok: 0, fail: 0, timer: null, busy: false,
 };
+// Delta DVP-20SX2: D0–D4095 → 0x1000 + n · D4096–D9999 → 0x9000 + (n − 4096)
+//                  M0–M1535 → 0x0800 + n · M1536–M4095 → 0xB000 + (n − 1536)
+//                  X / Y en octal → 0x0400 / 0x0500 + n
+const PLC_MAX = { D: 9999, M: 4095, X: 255, Y: 255 };
 const plcAddr = (area, index) => {
-  if (area === 'X' || area === 'Y') index = parseInt(String(index), 8);
-  return PLC_BASE[area] + (+index);
+  let n = area === 'X' || area === 'Y' ? parseInt(String(index), 8) : Math.trunc(+index);
+  if (!Number.isFinite(n) || n < 0 || n > PLC_MAX[area]) return NaN;
+  if (area === 'D') return n < 4096 ? 0x1000 + n : 0x9000 + (n - 4096);
+  if (area === 'M') return n < 1536 ? 0x0800 + n : 0xB000 + (n - 1536);
+  return PLC_BASE[area] + n;
 };
+// inversa (la usa el PLC simulado): dirección Modbus → número de D / M
+const plcFromAddr = (area, addr) => {
+  if (area === 'D') return addr >= 0x9000 ? 4096 + addr - 0x9000 : addr - 0x1000;
+  if (area === 'M') return addr >= 0xB000 ? 1536 + addr - 0xB000 : addr - 0x0800;
+  return addr - PLC_BASE[area];
+};
+// resolución de un registro en unidades de ingeniería (1 cuenta del PLC)
+const plcRes = e => Math.abs((e.emax - e.emin) / ((e.rmax - e.rmin) || 1));
 const plcName = e => `${e.area}${e.index}`;
 const isCoil = e => e.area === 'M' || e.area === 'Y' || e.area === 'X';
 const plcEng = (e, raw) => (isCoil(e) ? raw : e.emin + (raw - e.rmin) * (e.emax - e.emin) / ((e.rmax - e.rmin) || 1));
@@ -4678,21 +4710,21 @@ function plcOnLine(l) {                                          // respuestas d
 }
 
 /* ---------- PLC virtual (DVP-20SX2 simulado) ---------- */
-const VPLC = { D: new Int16Array(4096), M: new Uint8Array(1536), t0: performance.now() };
-function vplcTick() {
+const VPLC = { D: new Int16Array(10000), M: new Uint8Array(4096), t0: performance.now() };
+function vplcTick() {                                            // replica el programa de ISPSoft
   const out = i => (S.mode === 'demo' && vfw.on ? vfw.out[i] : S.ch[i].out);
   const noise = k => Math.round((Math.random() - 0.5) * k);
-  VPLC.D[1110] = clamp(Math.round(out(0) / 10 * 2000) + noise(3), -2000, 2000);          // CH0 ← AO1 (0-10 V)
-  VPLC.D[1111] = clamp(Math.round(out(1) / 10 * 2000) + noise(3), -2000, 2000);          // CH1 ← AO2 (0.5-4.5 V)
   const ma = linkUp() ? modMA(out(2)) : 0;
-  VPLC.D[1112] = clamp(Math.round(ma / 20 * 1000) + noise(2), -1000, 1000);              // CH2 ← lazo 4-20 mA
-  const tC = 24.5 + 1.2 * Math.sin((performance.now() - VPLC.t0) / 40000) + (Math.random() - 0.5) * 0.15;
-  VPLC.D[1113] = Math.round(tC * 10);                                                      // CH3 ← NTC (0.1 °C)
-  VPLC.M[1] = ma && (ma < 3.8 || ma > 20.5) ? 1 : 0;                                        // alarma de lazo
+  VPLC.D[7000] = clamp(Math.round(out(0) / 10 * 2000) + noise(3), -2000, 2000);  // AD_CH0 crudo (±10 V = ±2000)
+  VPLC.D[7001] = clamp(Math.round(out(1) / 10 * 2000) + noise(3), -2000, 2000);  // AD_CH1 crudo
+  VPLC.D[7002] = clamp(Math.round(ma / 20 * 1000) + noise(2), -1000, 1000);      // AD_CH3 crudo (±20 mA = ±1000)
+  VPLC.D[7004] = Math.round(VPLC.D[7000] * 10 / 2000);                            // voltaje1 (V)
+  VPLC.D[7005] = Math.round(VPLC.D[7001] * 10 / 2000);                            // voltaje2 (V)
+  VPLC.D[7003] = Math.round(VPLC.D[7002] * 20 / 1000);                            // amp4_20 (mA)
 }
 function vplcXfer(fc, addr, a2) {
   vplcTick();
-  const reg = a => a - PLC_BASE.D, coil = a => a - PLC_BASE.M;
+  const reg = a => plcFromAddr('D', a), coil = a => plcFromAddr('M', a);
   if (fc === 3) { const o = []; for (let k = 0; k < a2; k++) o.push(VPLC.D[reg(addr + k)] || 0); return o; }
   if (fc === 1) { const o = []; for (let k = 0; k < a2; k++) o.push(VPLC.M[coil(addr + k)] || 0); return o; }
   if (fc === 2) return new Array(a2).fill(0);
@@ -4722,7 +4754,7 @@ function plcXfer(fc, addr, a2) {                                 // una petició
 function plcBlocks() {                                           // agrupa registros/bobinas contiguos para leerlos juntos
   const groups = [];
   const by = {};
-  PLC.map.forEach(e => { const fc = e.area === 'D' ? 3 : e.area === 'X' ? 2 : 1; (by[fc] = by[fc] || []).push({ e, a: plcAddr(e.area, e.index) }); });
+  PLC.map.forEach(e => { const a = plcAddr(e.area, e.index); if (Number.isNaN(a)) return; const fc = e.area === 'D' ? 3 : e.area === 'X' ? 2 : 1; (by[fc] = by[fc] || []).push({ e, a }); });
   Object.entries(by).forEach(([fc, arr]) => {
     arr.sort((x, y) => x.a - y.a);
     let g = null;
@@ -4789,6 +4821,7 @@ function validatePlc(w) {
   if (!plcOn()) return { ok: false, code: 'E_PLC_OFF' };
   const e = plcFind(w.area, w.index);
   if (!e || !e.write) return { ok: false, code: 'E_PLC_RO', d: { reg: `${String(w.area).toUpperCase()}${w.index}` } };
+  if (Number.isNaN(plcAddr(e.area, e.index))) return { ok: false, code: 'E_HW_LIMIT', d: { lim: L('dirección fuera del rango del DVP-20SX2', 'address outside the DVP-20SX2 range') } };
   if (isCoil(e)) {
     const v = w.value === true || +w.value >= 1 || /^(on|true|1)$/i.test(String(w.value)) ? 1 : 0;
     return { ok: true, plan: { kind: 'plc', e: e.key, raw: v, eng: v } };
@@ -4830,7 +4863,7 @@ function plcTelemetry() {
   const plc = { connected: plcOn(), transport: PLC.cfg.transport, error: PLC.err || null, readings: PLC.map.map(e => {
     const v = PLC.vals[e.key];
     return { reg: plcName(e), modbus: plcAddr(e.area, e.index), name: e.name, value: v ? +fmt(v.eng, 3) : null, unit: isCoil(e) ? 'bool' : e.unit, raw: v ? v.raw : null,
-      writable: !!e.write, range: isCoil(e) ? null : [e.wmin ?? e.emin, e.wmax ?? e.emax], linked_to: e.link || null };
+      writable: !!e.write, range: isCoil(e) ? null : [e.wmin ?? e.emin, e.wmax ?? e.emax], resolution: isCoil(e) ? null : +fmt(plcRes(e), 4), linked_to: e.link || null };
   }) };
   return { generator: gen, plc };
 }
@@ -4847,12 +4880,14 @@ function localDiagnose() {
       const sent = p.kind === 'V' ? S.ch[p.ch].out : modMA(S.ch[p.ch].out);
       const span = (p.max - p.min) / 1000, err = (v.eng - sent) / span * 100;
       s += L(` · generador ${fmt(sent, 2)} ${e.unit} · error ${err >= 0 ? '+' : ''}${fmt(err, 1)} % FS`, ` · generator ${fmt(sent, 2)} ${e.unit} · error ${err >= 0 ? '+' : ''}${fmt(err, 1)} % FS`);
-      if (Math.abs(err) > 2) esp.push(L(`${e.name} difiere ${fmt(Math.abs(err), 1)} % del valor enviado: revisa calibración, escala del canal o cableado.`, `${e.name} differs ${fmt(Math.abs(err), 1)} % from the value sent: check calibration, channel scaling or wiring.`));
+      const tol = plcRes(e) / 2 / span * 100 + 2, res = plcRes(e);
+      if (res > span / 100) esp.push(L(`${plcName(e)} tiene resolución de ${fmt(res, 2)} ${e.unit} por cuenta: para ver decimales escala el valor en el PLC (p. ej. ×100) y ajusta RAW MAX en el mapa.`, `${plcName(e)} has a resolution of ${fmt(res, 2)} ${e.unit} per count: to see decimals scale the value in the PLC (e.g. ×100) and adjust RAW MAX in the map.`));
+      if (Math.abs(err) > tol) esp.push(L(`${e.name} difiere ${fmt(Math.abs(err), 1)} % del valor enviado: revisa calibración, escala del canal o cableado.`, `${e.name} differs ${fmt(Math.abs(err), 1)} % from the value sent: check calibration, channel scaling or wiring.`));
       if (p.kind === 'mA' && v.eng < 3.5) esp.push(L('La corriente leída está bajo 4 mA: lazo abierto, falta el puente V+ ↔ I+ o el canal no está en modo corriente.', 'The current read is below 4 mA: open loop, missing V+ ↔ I+ jumper or the channel is not in current mode.'));
     }
     lines.push(s);
   });
-  return lines.join('\n') + '\n' + (esp.length ? esp.join('\n') : L('Sin desviaciones relevantes (menos de 2 % de escala).', 'No relevant deviations (less than 2 % of full scale).'));
+  return lines.join('\n') + '\n' + (esp.length ? esp.join('\n') : L('Sin desviaciones relevantes (dentro de ±½ cuenta del registro + 2 % de escala).', 'No relevant deviations (within ±½ register count + 2 % of full scale).'));
 }
 
 /* ---------- interfaz ---------- */
@@ -4877,7 +4912,7 @@ function renderPlc() {
   ['#plcMode', '#plcBaud', '#plcFmt', '#plcUnit'].forEach(s => { $(s).disabled = plcOn() || PLC.cfg.transport === 'sim'; });
   const txHint = { serial: L('Laptop con Chrome o Edge: cable USB del DVP-20SX2 (puerto virtual COM) o adaptador USB-RS485/232. Reemplaza al VI de LabVIEW.', 'Laptop with Chrome or Edge: DVP-20SX2 USB cable (virtual COM port) or a USB-RS485/232 adapter. Replaces the LabVIEW VI.'),
     esp32: L('Celular o laptop: la ESP32 hace de maestro Modbus por RS-485 (módulo MAX485 al COM2 del PLC) con firmware/modbus_gw.py.', 'Phone or laptop: the ESP32 acts as Modbus master over RS-485 (MAX485 module to PLC COM2) with firmware/modbus_gw.py.'),
-    sim: L('DVP-20SX2 virtual: lee las salidas del generador en D1110–D1113, como el programa de ISPSoft. Ideal para la demo.', 'Virtual DVP-20SX2: reads the generator outputs in D1110–D1113, like the ISPSoft program. Ideal for the demo.') }[PLC.cfg.transport];
+    sim: L('DVP-20SX2 virtual con el programa de ISPSoft: mide las salidas del generador y las escala en D7003–D7005. Ideal para la demo.', 'Virtual DVP-20SX2 running the ISPSoft program: measures the generator outputs and scales them into D7003–D7005. Ideal for the demo.') }[PLC.cfg.transport];
   $('#plcTxHint').textContent = txHint;
   renderPlcStatus(); renderPlcRows(); renderPlcVals(); renderPlcMap();
 }
@@ -4916,8 +4951,9 @@ function renderPlcVals() {
     const sw = row.querySelector('.plc-sw input'); if (sw && v && document.activeElement !== sw) sw.checked = !!v.raw;
     const cmp = row.querySelector('.pr-cmp'), p = e.link && PROFILES[e.link];
     if (p && v) {
-      const sent = p.kind === 'V' ? S.ch[p.ch].out : modMA(S.ch[p.ch].out), err = (v.eng - sent) / ((p.max - p.min) / 1000) * 100;
-      cmp.innerHTML = `${L('generador', 'generator')} <b>${fmt(sent, 2)} ${p.kind === 'V' ? 'V' : 'mA'}</b> · <b class="${Math.abs(err) < 1 ? 'e-ok' : Math.abs(err) < 2.5 ? 'e-mid' : 'e-bad'}">${err >= 0 ? '+' : ''}${fmt(err, 1)} % FS</b>`;
+      const sent = p.kind === 'V' ? S.ch[p.ch].out : modMA(S.ch[p.ch].out), span = (p.max - p.min) / 1000, err = (v.eng - sent) / span * 100;
+      const tol = plcRes(e) / 2 / span * 100 + 1;                // ±½ cuenta del registro + 1 %
+      cmp.innerHTML = `${L('generador', 'generator')} <b>${fmt(sent, 2)} ${p.kind === 'V' ? 'V' : 'mA'}</b> · <b class="${Math.abs(err) < tol ? 'e-ok' : Math.abs(err) < tol + 1.5 ? 'e-mid' : 'e-bad'}">${err >= 0 ? '+' : ''}${fmt(err, 1)} % FS</b>`;
     } else cmp.textContent = '';
   });
   renderPlcStatus();
@@ -4945,16 +4981,23 @@ function drawPlc() {
 function renderPlcMap() {
   const box = $('#plcMap'); if (!box) return;
   const A = ['D', 'M', 'X', 'Y'];
-  box.innerHTML = `<table class="plc-map"><thead><tr><th>${L('Nombre', 'Name')}</th><th>${L('Área', 'Area')}</th><th>#</th><th>raw min</th><th>raw max</th><th>${L('ing. min', 'eng. min')}</th><th>${L('ing. max', 'eng. max')}</th><th>${L('Unidad', 'Unit')}</th><th>${L('Escritura (rango)', 'Write (range)')}</th><th>${L('Vínculo', 'Link')}</th><th></th></tr></thead><tbody>${
-    PLC.map.map((e, k) => `<tr data-i="${k}">
-      <td><input data-f="name" value="${escapeHtml(e.name)}"></td>
-      <td><select data-f="area">${A.map(a => `<option ${a === e.area ? 'selected' : ''}>${a}</option>`).join('')}</select></td>
-      <td><input data-f="index" value="${e.index}" class="n"></td>
-      ${['rmin', 'rmax', 'emin', 'emax'].map(f => `<td><input data-f="${f}" value="${e[f] ?? ''}" class="n" ${isCoil(e) ? 'disabled' : ''}></td>`).join('')}
-      <td><input data-f="unit" value="${escapeHtml(e.unit || '')}" class="n" ${isCoil(e) ? 'disabled' : ''}></td>
-      <td><label><input type="checkbox" data-f="write" ${e.write ? 'checked' : ''}> ${isCoil(e) ? '' : `<input data-f="wmin" value="${e.wmin ?? ''}" class="n" placeholder="min"> – <input data-f="wmax" value="${e.wmax ?? ''}" class="n" placeholder="max">`}</label></td>
-      <td><select data-f="link"><option value="">—</option>${Object.values(PROFILES).map(p => `<option value="${p.id}" ${e.link === p.id ? 'selected' : ''}>${p.label}</option>`).join('')}</select></td>
-      <td><button class="btn sm ghost warnb" type="button" data-del="${k}">✕</button></td></tr>`).join('')}</tbody></table>`;
+  const head = [['name', L('Nombre', 'Name')], ['area', L('Área', 'Area')], ['idx', '#'], ['addr', 'Modbus'], ['num', 'raw min'], ['num', 'raw max'],
+    ['num', L('ing. min', 'eng. min')], ['num', L('ing. max', 'eng. max')], ['unit', L('Unidad', 'Unit')], ['wr', L('Escritura · rango', 'Write · range')], ['link', L('Vínculo', 'Link')], ['del', '']];
+  box.innerHTML = `<table class="plc-map"><colgroup>${head.map(([c]) => `<col class="c-${c}">`).join('')}</colgroup>
+    <thead><tr>${head.map(([c, t]) => `<th class="c-${c}">${t}</th>`).join('')}</tr></thead><tbody>${
+    PLC.map.map((e, k) => {
+      const addr = plcAddr(e.area, e.index), coil = isCoil(e), dis = coil ? 'disabled' : '';
+      return `<tr data-i="${k}">
+      <td><input data-f="name" value="${escapeHtml(e.name)}" aria-label="${L('Nombre', 'Name')}"></td>
+      <td><select data-f="area" aria-label="${L('Área', 'Area')}">${A.map(a => `<option ${a === e.area ? 'selected' : ''}>${a}</option>`).join('')}</select></td>
+      <td><input data-f="index" value="${e.index}" inputmode="numeric" aria-label="#"></td>
+      <td class="pm-addr${Number.isNaN(addr) ? ' bad' : ''}">${Number.isNaN(addr) ? L('fuera de rango', 'out of range') : `${addr}<small>0x${addr.toString(16).toUpperCase()}</small>`}</td>
+      ${['rmin', 'rmax', 'emin', 'emax'].map(f => `<td><input data-f="${f}" value="${coil ? '' : e[f] ?? ''}" inputmode="decimal" ${dis} aria-label="${f}"></td>`).join('')}
+      <td><input data-f="unit" value="${coil ? '' : escapeHtml(e.unit || '')}" ${dis} aria-label="${L('Unidad', 'Unit')}"></td>
+      <td><div class="pm-wr"><label class="pm-chk"><input type="checkbox" data-f="write" ${e.write ? 'checked' : ''} ${/[XY]/.test(e.area) ? 'disabled' : ''}><span>${L('sí', 'yes')}</span></label>${coil ? '' : `<input data-f="wmin" value="${e.wmin ?? ''}" inputmode="decimal" placeholder="min" ${e.write ? '' : 'disabled'} aria-label="min"><em>–</em><input data-f="wmax" value="${e.wmax ?? ''}" inputmode="decimal" placeholder="max" ${e.write ? '' : 'disabled'} aria-label="max">`}</div></td>
+      <td><select data-f="link" ${coil ? 'disabled' : ''} aria-label="${L('Vínculo', 'Link')}"><option value="">—</option>${Object.values(PROFILES).map(p => `<option value="${p.id}" ${e.link === p.id ? 'selected' : ''}>${p.label}</option>`).join('')}</select></td>
+      <td><button class="pm-del" type="button" data-del="${k}" aria-label="${L('Eliminar', 'Delete')}" title="${L('Eliminar', 'Delete')}">✕</button></td></tr>`;
+    }).join('')}</tbody></table>`;
   box.querySelectorAll('input, select').forEach(inp => inp.addEventListener('change', () => {
     const tr = inp.closest('tr'), e = PLC.map[+tr.dataset.i], f = inp.dataset.f;
     let v = inp.type === 'checkbox' ? inp.checked : inp.value;
@@ -4962,11 +5005,11 @@ function renderPlcMap() {
     if (f === 'area' && /[XY]/.test(v)) e.write = false;
     e[f] = v; if (f === 'area' && v !== 'D') e.link = '';
     savePlcMap(); renderPlcRows(); renderPlcVals();
-    if (f === 'area' || f === 'write') renderPlcMap();
+    if (['area', 'write', 'index', 'rmin', 'rmax', 'emin', 'emax'].includes(f)) renderPlcMap();
   }));
   box.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => { PLC.map.splice(+b.dataset.del, 1); savePlcMap(); renderPlc(); }));
 }
-function savePlcMap() { PLC.map.forEach((e, k) => { if (!e.key) e.key = 'r' + Date.now() + k; }); store.set('plc_map', PLC.map); }
+function savePlcMap() { PLC.map.forEach((e, k) => { if (!e.key) e.key = 'r' + Date.now() + k; }); store.set('plc_map', PLC.map); store.set('plc_map_v', PLC_MAP_VER); }
 function buildPlc() {
   $$('#plcTx button').forEach(b => b.addEventListener('click', () => { PLC.cfg.transport = b.dataset.t; store.set('plc_cfg', PLC.cfg); renderPlc(); }));
   [['#plcMode', 'mode'], ['#plcBaud', 'baud'], ['#plcFmt', 'fmt'], ['#plcUnit', 'unit'], ['#plcPoll', 'poll']].forEach(([s, k]) => $(s).addEventListener('change', () => {

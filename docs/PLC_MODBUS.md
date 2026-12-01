@@ -2,7 +2,7 @@
 
 [← Volver al README](../README.md)
 
-<img src="img/plc_modbus.jpg" alt="Tarjeta del PLC Delta con lecturas de D1110 a D1116, M0 y M1, comparación contra el generador y gráfica" width="610">
+<img src="img/plc_modbus.jpg" alt="Tarjeta del PLC Delta con lecturas de registros y bobinas, comparación contra el generador y gráfica" width="610">
 
 La tarjeta **PLC Delta DVP-20SX2 · Modbus** reemplaza al VI de LabVIEW (`NTC.vi`): lee y escribe el PLC por Modbus desde la misma página que controla el generador. Así se cierra el lazo de prueba. La ESP32 genera la señal, el PLC la mide en sus entradas analógicas, la app compara ambos valores en vivo y la IA puede explicar la diferencia.
 
@@ -31,30 +31,35 @@ Parámetros de fábrica de Delta, los mismos del VI: **Modbus ASCII · 9600 baud
 
 | Dispositivo PLC | Dirección Modbus | Función de lectura | Función de escritura |
 |---|---|---|---|
-| `D n` (registro de datos) | 4096 + n (0x1000) | FC03 | FC06 |
-| `M n` (relevador auxiliar) | 2048 + n (0x0800) | FC01 | FC05 (FF00 / 0000) |
+| `D0`–`D4095` | 4096 + n (0x1000 + n) | FC03 | FC06 |
+| `D4096`–`D9999` | 36864 + (n − 4096) (0x9000 + …) | FC03 | FC06 |
+| `M0`–`M1535` | 2048 + n (0x0800 + n) | FC01 | FC05 (FF00 / 0000) |
+| `M1536`–`M4095` | 45056 + (n − 1536) (0xB000 + …) | FC01 | FC05 |
 | `X n` (entrada, octal) | 1024 + n (0x0400) | FC02 | — |
 | `Y n` (salida, octal) | 1280 + n (0x0500) | FC01 | — |
 
-Ejemplo: `D1110` → 4096 + 1110 = **5206** (0x1456); `M0` → **2048** (0x0800).
+Ejemplos: `D1110` → 4096 + 1110 = **5206** (0x1456); `D7004` → 36864 + (7004 − 4096) = **39772** (0x9B5C); `M1` → **2049** (0x0801). Un número fuera del rango del DVP-20SX2 (por ejemplo `D10000`) se marca *fuera de rango* en el mapa y no se lee ni se escribe.
 
 Las tramas ASCII llevan `:` + hex + LRC + CRLF, y las RTU llevan CRC-16 (0xA001). La app agrupa los registros contiguos para leerlos con una sola petición.
 
 ## Mapa de registros
 
-Viene un mapa inicial que se puede editar, exportar e importar como JSON desde **Mapa de registros**:
+El mapa inicial usa las variables del programa de ISPSoft (`SenalesModbusNTC`). Se puede editar, exportar e importar como JSON desde **Mapa de registros**:
 
-| Nombre | Registro | Crudo → ingeniería | Uso |
-|---|---|---|---|
-| Voltaje 1 · CH0 | D1110 | −2000…2000 → −10…10 V | Se compara con AO1 (0–10 V) |
-| Voltaje 2 · CH1 | D1111 | −2000…2000 → −10…10 V | Se compara con AO2 (0.5–4.5 V) |
-| Corriente 4-20 mA · CH2 | D1112 | −1000…1000 → −20…20 mA | Se compara con el lazo 4–20 mA |
-| Temperatura NTC · CH3 | D1113 | 0…1000 → 0…100 °C | Lectura del sensor NTC |
-| Salida analógica AO CH0 | D1116 | 0…4000 → 0…10 V | **Escritura** (0–10 V) |
-| Arranque | M0 | bobina | **Escritura** |
-| Alarma | M1 | bobina | Solo lectura |
+| Nombre | Registro | Modbus | Crudo → ingeniería | Escritura | Vínculo |
+|---|---|---|---|---|---|
+| Voltaje 1 · CH0 | D7004 (`voltaje1`) | 39772 | 0…10 → 0…10 V | no | 0–10 V |
+| Voltaje 2 · CH1 | D7005 (`voltaje2`) | 39773 | 0…10 → 0…10 V | no | 0.5–4.5 V |
+| Corriente 4-20 mA | D7003 (`amp4_20`) | 39771 | 4…20 → 4…20 mA | no | 4–20 mA |
+| Aux | M0 | 2048 | bobina | sí | — |
+| Arranque | M1 | 2049 | bobina | sí | — |
+| Paro | M2 | 2050 | bobina | sí | — |
 
-> Los registros y escalas son los de fábrica del DVP-20SX2 (promedios de AI en D1110–D1113, AO en D1116; AI ±10 V = ±2000, ±20 mA = ±1000) más el D1110 que usa el VI. El archivo `.isp` no se puede leer fuera de ISPSoft, así que **verifica las direcciones y escalas contra tu programa** y ajústalas en el mapa.
+Los registros crudos del convertidor son `D7000` (AD_CH0), `D7001` (AD_CH1) y `D7002` (AD_CH3). Puedes agregarlos con **+ Registro** si quieres verlos (±10 V = ±2000, ±20 mA = ±1000).
+
+> **Resolución:** si `voltaje1`, `voltaje2` y `amp4_20` se guardan como enteros de 16 bits, el PLC solo entrega valores enteros (1 V o 1 mA por cuenta). La comparación contra el generador tolera ±½ cuenta y el diagnóstico lo avisa. Para ver decimales, multiplica en ISPSoft (por ejemplo ×100, de modo que 5.00 V = 500) y pon **RAW MAX** = 1000 en el mapa.
+
+Si guardaste un mapa con la versión 3.3 (D1110…), la app lo reemplaza una sola vez por este. Después tus cambios se conservan en el navegador.
 
 Cada fila del mapa define nombre, área (D, M, X, Y), número, rango crudo, rango de ingeniería, unidad, si se puede escribir y sus límites de escritura, y con qué salida del generador se compara (`v10`, `v45`, `ma`).
 
@@ -84,8 +89,8 @@ En cada consulta, el motor de IA recibe junto con el comando un JSON con el esta
 { "generator": { "link": "demo", "state": "IDLE", "active_output": "0–10 V",
                  "outputs": { "AO1_0_10V": 5.0, "AO2_0_5_4_5V": 0.5, "AO3_0_5V": 0.0, "loop_4_20mA": 4.0 } },
   "plc": { "connected": true, "transport": "sim", "error": null,
-           "readings": [ { "reg": "D1110", "modbus": 5206, "name": "Voltaje 1 · CH0", "value": 5.0, "unit": "V",
-                           "raw": 1000, "writable": false, "linked_to": "v10" } ] } }
+           "readings": [ { "reg": "D7004", "modbus": 39772, "name": "Voltaje 1 · CH0", "value": 5.0, "unit": "V",
+                           "raw": 5, "writable": false, "resolution": 1, "linked_to": "v10" } ] } }
 ```
 
 Con eso la IA puede:
@@ -98,9 +103,9 @@ Sin IA externa, el intérprete local también entiende:
 
 | Frase | Acción |
 |---|---|
-| «escribe 5 en D1116» · «write 5 to D1116» | Escritura de registro (con confirmación) |
-| «activa M0» · «apaga M0» · «turn on M0» | Escritura de bobina (con confirmación) |
-| «diagnóstico» · «analiza» · «qué lee el PLC» · «diagnose» | Diagnóstico local: compara generador contra PLC y marca errores > 2 % FS o lazo < 3.5 mA |
+| «escribe 500 en D7010» · «write 500 to D7010» | Escritura de registro, si está marcado como escribible en el mapa (con confirmación) |
+| «activa M1» · «apaga M2» · «turn on M0» | Escritura de bobina (con confirmación) |
+| «diagnóstico» · «analiza» · «qué lee el PLC» · «diagnose» | Diagnóstico local: compara generador contra PLC y marca desviaciones mayores a ±½ cuenta + 2 % FS, resolución gruesa o lazo < 3.5 mA |
 
 ## Gemini Vision · revisión del cableado
 
@@ -128,4 +133,5 @@ Las keys de IA se guardan solo en el `localStorage` del navegador del usuario. N
 | «este navegador no tiene Web Serial» | Firefox, Safari o celular: usa Chrome/Edge en la laptop o **Vía ESP32** |
 | Error por tiempo de espera | Formato (ASCII/RTU, baudios, paridad) o estación distintos a los del PLC |
 | Valores fuera de escala | Rango crudo o canal distinto en el mapa: ajústalo según tu programa |
+| Solo se ven números enteros | Las variables del PLC son enteras: escálalas ×100 en ISPSoft y ajusta RAW MAX |
 | `MBE,…,TIMEOUT` vía ESP32 | Cableado A/B invertido, tierra sin unir o pin DE incorrecto |

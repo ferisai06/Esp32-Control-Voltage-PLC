@@ -55,10 +55,10 @@ def on_line(line):                     # donde hoy se procesan S1=…, STOP, etc
 
 | App → ESP32 | Respuesta | Uso |
 |---|---|---|
-| `MBR,3,5206,7` | `MBV,3,5206,1000;100;200;250;0;0;3000` | Leer 7 registros desde D1110 (FC03) |
-| `MBR,1,2048,2` | `MBV,1,2048,1;0` | Leer M0 y M1 (FC01) |
-| `MBW,6,5212,3000` | `MBK,6,5212` | Escribir 3000 en D1116 (FC06) |
-| `MBW,5,2048,1` | `MBK,5,2048` | Activar M0 (FC05, FF00) |
+| `MBR,3,39771,3` | `MBV,3,39771,4;5;0` | Leer D7003–D7005 (FC03; D4096+ → 36864 + (n − 4096)) |
+| `MBR,1,2048,3` | `MBV,1,2048,0;1;0` | Leer M0–M2 (FC01) |
+| `MBW,5,2049,1` | `MBK,5,2049` | Activar M1 Arranque (FC05, FF00) |
+| `MBW,6,4196,500` | `MBK,6,4196` | Escribir 500 en D100 (FC06) |
 | cualquiera | `MBE,fc,addr,TIMEOUT` | El PLC no respondió (también `LRC`, `CRC`, `EXC2`, `ARG`, `IO`) |
 
 Los valores de registros llegan como enteros con signo de 16 bits. El escalado a volts, mA o °C lo hace la app con el mapa de registros.

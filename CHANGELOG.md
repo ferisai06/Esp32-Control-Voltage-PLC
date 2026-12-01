@@ -1,5 +1,17 @@
 # Historial de cambios
 
+## [3.3.1] · 2026-12-01
+
+### Corregido
+- **Mapa de registros**: tabla con anchos fijos por columna y desplazamiento horizontal; los campos de escritura, el vínculo y el botón ✕ ya no se enciman. Muestra la dirección Modbus de cada fila.
+- **Direcciones Delta**: `D4096`–`D9999` → 36864 + (n − 4096) (0x9000) y `M1536`+ → 45056 + (n − 1536) (0xB000). Los números fuera de rango se marcan y no se consultan.
+- R5 del modelo 3D: 4.7 kΩ (amarillo · morado · rojo · dorado).
+
+### Cambiado
+- **Mapa por defecto igual al programa de ISPSoft**: D7004 `voltaje1`, D7005 `voltaje2`, D7003 `amp4_20` (ya escalados), M0 Aux, M1 Arranque y M2 Paro. El mapa guardado de la 3.3 se reemplaza una vez.
+- El PLC simulado replica ese programa (D7000–D7002 crudos, D7003–D7005 escalados).
+- La comparación y el diagnóstico toleran ±½ cuenta del registro y avisan cuando la resolución es gruesa.
+
 ## [3.3] · 2026-11-30
 
 ### Agregado
