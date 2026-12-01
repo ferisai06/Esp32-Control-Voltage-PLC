@@ -159,7 +159,7 @@ function drawPlc() {
     const nw = g.measureText(e.name).width;
     g.font = `500 10.5px ${ink.mono}`; g.fillStyle = ink.muted; g.fillText(plcName(e), pad.l + nw + 8, y + 11);
     g.fillStyle = col; g.fillRect(pad.l - 12, y + 3, 4, 10);
-    g.textAlign = 'right'; g.font = `700 12px ${ink.mono}`; g.fillStyle = cur && cur.raw ? col : ink.muted; g.fillText(cur ? (cur.raw ? 'ON' : 'OFF') : '—', pad.l + W, y + 11);
+    g.textAlign = 'right'; g.font = `700 12px ${ink.mono}`; const on = cur && (e.latch ? cur.eng : cur.raw); g.fillStyle = on ? col : ink.muted; g.fillText(cur ? (on ? 'ON' : 'OFF') + (e.latch ? L(' · enclavado', ' · latched') : '') : '—', pad.l + W, y + 11);
     const sy = y + 17;
     g.fillStyle = ink.line; g.fillRect(pad.l, sy + 5, W, 1);
     const P = H2.filter(s => s.v[e.key] !== undefined);

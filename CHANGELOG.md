@@ -1,5 +1,19 @@
 # Historial de cambios
 
+## [3.6] · 2026-12-01
+
+### Corregido
+- **NTC sin lectura:** ahora lee **D1110** con la misma fórmula del VI de LabVIEW, `T = 1 / (0.003354 + ln(D1110 / (2000 − D1110)) / 3950) − 273.15` (antes leía D1112 con Vs 5 V). Se agrega un **ajuste fino** en °C, editable en el mapa o por voz (*«la temperatura real es 23.5 grados»*), que nunca mueve salidas.
+- **Arranque y Paro** se muestran **enclavados** como en el programa: el último botón presionado queda ON y desenclava al otro; Paro_MODBUS (M2) también cuenta como paro. La columna Conversión de las entradas X permite elegir pulso / enclava / desenclava.
+- **«Corrige la temperatura con el PLC»** ya no se toma como calibrar una salida (antes movía la salida activa).
+- La palabra **«para»** ya no dispara PARO TOTAL dentro de una frase («… para que coincida»); solo sola o en «para todo» / «para ya».
+
+### Agregado
+- **Elegir cómo calibrar** una salida: *con lo que mide el PLC* (automática) o *con mi multímetro*. La versión con multímetro es guiada: la app pone 3 valores y pide dictar o escribir lo que marca. Funciona por voz, con clic y desde la sesión compartida.
+- Código `E_CAL_NTC`; el esquema de IA distingue `cal.target` (salida o temperatura) y `cal.source` (PLC o manual).
+- El mapa guardado se actualiza solo (versión 5).
+- `t10` amplía a 25 comprobaciones (enclavamiento, fórmula del VI, temperatura por voz, elección PLC/multímetro, calibración guiada): 139 en total.
+
 ## [3.5] · 2026-12-01
 
 ### Agregado

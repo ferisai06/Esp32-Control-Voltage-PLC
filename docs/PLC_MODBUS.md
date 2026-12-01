@@ -132,10 +132,10 @@ El mapa inicial usa las variables del programa de ISPSoft (`SenalesModbusNTC`). 
 | Voltaje 2 · CH1 | D7005 (`voltaje2`) | 39773 | 0…10000 mV → 0…10 V | no | 0.5–4.5 V |
 | Corriente 4-20 mA | D7003 (`amp4_20`) | 39771 | 4…20 → 4…20 mA | no | 4–20 mA |
 | Aux | M0 | 2048 | bobina (relevador interno) | sí | — |
-| Arranque | X1 | 1025 | entrada física (botón de arranque) | no | — |
-| Paro | X0 | 1024 | entrada física (botón de paro) | no | — |
+| Arranque | X1 | 1025 | entrada física (botón de arranque), se muestra **enclavada** | no | — |
+| Paro | X0 | 1024 | entrada física (botón de paro), se muestra **enclavada** | no | — |
 | Paro_MODBUS | M2 | 2050 | bobina: paro del proceso desde la app | sí | — |
-| Temperatura NTC | D1112 (promedio de AI CH2) | 5208 | 0…2000 → 0…10 V → NTC β → °C | no | — |
+| Temperatura NTC | D1110 (el registro que leía el VI) | 5206 | fórmula del VI: 1 / (0.003354 + ln(D/(2000−D))/3950) − 273.15 | no | — |
 
 - **Arranque y Paro son entradas físicas** (`X1`, `X0`): la app muestra su estado pero no puede escribirlas; un intento por voz responde `E_PLC_RO`. Para detener el proceso desde la app se usa **`M2 Paro_MODBUS`**.
 - **Al actualizar desde un mapa guardado**, la app hace los cambios una sola vez y conserva tus ajustes:
@@ -157,17 +157,30 @@ El mapa inicial usa las variables del programa de ISPSoft (`SenalesModbusNTC`). 
 - Los pulsos también van en la telemetría para la IA y en el diagnóstico local.
 - Un pulso de menos de ~150 ms todavía puede escaparse. Si hace falta, el programa de ISPSoft puede retener la entrada en una marca M.
 
+**Enclavamiento como en el programa.** Los botones son de pulso, pero el programa los enclava: al presionar Arranque queda en marcha hasta que se presiona Paro, y viceversa. La app lo muestra igual:
+
+- El último botón presionado queda **ON** y apaga al otro, aunque ya se haya soltado.
+- La fila indica *enclavado · botón suelto / presionado*.
+- La gráfica dibuja la franja enclavada.
+- Activar **M2 Paro_MODBUS** desde la app también cuenta como paro.
+- Al conectar, ambos aparecen en OFF hasta el primer pulso, porque el estado del programa antes de conectar no se puede leer desde estas entradas.
+- En el mapa, la columna **Conversión** de cada entrada X permite elegir *pulso* (tal cual), *enclava (arranque)* o *desenclava (paro)*.
+
 ## Temperatura NTC
 
-La fila **Temperatura NTC** convierte una entrada analógica a °C con la ecuación Beta, como hacía el VI de LabVIEW:
+La fila **Temperatura NTC** lee **D1110**, igual que el VI de LabVIEW, y calcula la temperatura con la misma fórmula:
 
-1. **RAW → volts** con raw/ing. min/max (en el DVP, ±10 V = ±2000 cuentas).
-2. **Volts → resistencia** del NTC según el divisor: NTC a GND con la resistencia fija a Vs, o al revés.
-3. **Resistencia → °C:** `1/T = 1/T₀ + ln(R/R₂₅)/β`.
+```
+T °C = 1 / (0.003354 + ln(D1110 / (2000 − D1110)) / 3950) − 273.15
+```
 
-Los parámetros se editan en el **Mapa de registros**, en la fila que aparece bajo el NTC: Vs, R fija, R₂₅, β, T₀, posición del NTC y límites del carril de la gráfica. Por defecto: Vs 5 V, R fija 10 kΩ, R₂₅ 10 kΩ, β 3950, T₀ 25 °C, NTC a GND, carril 0–60 °C.
+- `0.003354` es 1/298.15 K, o sea, la referencia de 25 °C.
+- `D1110 / (2000 − D1110)` es la proporción R_NTC / R₂₅ en un divisor con la resistencia fija igual a R₂₅, donde 2000 cuentas son el voltaje completo de alimentación.
 
-> **Verifica el registro.** Tu tabla de símbolos actual no tiene una variable de temperatura, así que el valor por defecto es **D1112** (promedio del canal CH2, el único canal analógico libre). Si en ISPSoft la temperatura está en otro registro, cámbialo. Si el PLC ya calcula los °C (por ejemplo ×10), elige **Conversión → lineal** y pon la escala (RAW 0–1000 = 0–100 °C).
+La app hace ese cálculo con la ecuación Beta general y estos valores por defecto: RAW 0–2000 = 0–10 V, Vs 10 V, R fija 10 kΩ, R₂₅ 10 kΩ, β 3950, T₀ 25 °C, NTC a GND. Con ellos da exactamente lo mismo que el VI; por ejemplo, D1110 = 1000 → 25.00 °C y D1110 = 800 → 34.41 °C. Si cambias el sensor o el divisor, ajusta los parámetros en la fila que aparece bajo el NTC en el **Mapa de registros**.
+
+- **Ajuste fino (°C):** se suma a la temperatura calculada. Se fija a mano en el mapa o por voz: *«la temperatura real es 23.5 grados»*. La app compara con lo que lee, propone el ajuste y lo guarda al confirmar. **Nunca mueve salidas ni escribe en el PLC.**
+- Si el PLC ya calculara los °C en otro registro (por ejemplo ×10), elige **Conversión → lineal** con su escala.
 
 Si el voltaje queda fuera del divisor (NTC desconectado o en corto), la fila muestra «—» y el diagnóstico lo avisa.
 
@@ -197,7 +210,7 @@ Si el PLC deja de responder, la tarjeta pasa a **Error**, sigue reintentando con
 
 El PLC puede servir como instrumento para calibrar las salidas del generador: compara lo que manda cada salida con lo que mide su entrada y corrige la ESP32 para que coincidan.
 
-1. Pulsa **Calibrar con el PLC** en la fila del registro (D7004 o D7005), o di *«calibra la salida de 0 a 10 con el PLC»*.
+1. Pulsa **Calibrar con el PLC** en la fila del registro (D7004 o D7005), o di *«calibra la salida de 0 a 10 con el PLC»*. Si solo dices *«calibra la salida de 0 a 10»*, la app pregunta si quieres usar **lo que mide el PLC** o **tu multímetro**; responde con un clic o diciendo *«con el PLC»* / *«con el multímetro»*.
 2. La tarjeta muestra el plan: 5 puntos (0, 2.5, 5, 7.5 y 10 V en AO1), el registro que se lee y su resolución. Se confirma con **Iniciar calibración automática**.
 3. La app pasa a EJECUTANDO y recorre los puntos **sin corrección** (`R<n>`). En cada uno espera 1.8 s a que se estabilicen el filtro RC y el promedio del PLC, y luego promedia 3 lecturas nuevas.
 4. Al terminar, la salida vuelve a su valor y aparece la recta `V_real = a · V_mando + b`, con la tabla de errores antes y después.
@@ -296,7 +309,8 @@ Todo esto está cubierto por pruebas automáticas con un puerto serie simulado (
 | Valores enormes y *fuera de escala* | La escala del mapa no coincide con el programa: pulsa **Escala ×10ⁿ** en esa fila |
 | Solo se ven números enteros | La variable del PLC está en unidades enteras: escálala ×1000 en ISPSoft y ajusta RAW MAX |
 | Un botón no cambia en la app | Revisa que esté en el mapa (X0 / X1) y su cableado al común `S/S`; la fila cuenta los pulsos aunque sean breves |
-| La temperatura sale «—» | El voltaje está fuera del divisor: revisa el NTC, el registro (D1112 por defecto) y Vs / R fija en el mapa |
+| La temperatura sale «—» | D1110 está en 0 o en 2000 (NTC desconectado o en corto), o el NTC está en otro registro: revisa el cableado y el registro en el mapa |
+| Arranque o Paro solo se encienden mientras se presionan | En el mapa, columna Conversión de X1/X0: *enclava (arranque)* / *desenclava (paro)* |
 | *E_CAL_RES* al calibrar con el PLC | El registro no tiene resolución suficiente: escálalo en ISPSoft o calibra con el multímetro por voz |
 | *este navegador no tiene Web Serial* | Firefox, Safari o celular: usa Chrome o Edge en la laptop, o **Vía ESP32** |
 | *la ESP32 respondió ERR* | El firmware de la ESP32 no tiene `modbus_gw.py` |

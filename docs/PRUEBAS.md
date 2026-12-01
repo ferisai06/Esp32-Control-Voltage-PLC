@@ -2,7 +2,7 @@
 
 [← Volver al README](../README.md)
 
-El proyecto tiene **10 pruebas automáticas con 130 comprobaciones** que recorren la app en un navegador real (Chromium con Playwright), además de pruebas del firmware en Python. Todas pasan en la versión 3.4. Esta página explica cómo correrlas, qué cubre cada una y qué se ha validado con hardware real.
+El proyecto tiene **10 pruebas automáticas con 139 comprobaciones** que recorren la app en un navegador real (Chromium con Playwright), además de pruebas del firmware en Python. Todas pasan en la versión 3.4. Esta página explica cómo correrlas, qué cubre cada una y qué se ha validado con hardware real.
 
 ## Cómo correrlas
 
@@ -40,7 +40,7 @@ Las pruebas no necesitan la placa, el PLC ni keys de IA: usan el **modo demo** (
 | `t06_graficas.js` | 23 | En tema oscuro y claro: tooltip con todas las señales, lecturas fuera de escala señaladas, errores absurdos acotados (> +999 %), sugerencia *Escala ×1000* con los valores reales (8925 y 3300), lectura en volts tras escalar, información al pasar el cursor por un texto, ventana de 30 s y pausa, tooltip de la señal en vivo, tooltip y chip del paso actual en la rutina, sin errores de JavaScript; en celular, sin desplazamiento horizontal |
 | `t07_mapa_registros.js` | 4 | Ningún campo de la tabla del mapa se sale de su celda a 1440, 1100, 820 y 390 px |
 | `t09_sesion_compartida.js` | 17 | Servidor PeerJS local + laptop y celular emulado: conexión por WebRTC, QR, lecturas en vivo (con el NTC), comando del celular interpretado por Gemini en la laptop y confirmado desde el celular, foto revisada con Gemini Vision con la key de la laptop, escritura al PLC, PARO desde el celular, rechazo con PARO activo, límite de 6 dispositivos y fin de la sesión |
-| `t10_entradas_ntc_calibracion.js` | 16 | Pulsos de 200–250 ms en X1/X0 contados; NTC 510 cuentas ≈ 24.1 °C y recálculo al cambiar β; «activa X1» → `E_PLC_RO`; calibración por voz con 1 y 2 puntos, `E_CAL_RANGE`, `E_CAL_RES`; calibración automática con el PLC (ganancia ≈ 1.011 del error simulado), envío de `C1`, PLC = generador después de calibrar y cancelación con PARO |
+| `t10_entradas_ntc_calibracion.js` | 25 | Pulsos de 200–250 ms en X1/X0 contados y **enclavamiento** (el último botón queda ON y apaga al otro); NTC en D1110 igual a la fórmula del VI (800 → 34.41 °C) y recálculo al cambiar β; «activa X1» → `E_PLC_RO`; «corrige la temperatura para que…» → ajuste del NTC sin PARO y guardado; «para» sola sí es PARO; «calibra la salida» → elegir PLC o multímetro; calibración **guiada** con 3 valores dictados (a 0.9967, b −0.013) y restauración de la salida; calibración por voz con 1 y 2 puntos, `E_CAL_RANGE`, `E_CAL_RES`; calibración automática con el PLC (ganancia ≈ 1.011 del error simulado), envío de `C1`, PLC = generador después de calibrar y cancelación con PARO |
 | `t08_tramas_modbus.js` | 6 | Tramas de `src/plc.js` contra vectores de referencia (ASCII `:01031456000290`, `:0106145C0BB8C6`; RTU `010300000001840A`), decodificación con signo y el firmware `modbus_gw.py` con un `machine` simulado (`tests/test_modbus_gw.py`, 8 casos) |
 
 ## Último resultado
@@ -57,8 +57,8 @@ t06_graficas.js              23/23
 t07_mapa_registros.js         4/4
 t08_tramas_modbus.js          6/6
 t09_sesion_compartida.js     17/17
-t10_entradas_ntc_calibracion 16/16
-TODAS LAS PRUEBAS PASARON   (130/130)
+t10_entradas_ntc_calibracion 25/25
+TODAS LAS PRUEBAS PASARON   (139/139)
 ```
 
 ## Validación con hardware real
@@ -69,7 +69,7 @@ TODAS LAS PRUEBAS PASARON   (130/130)
 | Gemini con key real | ✅ Probado | Funcionó con `gemini-3.5-flash-lite` después de agregar la selección automática de modelo y el respaldo por saturación |
 | PLC DVP-20SX2 por USB (Web Serial) | ✅ Probado | Conecta con *Detectar parámetros* en **RTU 9600 8E1 · estación 1** por un USB-SERIAL CH340. Lecturas reales: D7004 raw 8925 con el generador en 10 V, D7005 raw 3300 con 4.5 V, D7003 = 20 con 20 mA, M0 = ON (con el programa anterior; el programa actual se probó en simulación) |
 | Escalado de D7004/D7005 | ✅ Resuelto en la 3.5 | Llegan en mV (lo confirma el VI de LabVIEW, «Voltaje 1 (mV)» 0–10000): el mapa usa RAW 0–10000 por defecto. Con esa escala CH0 leía ≈ 8.9 V con 10 V enviados y CH1 ≈ 3.3 V con 4.5 V: es lo que corrige *Calibrar con el PLC* (revisar también el escalado de CH1 en el programa) |
-| Botones X0 / X1, NTC, calibración con el PLC | ⏳ Por probar con el PLC | Probados con PLC simulado y puerto serie simulado; el registro del NTC (D1112 por defecto) debe confirmarse en ISPSoft |
+| Botones X0 / X1, NTC, calibración | ⏳ Por probar con el PLC | Probados con PLC y puerto serie simulados. El NTC usa D1110 y la fórmula del VI (que en LabVIEW leía bien); el enclavamiento reproduce el del programa |
 | Sesión compartida | ⏳ Por probar en red real | Probada con servidor PeerJS local entre navegadores del mismo equipo |
 | Pasarela `firmware/modbus_gw.py` | ⏳ Sin probar | Verificada solo con UART simulado; falta el módulo RS-485 y el cableado al COM2 |
 | Gemini Vision con foto real del tablero | ⏳ Sin confirmar | Probado con API simulada |

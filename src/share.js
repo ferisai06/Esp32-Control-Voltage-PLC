@@ -152,6 +152,12 @@ async function shareHostMsg(g, d) {
   }
   if (d.t === 'reset') { labReset('remote'); return; }
   if (d.t === 'acalstop') { if (ACAL.run) ACAL.run.stop = true; return; }
+  if (d.t === 'act') {
+    const a = String(d.act || '');
+    if (a === 'cal-plc' || a === 'cal-man') calChoiceAct(a);
+    else if (a === 'gcal-x') guidedCancel(L(`cancelada desde ${who}`, `cancelled from ${who}`));
+    SHARE.card = null; shareBroadcast(); return;
+  }
   if (d.t === 'cancel') {
     if (LAB.pending) { LAB.pending = null; $('#aiConfirm').hidden = true; audit('cancel', `Comando cancelado desde ${who}`, `Command cancelled from ${who}`, { src: 'remote' }); }
     else $('#aiConfirm').hidden = true;
@@ -269,6 +275,9 @@ function shareShowCard(d) {
   if (ok) ok.addEventListener('click', () => { if (shareSend({ t: 'confirm' })) { ok.disabled = true; ok.textContent = L('Enviado…', 'Sent…'); } });
   if (no) no.addEventListener('click', () => { shareSend({ t: 'cancel' }); box.hidden = true; });
   if (st) st.addEventListener('click', () => shareSend({ t: 'acalstop' }));
+  box.querySelectorAll('[data-act]').forEach(b => b.addEventListener('click', () => shareSend({ t: 'act', act: b.dataset.act })));
+  const gi = $('#gcalIn'), gb = box.querySelector('[data-act="gcal-ok"]');
+  if (gi && gb) { const go = () => { shareSend({ t: 'cmd', text: gi.value }); gi.value = ''; }; gb.addEventListener('click', go, true); gi.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); go(); } }); }
 }
 // comandos y fotos del invitado → laptop
 function shareGuestCmd(text) {

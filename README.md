@@ -12,12 +12,12 @@
 ![Web Serial](https://img.shields.io/badge/Web%20Serial-Modbus%20ASCII%20%2F%20RTU-0097E6)
 ![Delta PLC](https://img.shields.io/badge/PLC-Delta%20DVP--20SX2-D47A46)
 ![Three.js](https://img.shields.io/badge/3D-Three.js%20r128-D47A46?logo=threedotjs&logoColor=white)
-![Pruebas](https://img.shields.io/badge/pruebas-130%2F130-3FB950)
+![Pruebas](https://img.shields.io/badge/pruebas-139%2F139-3FB950)
 ![GitHub Pages](https://img.shields.io/badge/deploy-GitHub%20Pages-222?logo=github)
 
 <img src="docs/img/app_oscuro.jpg" alt="Interfaz de PLC Signal Lab en modo oscuro: visor 3D de la PCB con valores en vivo, Comandante de seguridad en LISTO y Comandante por voz + IA" width="900">
 
-**[Abrir la app](https://ferisai06.github.io/Esp32-Control-Voltage-PLC/)** · versión 3.5
+**[Abrir la app](https://ferisai06.github.io/Esp32-Control-Voltage-PLC/)** · versión 3.6
 
 </div>
 
@@ -63,8 +63,8 @@ GitHub: [ferisai06](https://github.com/ferisai06)
 | **Voz + IA** | Reconocimiento de voz y lectura (TTS) en `es-MX` / `en-US`; validador determinista con códigos `E_…` |
 | **Varios motores de IA** | Local (sin red), OpenRouter, Ollama o Gemini (modelo elegido automáticamente y respaldo si está saturado) |
 | **Diagnóstico con telemetría** | Cada consulta a la IA lleva el estado del generador y las lecturas del PLC; responde, diagnostica y propone ajustes |
-| **Botones y temperatura** | Entradas físicas X0 Paro y X1 Arranque leídas cada 150 ms con memoria de pulsos; temperatura del NTC en °C (ecuación Beta configurable) |
-| **Calibración por voz y con el PLC** | Puntos dictados («pedí 5 V y marca 4.87») o recorrido automático de 5 puntos leyendo el PLC; recta de corrección con error antes/después y confirmación antes de guardarla en la ESP32 |
+| **Botones y temperatura** | Arranque (X1) y Paro (X0) leídos cada 150 ms y mostrados **enclavados** como en el programa; temperatura del NTC con la fórmula del VI de LabVIEW (D1110) y ajuste fino por voz |
+| **Calibración por voz y con el PLC** | La app pregunta cómo medir: con el PLC (automática, 5 puntos) o con tu multímetro (guiada: dictas lo que marca en 3 puntos); recta de corrección con error antes/después y confirmación antes de guardarla en la ESP32 |
 | **Sesión compartida** | La laptop comparte con hasta 5 dispositivos por WebRTC (QR): lecturas en vivo, cámara y voz desde el celular, PARO desde cualquiera; todo se valida y confirma en la laptop |
 | **Gemini Vision** | Foto con la cámara trasera → hallazgos de cableado (polaridad, comunes, puente V+↔I+) y tabla de bornes del DVP-20SX2 |
 | **Rutinas programables** | Inicio, final, salto, tiempo, patrón y repetición; vista previa con ejes, tooltip por paso, progreso y resumen |
@@ -75,7 +75,7 @@ GitHub: [ferisai06](https://github.com/ferisai06)
 | **Bitácora de auditoría** | Cada comando, validación, escritura al PLC y cambio de estado, exportable a CSV |
 | **Visor 3D** | Modelo real de la PCB (STEP de KiCad + LM2596 + ESP32), bloques numerados, vista explotada, LEDs y valores en vivo |
 | **Bilingüe y temas** | Interfaz, voz y respuestas de la IA en español o inglés; tema claro / oscuro |
-| **Pruebas automáticas** | 10 pruebas en navegador con 130 comprobaciones (puerto serie, Modbus, IA, gráficas, calibración, sesión compartida…) |
+| **Pruebas automáticas** | 10 pruebas en navegador con 139 comprobaciones (puerto serie, Modbus, IA, gráficas, calibración, sesión compartida…) |
 
 ## Capturas
 
@@ -145,7 +145,7 @@ Más detalle en [docs/HARDWARE.md](docs/HARDWARE.md) y [docs/PLC_MODBUS.md](docs
 1. Conecta el cable USB-serie del PLC y pon ISPSoft en **Offline**: el puerto no puede estar abierto en dos programas.
 2. En la tarjeta **PLC Delta DVP-20SX2** elige **USB / serie** y pulsa **Detectar parámetros** (o **Conectar PLC** si ya conoces el formato).
 3. Elige el puerto del PLC (por ejemplo *USB-SERIAL CH340*) en la ventana de Edge.
-4. Revisa en el **Mapa de registros** que el NTC apunte al registro de temperatura de tu programa (D1112 por defecto).
+4. La temperatura del NTC se lee de D1110 con la misma fórmula del VI; si difiere de un termómetro, di *«la temperatura real es 23.5 grados»*.
 5. Para calibrar las salidas contra el PLC: **Calibrar con el PLC** en la fila de D7004 o D7005.
 
 **Celular con la laptop**
@@ -217,7 +217,7 @@ Esp32-Control-Voltage-PLC/
 tests/run_all.sh
 ```
 
-Recorre la app en un navegador real sin necesitar hardware ni keys: comandante, IA, PLC simulado, puerto serie (ocupado, Bluetooth, sin respuesta, cable retirado…), detección de parámetros, gráficas, mapa de registros, tramas Modbus, botones y NTC, calibración y sesión compartida. Resultado actual: **130/130**. Detalle y validación con hardware real en [docs/PRUEBAS.md](docs/PRUEBAS.md).
+Recorre la app en un navegador real sin necesitar hardware ni keys: comandante, IA, PLC simulado, puerto serie (ocupado, Bluetooth, sin respuesta, cable retirado…), detección de parámetros, gráficas, mapa de registros, tramas Modbus, botones y NTC, calibración y sesión compartida. Resultado actual: **139/139**. Detalle y validación con hardware real en [docs/PRUEBAS.md](docs/PRUEBAS.md).
 
 ## Despliegue
 

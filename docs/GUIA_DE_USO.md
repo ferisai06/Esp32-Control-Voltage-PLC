@@ -57,7 +57,8 @@ Ejemplos: *«Simula 3.5 bar en un sensor de 0 a 10 bar»*, *«Pon 12 miliamperio
 - Por voz: *«Activa M2»* (Paro_MODBUS), *«Apaga M0»*, *«Hazme un diagnóstico»*. Arranque (X1) y Paro (X0) son entradas físicas: se leen, pero no se escriben.
 - **Foto:** el botón de cámara manda una foto del tablero a Gemini para revisar el cableado.
 - **Botones Arranque (X1) y Paro (X0):** se leen cada 150 ms y la fila cuenta los pulsos, aunque sean breves.
-- **Temperatura NTC:** fila en °C (D1112 por defecto, conversión Beta configurable en el mapa).
+- **Arranque y Paro:** se muestran **enclavados** como en el programa: el último botón presionado queda encendido y apaga al otro.
+- **Temperatura NTC:** lee D1110 con la misma fórmula del VI de LabVIEW. Si no coincide con un termómetro, di *«la temperatura real es 23.5 grados»* para guardar un ajuste fino (no mueve ninguna salida).
 - **Desde el celular:** con la laptop conectada al PLC y a la ESP32, usa la **sesión compartida** (botón del celular en la barra superior, se une escaneando el QR) para usar la cámara y la voz del celular. Ver [SESION_COMPARTIDA.md](SESION_COMPARTIDA.md).
 
 Detalle completo en [PLC_MODBUS.md](PLC_MODBUS.md).
@@ -134,7 +135,14 @@ Cada medición queda en la tabla (fase antes / después, error y % de escala com
 
 ### Calibración por voz
 
-Con el multímetro conectado, dicta o escribe lo que pediste y lo que marca, en la tarjeta **Comandante por voz + IA** (con Gemini o con el intérprete local):
+**Elegir cómo medir.** Di *«calibra la salida de 0 a 10»* (o la de 0.5 a 4.5, o la de corriente). La app pregunta si quieres usar:
+
+- **Lo que mide el PLC:** automática; ver más abajo.
+- **Tu multímetro:** guiada. La app pone la salida en 3 valores (20 %, 50 % y 80 % del rango) y en cada uno te pide que **digas o escribas lo que marca el multímetro** (*«marca 1.98»*, *«4.97 volts»*). Al terminar regresa la salida a su valor, muestra la corrección y la guarda en la ESP32 al confirmar. Se cancela con *«cancela»* o con PARO.
+
+Responde con un clic o diciendo *«con el PLC»* / *«con el multímetro»*. Si ya lo dices en la frase (*«calibra la de 0 a 10 con el multímetro»*), empieza directo.
+
+**Dictar los puntos de una vez.** Si ya mediste, dicta o escribe lo que pediste y lo que marca (con Gemini o con el intérprete local):
 
 - *«Pedí 5 volts en la salida de 0 a 10 y el multímetro marca 4.87»*: con un punto se corrige solo el desfase.
 - *«Calibra la salida de 0 a 10: a 2 volts mide 1.95 y a 8 volts mide 7.82»*: con dos o más puntos se ajusta la recta completa.

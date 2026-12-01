@@ -50,6 +50,7 @@ function errMsg(code, d) {
     E_CAL_MAP: [`No hay un registro del PLC vinculado a la salida ${d.prof || ''}: vincúlalo en el Mapa de registros (columna Vínculo).`, `No PLC register is linked to output ${d.prof || ''}: link one in the Register map (Link column).`],
     E_CAL_RES: [`${d.reg || 'El registro'} solo tiene ${d.res || ''} por cuenta: no alcanza para calibrar. Usa «Escala ×1000» si el PLC manda milésimas, escala el valor en ISPSoft, o calibra con el multímetro por voz.`, `${d.reg || 'The register'} only has ${d.res || ''} per count: not enough to calibrate. Use "Scale ×1000" if the PLC sends thousandths, scale the value in ISPSoft, or calibrate with the multimeter by voice.`],
     E_CAL_RANGE: [`La corrección calculada (${d.what || ''}) está fuera de lo que acepta la ESP32 (${d.lim || ''}): revisa los valores medidos o el cableado.`, `The computed correction (${d.what || ''}) is outside what the ESP32 accepts (${d.lim || ''}): check the measured values or the wiring.`],
+    E_CAL_NTC: [`El NTC (${d.reg || ''}) no da una lectura válida: revisa el registro (D1110 por defecto), el cableado y Vs / R fija en el mapa.`, `The NTC (${d.reg || ''}) gives no valid reading: check the register (D1110 by default), the wiring and Vs / fixed R in the map.`],
     E_CAL_POINTS: ['Los puntos de calibración están demasiado juntos o no forman una recta: usa valores separados (p. ej. 2 V y 8 V).', 'The calibration points are too close together or do not form a line: use spread values (e.g. 2 V and 8 V).'],
     E_MISSING: [`Falta ${d.what || 'un dato'} para la rutina.`, `Missing ${d.what || 'a value'} for the routine.`],
   };
@@ -126,7 +127,18 @@ function validate(cmd) {
   if (cmd.intent === 'stop' || cmd.intent === 'reset') return { ok: true, plan: { kind: cmd.intent } };
   if (cmd.intent === 'answer') return { ok: true, plan: { kind: 'answer' } };
   if (cmd.intent === 'plc_write') return validatePlc(cmd.plc);
-  if (cmd.intent === 'calibrate') { if (LAB.state === 'SAFE_STOP') return { ok: false, code: 'E_LATCHED' }; return calValidate(cmd); }
+  if (cmd.intent === 'calibrate') {
+    const c = cmd.cal || {};
+    if (c.target === 'temperature') return ntcCalValidate(cmd);                  // no mueve salidas: se permite siempre
+    if (LAB.state === 'SAFE_STOP') return { ok: false, code: 'E_LATCHED' };
+    if (!(c.points && c.points.length)) {                                        // sin valores: elegir PLC o multímetro
+      if (LAB.state === 'RUNNING') return { ok: false, code: 'E_BUSY' };
+      const p = outputFor(cmd) || LAB.prof;
+      if (c.source === 'plc') return autoCalValidate({ intent: 'auto_calibrate', profile_hint: p.hint });
+      return { ok: true, plan: { kind: 'calchoice', prof: p.id, manual: c.source === 'manual' } };
+    }
+    return calValidate(cmd);
+  }
   if (cmd.intent === 'auto_calibrate') {
     if (LAB.state === 'SAFE_STOP') return { ok: false, code: 'E_LATCHED' };
     if (LAB.state === 'RUNNING') return { ok: false, code: 'E_BUSY' };
@@ -187,7 +199,7 @@ function localParse(text) {
   const num = '(-?\\d+(?:\\.\\d+)?)';
   const U = '(v|volts?|voltios?|mv|ma|miliamperios?|milliamps?|milliamperes?|%|por ciento|percent|bar|psi|kpa|mpa|°c|ºc|c|celsius|grados|°f|f)';
   const out = { intent: 'unknown', rationale: '' };
-  if (/\b(paro|para|parar|det[eé]n|detener|alto|emergencia|stop|halt|emergency|abort|apaga todo)\b/.test(t)) {
+  if (/\b(paro|parar|det[eé]n|detener|alto|emergencia|stop|halt|emergency|abort|apaga todo)\b/.test(t) || /^\s*para\s*$/.test(t) || /\bpara (todo|ya|las salidas|el generador)\b/.test(t)) {
     return { intent: 'stop', rationale: L('Paro total solicitado: todas las salidas a 0 V de inmediato.', 'Total stop requested: all outputs to 0 V immediately.') };
   }
   // escritura en el PLC: «escribe 5 en D7004», «write 5 to D7004», «activa M0», «apaga M2», «set M0 on»
@@ -214,6 +226,11 @@ function localParse(text) {
     out.profile_hint = { '0.5-4.5': '0.5-4.5V', '0-10': '0-10V', '0-5': '0-5V', '4-20': '4-20mA' }[h] || null;
   }
   if (!out.profile_hint && /(de corriente|la corriente|current output|current loop|lazo|4 ?- ?20 ?ma)/.test(t)) out.profile_hint = '4-20mA';
+  // temperatura: «la temperatura real es 23.5», «corrige la temperatura, el termómetro marca 24 grados» (nunca mueve salidas)
+  if (/(temperatura|\bntc\b|term[oó]metro|thermometer|temperature)/.test(t) && /(calibr|corrig|ajust|real|marca|mide|es de|correct|adjust|reads|actual)/.test(t)) {
+    const m = t.match(new RegExp(`(?:real|marca|mide|es de|es|reads|is|son|est[aá] (?:a|en))\\s*(?:de\\s*|en\\s*)?${num}`)) || t.match(new RegExp(`${num}\\s*(?:°c|ºc|grados|degrees|celsius)`));
+    return { intent: 'calibrate', cal: { target: 'temperature', real: m ? +m[1] : null, points: [] }, rationale: L('Ajuste de la temperatura del NTC con la temperatura real.', 'NTC temperature offset with the real temperature.') };
+  }
   // calibración automática con el PLC: «calibra la salida de 0 a 10 con el PLC», «ajusta automáticamente la de 0.5 a 4.5»
   if (/(calibr|ajust|adjust|corrig|correct|match|coincid)/.test(t) && /(plc|modbus|autom[aá]tic|auto ?calibr|automatic)/.test(t)) {
     return { intent: 'auto_calibrate', profile_hint: out.profile_hint, rationale: L('Calibración automática de la salida con las lecturas del PLC.', 'Automatic calibration of the output with the PLC readings.') };
@@ -225,6 +242,10 @@ function localParse(text) {
     const tc = t.replace(new RegExp(RG, 'g'), ' ');
     const pts = []; let m, unit = null;
     while ((m = re.exec(tc))) { pts.push({ set: +m[1], measured: +m[3] }); unit = unit || normUnit(m[2] || m[4]); }
+    if (!pts.length && /calibr/.test(t)) {                                     // sin valores: la app pregunta PLC o multímetro
+      const man = /(mult[ií]metro|multimeter|tester|a mano|manual|yo mido|f[ií]sic|dict)/.test(t);
+      return { intent: 'calibrate', profile_hint: out.profile_hint, cal: { target: 'output', source: man ? 'manual' : null, points: [] }, rationale: L('Calibración de la salida: elige cómo medir.', 'Output calibration: choose how to measure.') };
+    }
     if (pts.length) {
       if (!out.profile_hint && (unit === 'mA' || unit === 'uA')) out.profile_hint = '4-20mA';
       return { intent: 'calibrate', profile_hint: out.profile_hint, cal: { unit, points: pts }, rationale: L(`Calibración con ${pts.length} punto${pts.length > 1 ? 's' : ''} medido${pts.length > 1 ? 's' : ''}.`, `Calibration with ${pts.length} measured point${pts.length > 1 ? 's' : ''}.`) };
@@ -322,7 +343,7 @@ const GEMINI_SCHEMA = {
       },
     },
     plc: { type: 'OBJECT', nullable: true, properties: { area: { type: 'STRING', enum: ['D', 'M'] }, index: { type: 'INTEGER' }, value: { type: 'NUMBER' } } },
-    cal: { type: 'OBJECT', nullable: true, properties: { unit: { type: 'STRING', nullable: true }, points: { type: 'ARRAY', items: { type: 'OBJECT', properties: { set: { type: 'NUMBER' }, measured: { type: 'NUMBER' } }, required: ['set', 'measured'] } } } },
+    cal: { type: 'OBJECT', nullable: true, properties: { target: { type: 'STRING', nullable: true, enum: ['output', 'temperature'] }, source: { type: 'STRING', nullable: true, enum: ['plc', 'manual'] }, real: { type: 'NUMBER', nullable: true }, unit: { type: 'STRING', nullable: true }, points: { type: 'ARRAY', items: { type: 'OBJECT', properties: { set: { type: 'NUMBER' }, measured: { type: 'NUMBER' } }, required: ['set', 'measured'] } } } },
     answer: { type: 'STRING', nullable: true },
     rationale: { type: 'STRING' },
   },
@@ -343,7 +364,7 @@ const JSON_SCHEMA = {
       required: ['start', 'end', 'step', 'dwell_s', 'pattern', 'loop', 'unit'],
     },
     plc: { type: ['object', 'null'], additionalProperties: false, properties: { area: { type: 'string', enum: ['D', 'M'] }, index: { type: 'integer' }, value: { type: 'number' } }, required: ['area', 'index', 'value'] },
-    cal: { type: ['object', 'null'], additionalProperties: false, properties: { unit: nul('string'), points: { type: 'array', items: { type: 'object', additionalProperties: false, properties: { set: { type: 'number' }, measured: { type: 'number' } }, required: ['set', 'measured'] } } }, required: ['unit', 'points'] },
+    cal: { type: ['object', 'null'], additionalProperties: false, properties: { target: { type: ['string', 'null'], enum: ['output', 'temperature', null] }, source: { type: ['string', 'null'], enum: ['plc', 'manual', null] }, real: nul('number'), unit: nul('string'), points: { type: 'array', items: { type: 'object', additionalProperties: false, properties: { set: { type: 'number' }, measured: { type: 'number' } }, required: ['set', 'measured'] } } }, required: ['target', 'source', 'real', 'unit', 'points'] },
     answer: nul('string'),
     rationale: { type: 'string' },
   },
@@ -383,13 +404,17 @@ Rules:
 - intent "unknown" if the request is not about outputs, routines or stopping.
 - "rationale": one short sentence in ${LANG === 'en' ? 'English' : 'Spanish (Mexico)'} explaining what you understood.
 Answer with ONE JSON object only (no markdown, no extra text) with exactly these keys:
-{"intent":"set_output|run_routine|plc_write|calibrate|auto_calibrate|answer|stop|reset|unknown","value":number|null,"unit":string|null,"sensor_min":number|null,"sensor_max":number|null,"sensor_unit":string|null,"profile_hint":string|null,"routine":{"start":number|null,"end":number|null,"step":number|null,"dwell_s":number|null,"pattern":"ramp_up|up_down|five_point","loop":boolean,"unit":string|null}|null,"plc":{"area":"D|M","index":number,"value":number}|null,"cal":{"unit":string|null,"points":[{"set":number,"measured":number}]}|null,"answer":string|null,"rationale":string}
+{"intent":"set_output|run_routine|plc_write|calibrate|auto_calibrate|answer|stop|reset|unknown","value":number|null,"unit":string|null,"sensor_min":number|null,"sensor_max":number|null,"sensor_unit":string|null,"profile_hint":string|null,"routine":{"start":number|null,"end":number|null,"step":number|null,"dwell_s":number|null,"pattern":"ramp_up|up_down|five_point","loop":boolean,"unit":string|null}|null,"plc":{"area":"D|M","index":number,"value":number}|null,"cal":{"target":"output|temperature|null","source":"plc|manual|null","real":number|null,"unit":string|null,"points":[{"set":number,"measured":number}]}|null,"answer":string|null,"rationale":string}
 Currently selected output (used when the user does not name one): ${p.label} (${p.kind === 'V' ? 'voltage' : 'current'}).
 PLC: a Delta DVP-20SX2 is read over Modbus. Its ISPSoft program stores raw analog readings in D7000 (AD_CH0), D7001 (AD_CH1), D7002 (AD_CH3) and scaled values in D7004 voltaje1 (V, CH0), D7005 voltaje2 (V, CH1), D7003 amp4_20 (mA); M0 Aux (internal relay, writable), X0 Paro (physical stop push-button input, read-only), X1 Arranque (physical start push-button input, read-only), M2 Paro_MODBUS (stop command over Modbus, writable: set it to 1 to stop the process from the app). The telemetry lists the configured map with each register resolution. Writable registers and coils are marked writable in the telemetry.
 - intent "plc_write" to write a PLC register or coil: plc {area: "D" or "M", index (number after D/M), value (engineering units of that register as listed in telemetry; 1/0 for coils)}. Only use registers marked writable.
 - intent "answer" when the user asks a question, wants a diagnosis, conclusions or an analysis of the readings: put the explanation in "answer" (2-6 short sentences, in ${LANG === 'en' ? 'English' : 'Spanish (Mexico)'}), comparing what the generator sends with what the PLC reads (expected 0-10 V ↔ CH0, 0.5-4.5 V ↔ CH1, 4-20 mA ↔ CH3, NTC temperature ↔ CH2 / D1112 by default), flagging deviations > 2 % of full scale, open loops (< 4 mA), alarms or a TOTAL STOP state. If an adjustment would help, you may instead return the action intent (set_output / run_routine / plc_write) and still explain it in "answer"; the human confirms every action.
+- CALIBRATION. Generator outputs (voltage / 4-20 mA) and the NTC temperature are different things: never move an output to "calibrate" a temperature.
+  · Temperature: "la temperatura real es 23.5", "corrige la temperatura, el termómetro marca 24" → intent "calibrate", cal {target:"temperature", real: 23.5, points: []}. If no real value was said, cal.real null.
+  · Output without saying how ("calibra la salida de 0 a 10", "quiero calibrar la de corriente") → intent "calibrate", cal {target:"output", source:null, points: []} and profile_hint: the app asks whether to use the PLC or the multimeter.
+  · Output with the multimeter but without values ("con el multímetro", "a mano", "yo mido") → intent "calibrate", cal {target:"output", source:"manual", points: []}: the app guides point by point.
 - intent "calibrate" when the user dictates calibration measurements of a generator output ("pedí 5 volts y el multímetro marca 4.87", "a 2 V mide 1.95 y a 8 V mide 7.82", "at 12 mA the meter reads 11.8"): cal {unit, points: [{set: value requested, measured: value read on the multimeter}]} and profile_hint for the output. Never compute the correction yourself.
-- intent "auto_calibrate" when the user asks to calibrate / adjust / match an output automatically using the PLC readings ("calibra la salida de 0 a 10 con el PLC", "ajusta las salidas para que coincidan con lo que mide el PLC", "auto calibrate the 0.5-4.5 V output"): set profile_hint for the output (one output per command). The app steps the output, reads the PLC and asks the human to confirm the correction.
+- intent "auto_calibrate" ONLY when the user explicitly asks to use the PLC / Modbus readings to calibrate an output ("calibra la salida de 0 a 10 con el PLC", "ajusta las salidas para que coincidan con lo que mide el PLC", "auto calibrate the 0.5-4.5 V output"): set profile_hint for the output (one output per command). The app steps the output, reads the PLC and asks the human to confirm the correction.
 - "answer" is null for plain commands.
 Live telemetry (JSON, generator + PLC): ${JSON.stringify(typeof plcTelemetry === 'function' ? plcTelemetry() : {})}`;
 }
@@ -406,7 +431,7 @@ function normAI(o) {
   const out = { intent: INTENTS.includes(o.intent) ? o.intent : 'unknown', rationale: String(o.rationale || ''), answer: o.answer ? String(o.answer) : null };
   if (o.plc && typeof o.plc === 'object' && o.plc.area) out.plc = { area: String(o.plc.area).toUpperCase(), index: num(o.plc.index), value: num(o.plc.value) };
   if (Array.isArray(o.findings) || Array.isArray(o.wiring)) { out.findings = o.findings || []; out.wiring = o.wiring || []; }
-  if (o.cal && typeof o.cal === 'object') out.cal = { unit: o.cal.unit == null ? null : String(o.cal.unit), points: (Array.isArray(o.cal.points) ? o.cal.points : []).map(q => ({ set: num(q && q.set), measured: num(q && q.measured) })).filter(q => q.set != null && q.measured != null).slice(0, 12) };
+  if (o.cal && typeof o.cal === 'object') out.cal = { target: o.cal.target === 'temperature' ? 'temperature' : 'output', source: ['plc', 'manual'].includes(o.cal.source) ? o.cal.source : null, real: num(o.cal.real), unit: o.cal.unit == null ? null : String(o.cal.unit), points: (Array.isArray(o.cal.points) ? o.cal.points : []).map(q => ({ set: num(q && q.set), measured: num(q && q.measured) })).filter(q => q.set != null && q.measured != null).slice(0, 12) };
   ['value', 'sensor_min', 'sensor_max'].forEach(k => { out[k] = num(o[k]); });
   ['unit', 'sensor_unit', 'profile_hint'].forEach(k => { out[k] = o[k] == null ? null : String(o[k]); });
   if (o.routine && typeof o.routine === 'object') {
@@ -847,6 +872,12 @@ let busy = false;
 async function submitCommand(text, src) {
   text = String(text || '').trim();
   if (SHARE.guest) { shareGuestCmd(text); return; }            // invitado: se ejecuta en la laptop
+  if (GCAL.run && text && !/\b(paro|stop|alto|cancela|cancel)\b/i.test(text)) { guidedValue(text); return; }   // valor dictado del multímetro
+  if (GCAL.run && /\b(cancela|cancel)\b/i.test(text)) { guidedCancel(L('cancelada por voz', 'cancelled by voice')); return; }
+  if (GCAL.choice && text) {
+    if (/(plc|modbus)/i.test(text)) { calChoiceAct('cal-plc'); return; }
+    if (/(mult[ií]metro|multimeter|tester|a mano|manual|yo|f[ií]sic|dict)/i.test(text)) { calChoiceAct('cal-man'); return; }
+  }
   if (LAB.photo) { if (!busy) inspectPhoto(text, src); return; }
   if (!text || busy) return;
   busy = true; $('#aiSend').disabled = true;
@@ -947,6 +978,8 @@ async function inspectPhoto(text, src) {
 function planText(plan, lang) {
   if (plan.kind === 'plc') return 'PLC ' + plcPlanText(plan);
   if (plan.kind === 'cal') return calText(plan, lang);
+  if (plan.kind === 'ntccal') return (lang === 'en' ? 'NTC offset ' : 'Ajuste del NTC ') + fmt(plan.off, 2) + ' °C';
+  if (plan.kind === 'calchoice') return (lang === 'en' ? 'Calibrate ' : 'Calibrar ') + PROFILES[plan.prof].label;
   if (plan.kind === 'autocal') return (lang === 'en' ? 'Automatic calibration of ' : 'Calibración automática de ') + PROFILES[plan.prof].label + (lang === 'en' ? ' with the PLC' : ' con el PLC');
   if (plan.kind === 'answer') return lang === 'en' ? 'Answer' : 'Respuesta';
   const p = PROFILES[plan.prof] || LAB.prof, en = lang === 'en';
@@ -960,6 +993,8 @@ function planText(plan, lang) {
 }
 const sayNum = (v, d) => fmt(v, d).replace(/\.00$/, '');
 function speakPlan(plan) {
+  if (plan.kind === 'ntccal') { speak(`La app lee ${sayNum(plan.reading, 1)} grados y la temperatura real es ${sayNum(plan.real, 1)}. ¿Guardar el ajuste?`, `The app reads ${sayNum(plan.reading, 1)} degrees and the real temperature is ${sayNum(plan.real, 1)}. Store the offset?`); return; }
+  if (plan.kind === 'calchoice') { speak('¿Calibrar con lo que mide el PLC o con tu multímetro?', 'Calibrate with what the PLC measures or with your multimeter?'); return; }
   if (plan.kind === 'cal') { const p = PROFILES[plan.prof]; speak(`Calibración de la salida ${p.label.replace('–', ' a ')} con ${plan.pts.length} puntos. ¿Guardar en la ESP32?`, `Calibration of the ${p.label.replace('–', ' to ')} output with ${plan.pts.length} points. Store it on the ESP32?`); return; }
   if (plan.kind === 'autocal') { const p = PROFILES[plan.prof]; speak(`Calibración automática de la salida ${p.label.replace('–', ' a ')} con el PLC, unos ${plan.secs} segundos. ¿Iniciar?`, `Automatic calibration of the ${p.label.replace('–', ' to ')} output with the PLC, about ${plan.secs} seconds. Start?`); return; }
   if (plan.kind === 'plc') { speak('Escribir en el PLC: ' + plcPlanText(plan) + '. ¿Confirmar?', 'Write to the PLC: ' + plcPlanText(plan) + '. Confirm?'); return; }
@@ -990,6 +1025,10 @@ function showConfirm(cmd, v, text, engine, photoUrl) {
       <div class="cf-grid"><span>PLC</span><b>${plcName(e)} · ${escapeHtml(e.name)}</b>
       <span>Modbus</span><b>${isCoil(e) ? `FC05 · ${a} ← ${v.plan.raw ? 'FF00' : '0000'}` : `FC06 · ${a} ← ${v.plan.raw}`}</b>
       <span>${L('Transporte', 'Transport')}</span><b>${plcTxName()}</b></div>`;
+  } else if (v.ok && v.plan.kind === 'ntccal') {
+    body = ans + ntcCalCardHtml(v.plan);
+  } else if (v.ok && v.plan.kind === 'calchoice') {
+    body = ans + calChoiceCardHtml(v.plan);
   } else if (v.ok && v.plan.kind === 'cal') {
     body = ans + calCardHtml(v.plan);
   } else if (v.ok && v.plan.kind === 'autocal') {
@@ -1011,8 +1050,9 @@ function showConfirm(cmd, v, text, engine, photoUrl) {
       <div class="cf-grid"><span>${L('Salida', 'Output')}</span><b>${p.label} · AO${CH[p.ch].id}</b>
       <span>${L('Recorrido', 'Path')}</span><b>${s.slice(0, 7).map(r => fmt(rawToEng(p, r), 2)).join(' → ')}${s.length > 7 ? ' …' : ''} ${unitOf(p)}</b></div>`;
   }
-  const can = v.ok && LAB.state === 'IDLE';
-  const why = !v.ok ? '' : LAB.state === 'SAFE_STOP' ? errMsg('E_LATCHED') : LAB.state === 'RUNNING' ? errMsg('E_BUSY') : '';
+  const free = v.ok && v.plan.kind === 'ntccal';                     // ajuste de temperatura: no mueve salidas
+  const can = v.ok && (LAB.state === 'IDLE' || free);
+  const why = !v.ok || free ? '' : LAB.state === 'SAFE_STOP' ? errMsg('E_LATCHED') : LAB.state === 'RUNNING' ? errMsg('E_BUSY') : '';
   box.innerHTML = `<div class="cf-head"><span class="cf-tag ${v.ok ? 'ok' : 'bad'}">${v.ok ? L('VALIDADO', 'VALIDATED') : L('BLOQUEADO', 'BLOCKED')}</span>
       <span class="cf-src">${engine} · ${escapeHtml(cmd.intent)}</span></div>
     <div class="cf-q">“${escapeHtml(text)}”</div>
@@ -1020,12 +1060,14 @@ function showConfirm(cmd, v, text, engine, photoUrl) {
     ${v.ok ? '' : ans}${body}
     ${why ? `<div class="cf-note">${why}</div>` : ''}
     <div class="cf-act">
-      ${v.ok && v.plan.kind !== 'answer' ? `<button class="btn sm primary" id="cfOk" type="button" ${can ? '' : 'disabled'}>${v.plan.kind === 'routine' ? L('Confirmar y ejecutar rutina', 'Confirm and run routine') : v.plan.kind === 'plc' ? L('Confirmar y escribir en el PLC', 'Confirm and write to the PLC') : v.plan.kind === 'cal' ? L('Guardar calibración en la ESP32', 'Store calibration on the ESP32') : v.plan.kind === 'autocal' ? L('Iniciar calibración automática', 'Start automatic calibration') : L('Confirmar', 'Confirm')}</button>` : ''}
-      ${v.ok && LAB.state === 'SAFE_STOP' ? `<button class="btn sm" id="cfArm" type="button">${L('Rearmar', 'Rearm')}</button>` : ''}
+      ${v.ok && v.plan.kind !== 'answer' && v.plan.kind !== 'calchoice' ? `<button class="btn sm primary" id="cfOk" type="button" ${can ? '' : 'disabled'}>${v.plan.kind === 'routine' ? L('Confirmar y ejecutar rutina', 'Confirm and run routine') : v.plan.kind === 'plc' ? L('Confirmar y escribir en el PLC', 'Confirm and write to the PLC') : v.plan.kind === 'cal' ? L('Guardar calibración en la ESP32', 'Store calibration on the ESP32') : v.plan.kind === 'autocal' ? L('Iniciar calibración automática', 'Start automatic calibration') : v.plan.kind === 'ntccal' ? L('Guardar ajuste de temperatura', 'Store temperature offset') : L('Confirmar', 'Confirm')}</button>` : ''}
+      ${v.ok && !free && LAB.state === 'SAFE_STOP' ? `<button class="btn sm" id="cfArm" type="button">${L('Rearmar', 'Rearm')}</button>` : ''}
       <button class="btn sm ghost" id="cfNo" type="button">${v.ok && v.plan.kind !== 'answer' ? L('Cancelar', 'Cancel') : L('Cerrar', 'Close')}</button>
     </div>`;
   box.hidden = false;
   const ok = $('#cfOk'); if (ok) ok.addEventListener('click', confirmPending);
+  GCAL.choice = v.ok && v.plan.kind === 'calchoice' ? v.plan : null;
+  if (GCAL.choice) { LAB.pending = null; box.querySelectorAll('[data-act]').forEach(b => b.addEventListener('click', () => calChoiceAct(b.dataset.act))); if (v.plan.manual) setTimeout(() => calChoiceAct('cal-man'), 0); }
   const ar = $('#cfArm'); if (ar) ar.addEventListener('click', () => { rearm(); showConfirm(cmd, v, text, engine); });
   $('#cfNo').addEventListener('click', () => {
     if (LAB.pending) audit('cancel', 'Comando cancelado por el usuario', 'Command cancelled by the user', { src: 'ui' });
@@ -1036,6 +1078,7 @@ function both(fn) { const keep = LANG; try { LANG = 'es'; const es = fn(); LANG 
 function escapeHtml(s) { const d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; }
 function confirmPending() {
   const pd = LAB.pending; if (!pd) return;
+  if (pd.plan.kind === 'ntccal') { const v = validate(pd.cmd); LAB.pending = null; $('#aiConfirm').hidden = true; if (v.ok) applyNtcCal(v.plan); else toast(`${v.code}: ${errMsg(v.code, v.d)}`, 'bad', 4200); return; }
   if (LAB.state !== 'IDLE') { toast(LAB.state === 'RUNNING' ? errMsg('E_BUSY') : errMsg('E_LATCHED'), 'warn'); return; }
   if (!linkUp()) { toast(errMsg('E_NO_LINK'), 'warn'); return; }
   const v = validate(pd.cmd);                                       // se revalida al confirmar (el perfil o la calibración pudieron cambiar)
