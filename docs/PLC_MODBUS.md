@@ -129,6 +129,7 @@ Las keys de IA se guardan solo en el `localStorage` del navegador del usuario. N
 
 | Síntoma | Causa probable |
 |---|---|
+| «The port is already open» / la página no responde | Versión anterior a la 3.3.2: recarga con Ctrl + Shift + R. Si persiste, desconecta y vuelve a conectar el cable USB |
 | No aparece el puerto | Driver USB faltante o el puerto está abierto en ISPSoft / LabVIEW |
 | «este navegador no tiene Web Serial» | Firefox, Safari o celular: usa Chrome/Edge en la laptop o **Vía ESP32** |
 | Error por tiempo de espera | Formato (ASCII/RTU, baudios, paridad) o estación distintos a los del PLC |

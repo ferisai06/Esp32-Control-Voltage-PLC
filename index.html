@@ -1837,7 +1837,7 @@ function onNotify(e) {
 }
 
 function handleLine(l) {
-  if (/^MB[VKE],/.test(l)) { plcOnLine(l); return; }
+  if (/^MB[VKE],/.test(l) || (GW.pend && /^ERR/.test(l))) { plcOnLine(l); return; }
   let m;
   if ((m = /^V([1-3])=(-?\d+)(r?)$/i.exec(l))) {
     const i = m[1] - 1, c = S.ch[i], raw = !!m[3], val = +m[2] / 1000;
@@ -4653,39 +4653,84 @@ function mbDecode(fc, qty, pdu) {
 }
 
 /* ---------- transporte Web Serial ---------- */
-const SER = { port: null, reader: null, rx: [], wait: null };
+// Un solo lector por puerto, cierre ordenado (cancelar lector → esperar al ciclo → cerrar) y
+// el ciclo de lectura siempre cede el hilo: si el stream termina o falla en seguida, espera y,
+// tras varios intentos vacíos, da el puerto por perdido en vez de girar sin fin (congelaba la página).
+const SER = { port: null, reader: null, rx: [], wait: null, loop: null, closing: false };
+const SER_RX_MAX = 2048;
 const FMT = { '7E1': [7, 'even', 1], '7O1': [7, 'odd', 1], '8E1': [8, 'even', 1], '8O1': [8, 'odd', 1], '8N1': [8, 'none', 1], '8N2': [8, 'none', 2] };
 async function serialOpen() {
   if (!('serial' in navigator)) throw new Error(L('este navegador no tiene Web Serial (usa Chrome o Edge en la laptop, o el transporte vía ESP32)', 'this browser has no Web Serial (use Chrome or Edge on a laptop, or the via-ESP32 transport)'));
-  SER.port = await navigator.serial.requestPort();
+  if (SER.port) await serialClose();                             // restos de una conexión anterior
+  const port = await navigator.serial.requestPort();
   const [dataBits, parity, stopBits] = FMT[PLC.cfg.fmt] || FMT['7E1'];
-  await SER.port.open({ baudRate: +PLC.cfg.baud, dataBits, parity, stopBits, flowControl: 'none' });
-  SER.rx = [];
-  (async () => {
+  const opts = { baudRate: +PLC.cfg.baud, dataBits, parity, stopBits, flowControl: 'none', bufferSize: 4096 };
+  try { await port.open(opts); }
+  catch (e) {
+    if (e && e.name === 'InvalidStateError') {                   // quedó abierto (otra pestaña o cierre fallido): ciérralo y reabre
+      try { await port.close(); } catch (e2) { throw new Error(L('el puerto está ocupado por otro programa o pestaña (cierra ISPSoft, LabVIEW o la otra pestaña)', 'the port is busy in another program or tab (close ISPSoft, LabVIEW or the other tab)')); }
+      await port.open(opts);
+    } else throw e;
+  }
+  SER.port = port; SER.rx = []; SER.closing = false;
+  SER.loop = serialReadLoop(port);
+}
+async function serialReadLoop(port) {
+  let empty = 0;
+  while (!SER.closing && SER.port === port && port.readable) {
+    let reader, got = false;
+    const t0 = performance.now();
     try {
-      while (SER.port && SER.port.readable) {
-        SER.reader = SER.port.readable.getReader();
-        try { for (;;) { const { value, done } = await SER.reader.read(); if (done) break; if (value) { for (const b of value) SER.rx.push(b); if (SER.wait) SER.wait(); } } }
-        finally { SER.reader.releaseLock(); }
+      reader = port.readable.getReader(); SER.reader = reader;
+      for (;;) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        if (value && value.length) {
+          got = true;
+          for (const b of value) SER.rx.push(b);
+          if (SER.rx.length > SER_RX_MAX) SER.rx.splice(0, SER.rx.length - SER_RX_MAX);
+          if (SER.wait) SER.wait();
+        }
       }
-    } catch (e) { if (plcOn()) plcFail(e); }
-  })();
+    } catch (e) {
+      if (SER.closing) break;
+      PLC.err = L('error de lectura del puerto: ', 'serial read error: ') + (e.message || e.name);   // paridad / trama: no fatal, se reintenta
+    } finally {
+      try { reader && reader.releaseLock(); } catch (e) {}
+      if (SER.reader === reader) SER.reader = null;
+    }
+    if (SER.closing) break;
+    empty = got || performance.now() - t0 > 1000 ? 0 : empty + 1;
+    if (empty >= 5) {                                            // el stream termina una y otra vez: puerto perdido
+      if (plcLive()) plcLost(new Error(L('se perdió el puerto serie (¿cable USB desconectado?)', 'the serial port was lost (USB cable unplugged?)')));
+      break;
+    }
+    await sleep(150);                                            // siempre ceder el hilo antes de reintentar
+  }
 }
 async function serialClose() {
+  const port = SER.port; if (!port) return;
+  SER.closing = true;
+  if (SER.wait) SER.wait();
   try { if (SER.reader) await SER.reader.cancel(); } catch (e) {}
-  try { if (SER.port) await SER.port.close(); } catch (e) {}
-  SER.port = null; SER.reader = null;
+  if (SER.loop) await Promise.race([SER.loop, sleep(1000)]);
+  try { await port.close(); } catch (e) {}
+  SER.port = null; SER.reader = null; SER.loop = null; SER.rx = []; SER.wait = null;
 }
 async function serialXfer(fc, addr, a2) {
+  const port = SER.port;
+  if (!port || SER.closing || !port.writable) throw new Error(L('el puerto serie está cerrado', 'the serial port is closed'));
   const mode = PLC.cfg.mode, unit = +PLC.cfg.unit;
   SER.rx = [];
-  const w = SER.port.writable.getWriter(); await w.write(mbFrame(mode, unit, mbPdu(fc, addr, a2))); w.releaseLock();
-  const t0 = performance.now();
+  const w = port.writable.getWriter();
+  try { await w.write(mbFrame(mode, unit, mbPdu(fc, addr, a2))); } finally { w.releaseLock(); }
+  const t0 = performance.now(), tmo = 1000;
   for (;;) {
+    if (SER.closing) throw new Error(L('el puerto serie se cerró', 'the serial port was closed'));
     const r = mbParse(mode, unit, fc, Uint8Array.from(SER.rx));
     if (r) return r;
-    if (performance.now() - t0 > 900) throw new Error(L('el PLC no respondió (revisa cable, baudios, formato y estación)', 'the PLC did not answer (check cable, baud, format and station)'));
-    await new Promise(res => { SER.wait = res; setTimeout(res, 40); });
+    if (performance.now() - t0 > tmo) throw new Error(L('el PLC no respondió (revisa cable, baudios, formato y estación)', 'the PLC did not answer (check cable, baud, format and station)'));
+    await new Promise(res => { SER.wait = res; setTimeout(res, 30); });
   }
 }
 
@@ -4703,8 +4748,9 @@ function gwXfer(fc, addr, a2) {
 function plcOnLine(l) {                                          // respuestas de la ESP32 (o del simulador del modo demo)
   const p = GW.pend; if (!p) return;
   const m = l.split(',');
-  if (m[0] === 'MBE') { const e = new Error(L('error Modbus en la ESP32: ', 'Modbus error on the ESP32: ') + (m[3] || '?')); p.rej(e); return; }
-  if (+m[1] !== p.fc || +m[2] !== p.addr) return;
+  if (/^ERR/.test(m[0])) { p.rej(new Error(L('la ESP32 respondió ERR: su firmware no tiene la pasarela modbus_gw.py', 'the ESP32 answered ERR: its firmware has no modbus_gw.py gateway'))); return; }
+  if (+m[1] !== p.fc || +m[2] !== p.addr) return;               // respuesta tardía de otra petición
+  if (m[0] === 'MBE') { p.rej(new Error(L('error Modbus en la ESP32: ', 'Modbus error on the ESP32: ') + (m[3] || '?'))); return; }
   if (m[0] === 'MBV') p.res((m[3] || '').split(';').filter(x => x !== '').map(Number));
   else if (m[0] === 'MBK') p.res([]);
 }
@@ -4765,51 +4811,78 @@ function plcBlocks() {                                           // agrupa regis
   });
   return groups;
 }
-async function plcPoll() {
-  if (!plcOn() || PLC.busy) return;
+const plcLive = () => PLC.st === 'on' || PLC.st === 'error';
+async function plcPoll(strict) {
+  if (!plcLive() || PLC.busy) return;
   PLC.busy = true;
   try {
     const snap = {};
     for (const g of plcBlocks()) {
+      if (!plcLive()) return;                                    // desconectado a media lectura
       const qty = g.last - g.a0 + 1;
       const v = await plcXfer(g.fc, g.a0, qty);
       g.items.forEach(it => { const raw = v[it.a - g.a0]; if (raw === undefined) return; const eng = plcEng(it.e, raw); PLC.vals[it.e.key] = { raw, eng, t: Date.now() }; snap[it.e.key] = eng; });
     }
     PLC.hist.push({ t: performance.now(), v: snap }); const cut = performance.now() - 60000; while (PLC.hist.length && PLC.hist[0].t < cut) PLC.hist.shift();
-    PLC.lastOk = Date.now(); PLC.ok++; PLC.err = '';
+    const wasErr = PLC.st === 'error';
+    PLC.lastOk = Date.now(); PLC.ok++; PLC.fail = 0; PLC.err = '';
+    if (wasErr) { PLC.st = 'on'; renderPlcRows(); }
     renderPlcVals();
-  } catch (e) { plcFail(e); }
+  } catch (e) { if (strict) throw e; plcFail(e); }
   finally { PLC.busy = false; }
+}
+// siguiente lectura cuando termina la anterior (nunca se apilan); si falla, espera más (hasta 5 s)
+function plcSchedule() {
+  clearTimeout(PLC.timer); PLC.timer = null;
+  if (PLC.st !== 'on' && PLC.st !== 'error') return;
+  const base = Math.max(200, +PLC.cfg.poll || 500);
+  const wait = PLC.fail ? Math.min(5000, base * 2 ** Math.min(PLC.fail, 4)) : base;
+  PLC.timer = setTimeout(async () => { await plcPoll(); plcSchedule(); }, document.hidden ? Math.max(wait, 2000) : wait);
 }
 function plcFail(e) {
   PLC.fail++; PLC.err = e.message || String(e);
-  if (PLC.fail >= 3 && Date.now() - PLC.lastOk > 4000) { PLC.st = 'error'; renderPlc(); }
-  else renderPlcStatus();
+  if (PLC.st === 'on' && PLC.fail >= 3 && Date.now() - PLC.lastOk > 4000) {
+    PLC.st = 'error';                                            // sigue reintentando con espera creciente
+    audit('state', `PLC sin respuesta: ${PLC.err}`, `PLC not answering: ${PLC.err}`, { src: 'sys' });
+    renderPlcVals();
+  }
+  renderPlcStatus();
+}
+function plcLost(e) {                                            // transporte perdido: se desconecta y se avisa una vez
+  PLC.err = e.message || String(e);
+  toast(L('PLC desconectado: ', 'PLC disconnected: ') + PLC.err, 'bad', 5200);
+  plcDisconnect(true);
 }
 async function plcConnect() {
-  if (plcOn()) { await plcDisconnect(); return; }
+  if (PLC.st === 'connecting') return;                           // evita dobles clics
+  if (PLC.st === 'on' || PLC.st === 'error') { await plcDisconnect(); return; }
   PLC.st = 'connecting'; PLC.err = ''; PLC.fail = 0; PLC.ok = 0; renderPlc();
   try {
     if (PLC.cfg.transport === 'serial') await serialOpen();
     if (PLC.cfg.transport === 'esp32' && !linkUp()) throw new Error(errMsg('E_NO_LINK'));
-    PLC.st = 'on'; PLC.hist = []; PLC.lastOk = Date.now();
-    await plcPoll();
-    if (PLC.st !== 'on') throw new Error(PLC.err);
-    clearInterval(PLC.timer); PLC.timer = setInterval(plcPoll, Math.max(200, +PLC.cfg.poll || 500));
+    PLC.st = 'on'; PLC.hist = []; PLC.vals = {}; PLC.lastOk = Date.now();
+    await plcPoll(true);                                         // la primera lectura debe responder
+    plcSchedule();
     audit('state', `PLC conectado (${plcTxName()})`, `PLC connected (${plcTxName()})`, { src: 'ui' });
     toast(L('PLC conectado: ', 'PLC connected: ') + plcTxName(), 'ok');
   } catch (e) {
-    PLC.st = 'error'; PLC.err = e.message || String(e); clearInterval(PLC.timer);
+    clearTimeout(PLC.timer); PLC.timer = null;
+    PLC.st = 'off'; PLC.err = e.message || String(e);
     if (PLC.cfg.transport === 'serial') await serialClose();
-    toast(L('No se pudo conectar al PLC: ', 'Could not connect to the PLC: ') + PLC.err, 'bad', 5200);
+    if (e && e.name === 'NotFoundError') PLC.err = '';          // el usuario cerró el selector de puertos
+    else toast(L('No se pudo conectar al PLC: ', 'Could not connect to the PLC: ') + PLC.err, 'bad', 5200);
   }
   renderPlc();
 }
-async function plcDisconnect() {
-  clearInterval(PLC.timer); PLC.timer = null;
-  if (PLC.cfg.transport === 'serial') await serialClose();
-  PLC.st = 'off'; renderPlc();
-  audit('state', 'PLC desconectado', 'PLC disconnected', { src: 'ui' });
+async function plcDisconnect(quiet) {
+  clearTimeout(PLC.timer); PLC.timer = null;
+  const was = PLC.st; PLC.st = 'off';                            // primero se detiene el sondeo…
+  await Promise.race([plcQ, sleep(2500)]);                        // …se espera la petición en curso…
+  if (PLC.cfg.transport === 'serial') await serialClose();       // …y luego se cierra el puerto
+  if (GW.pend) GW.pend.rej(new Error('disconnected'));
+  renderPlc();
+  if (was !== 'off' && !quiet) audit('state', 'PLC desconectado', 'PLC disconnected', { src: 'ui' });
+  else if (quiet) audit('state', `PLC desconectado: ${PLC.err}`, `PLC disconnected: ${PLC.err}`, { src: 'sys' });
 }
 const plcTxName = () => ({ serial: L('USB / serie', 'USB / serial'), esp32: L('vía ESP32', 'via ESP32'), sim: L('PLC simulado', 'simulated PLC') }[PLC.cfg.transport]);
 
@@ -4844,7 +4917,7 @@ async function plcWrite(plan, src) {
     audit('exec', `PLC ${plcName(e)} (${e.name}) ← ${isCoil(e) ? (plan.raw ? 'ON' : 'OFF') : fmt(plan.eng, 2) + ' ' + e.unit + ' (' + plan.raw + ')'}`,
       `PLC ${plcName(e)} (${e.name}) ← ${isCoil(e) ? (plan.raw ? 'ON' : 'OFF') : fmt(plan.eng, 2) + ' ' + e.unit + ' (' + plan.raw + ')'}`, { src: src || 'ui' });
     toast(L('Escrito en el PLC: ', 'Written to the PLC: ') + plcName(e), 'ok');
-    setTimeout(plcPoll, 120);
+    setTimeout(() => { if (plcOn()) plcPoll(); }, 120);
     return true;
   } catch (err) { toast(L('No se pudo escribir en el PLC: ', 'Could not write to the PLC: ') + err.message, 'bad', 4200); return false; }
 }
@@ -4896,10 +4969,10 @@ function renderPlcStatus() {
   const chip = $('#plcChip'); if (!chip) return;
   chip.dataset.s = PLC.st;
   chip.querySelector('span').textContent = { off: L('Desconectado', 'Disconnected'), connecting: L('Conectando…', 'Connecting…'), on: L('En línea', 'Online'), error: L('Error', 'Error') }[PLC.st];
-  $('#plcConn').textContent = plcOn() ? L('Desconectar', 'Disconnect') : L('Conectar PLC', 'Connect PLC');
-  $('#plcConn').classList.toggle('on', plcOn());
+  $('#plcConn').textContent = plcLive() ? L('Desconectar', 'Disconnect') : L('Conectar PLC', 'Connect PLC');
+  $('#plcConn').classList.toggle('on', plcLive());
   const age = PLC.lastOk ? ((Date.now() - PLC.lastOk) / 1000).toFixed(1) : '—';
-  $('#plcInfo').textContent = plcOn()
+  $('#plcInfo').textContent = plcLive()
     ? L(`${plcTxName()} · ${PLC.cfg.mode.toUpperCase()} ${PLC.cfg.baud} ${PLC.cfg.fmt} · estación ${PLC.cfg.unit} · lecturas ${PLC.ok} · última hace ${age} s${PLC.err ? ' · ' + PLC.err : ''}`,
         `${plcTxName()} · ${PLC.cfg.mode.toUpperCase()} ${PLC.cfg.baud} ${PLC.cfg.fmt} · station ${PLC.cfg.unit} · reads ${PLC.ok} · last ${age} s ago${PLC.err ? ' · ' + PLC.err : ''}`)
     : PLC.err ? PLC.err : L('Elige el transporte y pulsa Conectar PLC.', 'Pick the transport and press Connect PLC.');
@@ -4907,9 +4980,9 @@ function renderPlcStatus() {
 function renderPlc() {
   if (!$('#plcCard')) return;
   const txN = { serial: L('USB / serie', 'USB / serial'), esp32: L('Vía ESP32', 'Via ESP32'), sim: L('PLC simulado', 'Simulated PLC') };
-  $$('#plcTx button').forEach(b => { b.textContent = txN[b.dataset.t]; b.classList.toggle('on', b.dataset.t === PLC.cfg.transport); b.disabled = plcOn() || PLC.st === 'connecting'; });
+  $$('#plcTx button').forEach(b => { b.textContent = txN[b.dataset.t]; b.classList.toggle('on', b.dataset.t === PLC.cfg.transport); b.disabled = plcLive() || PLC.st === 'connecting'; });
   $('#plcMode').value = PLC.cfg.mode; $('#plcBaud').value = String(PLC.cfg.baud); $('#plcFmt').value = PLC.cfg.fmt; $('#plcUnit').value = PLC.cfg.unit; $('#plcPoll').value = PLC.cfg.poll;
-  ['#plcMode', '#plcBaud', '#plcFmt', '#plcUnit'].forEach(s => { $(s).disabled = plcOn() || PLC.cfg.transport === 'sim'; });
+  ['#plcMode', '#plcBaud', '#plcFmt', '#plcUnit'].forEach(s => { $(s).disabled = plcLive() || PLC.cfg.transport === 'sim'; });
   const txHint = { serial: L('Laptop con Chrome o Edge: cable USB del DVP-20SX2 (puerto virtual COM) o adaptador USB-RS485/232. Reemplaza al VI de LabVIEW.', 'Laptop with Chrome or Edge: DVP-20SX2 USB cable (virtual COM port) or a USB-RS485/232 adapter. Replaces the LabVIEW VI.'),
     esp32: L('Celular o laptop: la ESP32 hace de maestro Modbus por RS-485 (módulo MAX485 al COM2 del PLC) con firmware/modbus_gw.py.', 'Phone or laptop: the ESP32 acts as Modbus master over RS-485 (MAX485 module to PLC COM2) with firmware/modbus_gw.py.'),
     sim: L('DVP-20SX2 virtual con el programa de ISPSoft: mide las salidas del generador y las escala en D7003–D7005. Ideal para la demo.', 'Virtual DVP-20SX2 running the ISPSoft program: measures the generator outputs and scales them into D7003–D7005. Ideal for the demo.') }[PLC.cfg.transport];
@@ -4958,8 +5031,11 @@ function renderPlcVals() {
   });
   renderPlcStatus();
 }
+const PLC_VIS = { on: true };
 function drawPlc() {
-  const cv = $('#plcChart'); if (!cv || !cv.clientWidth) return;
+  const cv = $('#plcChart'); if (!cv || !PLC_VIS.on || document.hidden || !cv.clientWidth) return;
+  if (!PLC.hist.length && cv.dataset.drawn) return;              // sin datos: la cuadrícula ya está dibujada
+  cv.dataset.drawn = 1;
   const dpr = Math.min(2, window.devicePixelRatio || 1), w = cv.clientWidth, h = cv.clientHeight;
   if (cv.width !== Math.round(w * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
   const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
@@ -5014,7 +5090,7 @@ function buildPlc() {
   $$('#plcTx button').forEach(b => b.addEventListener('click', () => { PLC.cfg.transport = b.dataset.t; store.set('plc_cfg', PLC.cfg); renderPlc(); }));
   [['#plcMode', 'mode'], ['#plcBaud', 'baud'], ['#plcFmt', 'fmt'], ['#plcUnit', 'unit'], ['#plcPoll', 'poll']].forEach(([s, k]) => $(s).addEventListener('change', () => {
     PLC.cfg[k] = k === 'mode' || k === 'fmt' ? $(s).value : +$(s).value; store.set('plc_cfg', PLC.cfg);
-    if (k === 'poll' && plcOn()) { clearInterval(PLC.timer); PLC.timer = setInterval(plcPoll, Math.max(200, PLC.cfg.poll)); }
+    if (k === 'poll' && plcLive()) plcSchedule();
     renderPlcStatus();
   }));
   $('#plcConn').addEventListener('click', plcConnect);
@@ -5032,8 +5108,11 @@ function buildPlc() {
   });
   if (!('serial' in navigator)) $('#plcTx button[data-t="serial"]').title = L('Web Serial no disponible en este navegador', 'Web Serial not available in this browser');
   renderPlc();
-  (function anim() { drawPlc(); setTimeout(() => requestAnimationFrame(anim), 120); })();
-  setInterval(() => { if (plcOn()) renderPlcStatus(); }, 1000);
+  if ('IntersectionObserver' in window) new IntersectionObserver(en => { PLC_VIS.on = en[0].isIntersecting; }).observe($('#plcCard'));
+  if ('IntersectionObserver' in window && $('#stage')) new IntersectionObserver(en => { V3.vis = en[0].isIntersecting; }).observe($('#stage'));
+  (function anim() { drawPlc(); setTimeout(() => requestAnimationFrame(anim), plcLive() ? 150 : 1000); })();
+  setInterval(() => { if (plcLive()) renderPlcStatus(); }, 1000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && plcLive() && !PLC.busy) plcSchedule(); });
 }
 
 /* enlace con el resto de la app */
@@ -5068,7 +5147,7 @@ function loop(tNow) {
     updateGauge(i);
   });
   updateModule();
-  if (V3.ok) { try { V3.frame(dt, tNow / 1000); } catch (e) { V3.ok = false; console.error(e); $('#stage').classList.add('no3d'); } }
+  if (V3.ok && V3.vis !== false) { try { V3.frame(dt, tNow / 1000); } catch (e) { V3.ok = false; console.error(e); $('#stage').classList.add('no3d'); } }
   requestAnimationFrame(loop);
 }
 

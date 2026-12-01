@@ -1,5 +1,17 @@
 # Historial de cambios
 
+## [3.3.2] · 2026-12-01
+
+### Corregido
+- **La página se congelaba al conectar el PLC por USB** ("Esta página no responde"): si el stream del puerto serie terminaba (cable o driver que se reinicia), el ciclo de lectura giraba sin ceder el hilo. Ahora siempre espera entre intentos y, si el puerto se pierde, desconecta y avisa.
+- **«Desconectar» no cerraba el puerto**: el lector seguía bloqueando el stream y la siguiente conexión fallaba con *The port is already open*. Ahora se cancela el lector, se espera la lectura en curso y se cierra el puerto; si quedó abierto, se cierra y se reabre.
+- La conexión ya no queda *En línea* si el PLC no responde a la primera lectura.
+- Vía ESP32: un `ERR` del firmware (sin `modbus_gw.py`) ya no dispara PARO TOTAL; se informa que falta la pasarela.
+
+### Optimizado
+- Las lecturas se encadenan (la siguiente empieza al terminar la anterior) con espera creciente hasta 5 s cuando el PLC no contesta, y más lentas con la pestaña en segundo plano.
+- La gráfica del PLC y el visor 3D no se dibujan mientras están fuera de pantalla; el búfer serie tiene límite.
+
 ## [3.3.1] · 2026-12-01
 
 ### Corregido
