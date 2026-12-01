@@ -1,5 +1,11 @@
 # Historial de cambios
 
+## [3.3.4] · 2026-12-01
+
+### Corregido
+- El aviso de "parece una ESP32" ya no aparece con el CH340, que es el chip de la mayoría de los adaptadores USB-RS485/RS232.
+- Los puertos *Serie estándar sobre el vínculo Bluetooth* se rechazan con un mensaje claro y la apertura de un puerto tiene un límite de 6 s, para que la conexión no se quede esperando.
+
 ## [3.3.3] · 2026-12-01
 
 ### Corregido

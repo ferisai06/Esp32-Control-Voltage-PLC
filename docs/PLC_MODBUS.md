@@ -31,9 +31,10 @@ Web Serial no muestra el número de COM dentro de la página: el puerto se elige
 
 1. Abre el **Administrador de dispositivos → Puertos (COM y LPT)** y desconecta/conecta cada cable: el COM que desaparece y vuelve es el de ese cable.
 2. O en PowerShell: `Get-CimInstance Win32_PnPEntity | ? Name -match '\(COM\d+\)' | select Name, DeviceID`.
-3. Una ESP32 suele aparecer como *Silicon Labs CP210x* o *USB-SERIAL CH340*. El cable USB del PLC Delta o un adaptador USB-RS485 aparece con otro nombre (por ejemplo FTDI o Prolific). Un CH340 también puede ser un adaptador RS-485.
+3. *USB-SERIAL CH340* es el chip de la mayoría de los adaptadores USB-RS485/RS232 y también de algunas placas ESP32: si hay dos CH340 (por ejemplo COM6 y COM10), son dos cables distintos. Desconecta uno y vuelve a listar para saber cuál es el del PLC. *Silicon Labs CP210x* casi siempre es una ESP32.
+4. Los puertos *Serie estándar sobre el vínculo Bluetooth* son de Bluetooth clásico (teléfonos, audífonos…) y no sirven para el PLC; la app los rechaza con un aviso.
 
-En la app, **la ESP32 se conecta por Bluetooth, no por un COM**. Si eliges el COM de la ESP32 como PLC, la app avisa antes de abrirlo, porque abrirlo reinicia la ESP32 y corta el Bluetooth.
+En la app, **la ESP32 se conecta por Bluetooth, no por un COM**. Si eliges un puerto CP210x o Espressif (típico de la ESP32), la app avisa antes de abrirlo, porque abrirlo reinicia la ESP32 y corta el Bluetooth. Si un puerto no abre en 6 s, la app lo suelta y lo indica.
 
 **Un puerto solo puede estar abierto en un programa.** Si ISPSoft está en línea con el PLC (o COMMGR tiene el puerto), Edge no puede abrirlo y la app muestra *el puerto está ocupado*. Pon ISPSoft *Offline* o ciérralo antes de conectar. Una vez conectado, la tarjeta muestra el chip USB (VID/PID) del puerto elegido.
 

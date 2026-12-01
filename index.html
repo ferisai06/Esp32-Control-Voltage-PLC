@@ -4661,9 +4661,11 @@ const SER_RX_MAX = 2048;
 const FMT = { '7E1': [7, 'even', 1], '7O1': [7, 'odd', 1], '8E1': [8, 'even', 1], '8O1': [8, 'odd', 1], '8N1': [8, 'none', 1], '8N2': [8, 'none', 2] };
 // fabricantes USB-serie frecuentes (Web Serial no expone el nombre COMx; se identifica por VID/PID)
 const USB_VENDORS = { 0x10C4: 'Silicon Labs CP210x', 0x1A86: 'WCH CH340/CH9102', 0x0403: 'FTDI', 0x067B: 'Prolific PL2303', 0x303A: 'Espressif (USB nativo)', 0x2341: 'Arduino' };
-const ESP_LIKE = [0x10C4, 0x1A86, 0x303A];                       // chips típicos de las placas ESP32
+const ESP_LIKE = [0x10C4, 0x303A];                               // CP210x y USB nativo de Espressif: casi siempre una placa ESP32
+// (el CH340, 0x1A86, también está en la mayoría de los adaptadores USB-RS485/RS232: no se advierte)
 function serialDesc(port) {
   let i = {}; try { i = port.getInfo() || {}; } catch (e) {}
+  if (i.bluetoothServiceClassId) return { txt: 'Bluetooth', vid: 0, bt: true };
   if (!i.usbVendorId) return { txt: L('puerto serie (sin datos USB)', 'serial port (no USB data)'), vid: 0 };
   const h = n => n.toString(16).toUpperCase().padStart(4, '0');
   return { txt: `${USB_VENDORS[i.usbVendorId] || 'USB'} · VID ${h(i.usbVendorId)} PID ${h(i.usbProductId || 0)}`, vid: i.usbVendorId };
@@ -4686,6 +4688,7 @@ async function serialOpen() {
   if (SER.port) await serialClose();                             // restos de una conexión anterior
   const port = await navigator.serial.requestPort();             // NotFoundError = el usuario cerró el selector
   const d = serialDesc(port);
+  if (d.bt) throw new Error(L('elegiste un puerto Bluetooth (Serie estándar sobre el vínculo Bluetooth): el PLC está en un puerto USB (por ejemplo USB-SERIAL CH340). Vuelve a conectar y elige ese.', 'you picked a Bluetooth port (Standard Serial over Bluetooth link): the PLC is on a USB port (e.g. USB-SERIAL CH340). Connect again and pick that one.'));
   if (ESP_LIKE.includes(d.vid) && !confirm(L(
     `El puerto elegido parece el USB de una placa ESP32 (${d.txt}), no el del PLC.\n\nSi es tu ESP32: al abrirlo se reinicia, se corta el Bluetooth y no responderá Modbus. Elige el puerto del PLC o de tu adaptador RS-485.\n\n¿Abrirlo de todos modos?`,
     `The chosen port looks like the USB of an ESP32 board (${d.txt}), not the PLC.\n\nIf it is your ESP32: opening it resets it, drops Bluetooth and it will not answer Modbus. Pick the PLC or RS-485 adapter port.\n\nOpen it anyway?`))) {
@@ -4693,7 +4696,14 @@ async function serialOpen() {
   }
   const [dataBits, parity, stopBits] = FMT[PLC.cfg.fmt];
   const opts = { baudRate: +PLC.cfg.baud, dataBits, parity, stopBits, flowControl: 'none', bufferSize: 4096 };
-  try { await port.open(opts); }
+  const openT = () => {
+    let to; const p = port.open(opts);
+    return Promise.race([p, new Promise((_, rej) => { to = setTimeout(() => {
+      p.then(() => port.close().catch(() => {}), () => {});        // si abre tarde, se cierra para no dejarlo tomado
+      rej(new Error(L('el puerto no abrió en 6 s (¿es un puerto Bluetooth o un driver colgado?): desconecta y conecta el cable y elige el USB-SERIAL del PLC', 'the port did not open within 6 s (Bluetooth port or stuck driver?): replug the cable and pick the PLC USB-SERIAL port')));
+    }, 6000); })]).finally(() => clearTimeout(to));
+  };
+  try { await openT(); }
   catch (e) {
     if (e && e.name === 'InvalidStateError') {                   // quedó abierto (cierre fallido): ciérralo y reabre
       try { await port.close(); await port.open(opts); } catch (e2) { throw serialOpenError(e2); }
