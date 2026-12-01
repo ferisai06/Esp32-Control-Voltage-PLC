@@ -82,6 +82,7 @@ Cada paso busca textos exactos de la página base y se detiene con un error si n
 
 - **Anfitrión:** `shareStart`, `shareAccept` (máximo 5 invitados), `shareBroadcast` (estado cada 500 ms), `shareHostMsg` (comandos, fotos, confirmaciones, escrituras, PARO).
 - **Invitado:** `shareJoin`, `shareGuestMsg`, `shareGuestCmd`. Los ganchos en `submitCommand`, `labSafeStop`, `labReset` y `plcWrite` desvían las acciones del invitado a la laptop.
+- **Controles del invitado:** con `S.mode = 'remote'` (`shareRemote`), `send()` llama a `shareTx`, que manda la línea a la laptop; ahí `shareHostTx` la valida (patrón `S/R/E`, `canSend`, rango, canal de rutina) y la envía. `shareRelay` reenvía las respuestas de la ESP32 (`SHARE_RELAY`) y `shareRx` las aplica en el invitado; al unirse llega `shareGenLines()` como `sync`. `rearm`, `setProfile`, `startRoutine` y `pauseRoutine` tienen rama de invitado; `shareRoutineCheck` valida el plan en la laptop. Ganchos en `lab.py`: `canSend` acepta `remote`, `send()` desvía a `shareTx` y `handleLine` llama a `shareRelay`.
 
 **`charts.js`**
 

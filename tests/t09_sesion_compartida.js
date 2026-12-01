@@ -39,7 +39,7 @@ try { express = require('express'); ({ ExpressPeerServer } = require('peer')); }
   await phone.goto(link);
   await phone.waitForFunction(() => document.querySelector('#shareGuest').dataset.s === 'connected', null, { timeout: 20000 }).catch(() => {});
   T.check('el celular se conecta a la laptop', (await T.txt(phone, '#shareGuest')).includes('Conectado a la laptop'), await T.txt(phone, '#shareGuest'));
-  T.check('el celular oculta lo que no debe tocar (generador, rutinas, conexión ESP32, Rearmar)', !(await phone.isVisible('#stage')) && !(await phone.isVisible('#rtCard')) && !(await phone.isVisible('#btnConn')) && !(await phone.isVisible('#labRearm')));
+  T.check('el celular ve los controles del generador y las rutinas, pero no la conexión de la ESP32 ni los ajustes de la laptop', await phone.isVisible('#cards') && await phone.isVisible('#rtCard') && !(await phone.isVisible('#btnConn')) && !(await phone.isVisible('#setCard')));
   await phone.waitForTimeout(1500);
   const rows = await phone.evaluate(() => [...document.querySelectorAll('#plcRows .plc-row')].map(r => r.querySelector('b').textContent + '=' + r.querySelector('.pv').textContent).join(' | '));
   T.check('el celular ve las lecturas del PLC en vivo (incluido el NTC)', /Voltaje 1 · CH0=\d/.test(rows) && /Temperatura NTC=2\d\.\d/.test(rows), rows);
@@ -64,6 +64,20 @@ try { express = require('express'); ({ ExpressPeerServer } = require('peer')); }
   await phone.evaluate(() => document.querySelector('#plcRows .plc-row[data-k="m0"]').scrollIntoView({ block: 'center' }));
   await phone.locator('#plcRows .plc-row[data-k="m0"] .track').click(); await host.waitForTimeout(1500);
   T.check('el celular escribe M0 en el PLC a través de la laptop', await T.txt(host, '#plcRows .plc-row[data-k="m0"] .pv') === 'ON');
+  // controles del generador desde el celular (la laptop valida y ejecuta; la respuesta de la ESP32 llega a todos)
+  const num = (pg, i) => pg.evaluate(i => document.querySelector('#ch' + i + ' .num').textContent, i);
+  await phone.evaluate(() => document.querySelector('#ch0 .chip[data-v="7.5"]').click()); await host.waitForTimeout(1500);
+  T.check('atajo 7.5 V de AO1 en el celular → la laptop pone AO1 en 7.50 V', await num(host, 0) === '7.50', await num(host, 0));
+  await host.evaluate(() => document.querySelector('#ch1 .chip[data-v="3.5"]').click()); await phone.waitForTimeout(1500);
+  T.check('la laptop mueve AO2 a 3.5 V → el celular lo ve', await num(phone, 1) === '3.50', await num(phone, 1));
+  await phone.evaluate(() => { const r = document.querySelector('#ch2 input[type=range]'); r.value = '2.5'; r.dispatchEvent(new Event('input', { bubbles: true })); r.dispatchEvent(new Event('change', { bubbles: true })); });
+  await host.waitForTimeout(1500);
+  T.check('deslizador de AO3 en el celular → la laptop lo aplica (2.50 V)', await num(host, 2) === '2.50', await num(host, 2));
+  await phone.evaluate(() => document.querySelector('#rtCard').scrollIntoView({ block: 'center' }));
+  await phone.click('#rtRun'); await host.waitForTimeout(1500);
+  T.check('rutina iniciada desde el celular → la laptop la ejecuta (EJECUTANDO)', await host.evaluate(() => document.body.dataset.lab) === 'RUNNING', await phone.evaluate(() => [...document.querySelectorAll('.toast')].map(t => t.textContent).join(' // ') + ' | rt: ' + document.querySelector('#rtErr').textContent + ' | ' + document.querySelector('#rtUnitInfo').textContent));
+  await phone.waitForTimeout(1200);
+  T.check('el celular muestra el avance de la rutina', /Paso \d+ de \d+/.test(await T.txt(phone, '#rtProgTxt')), await T.txt(phone, '#rtProgTxt'));
   // PARO TOTAL desde el celular
   await phone.click('#estop'); await host.waitForTimeout(1200);
   T.check('PARO TOTAL desde el celular detiene la laptop', await host.evaluate(() => document.body.dataset.lab) === 'SAFE_STOP');
@@ -71,6 +85,12 @@ try { express = require('express'); ({ ExpressPeerServer } = require('peer')); }
   T.check('el celular muestra PARO TOTAL', (await T.txt(phone, '#labStateTxt')) === 'PARO TOTAL');
   await phone.locator('#plcRows .plc-row[data-k="m2"] .track').click(); await phone.waitForTimeout(1200);
   T.check('con PARO TOTAL la laptop rechaza la escritura pedida desde el celular', await T.txt(host, '#plcRows .plc-row[data-k="m2"] .pv') === 'OFF');
+  await phone.evaluate(() => document.querySelector('#ch0 .chip[data-v="5"]').click()); await host.waitForTimeout(1200);
+  T.check('con PARO TOTAL el atajo del celular no mueve la salida (AO1 sigue en 0 V)', await num(host, 0) === '0.00', await num(host, 0));
+  phone.once('dialog', dg => dg.accept());
+  await phone.evaluate(() => document.querySelector('#labCard').scrollIntoView({ block: 'center' }));
+  await phone.click('#labRearm'); await host.waitForTimeout(1200);
+  T.check('Rearmar desde el celular (con confirmación) → la laptop vuelve a LISTO', await host.evaluate(() => document.body.dataset.lab) === 'IDLE');
   // límite de dispositivos: 5 invitados; el sexto recibe «sesión llena»
   const extra = [];
   for (let k = 0; k < 5; k++) {

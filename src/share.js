@@ -99,6 +99,7 @@ function shareAccept(conn) {
     SHARE.guests.set(conn.peer, g);
     conn.send({ t: 'welcome', max: SHARE_MAX });
     conn.send({ t: 'map', map: PLC.map });
+    conn.send({ t: 'sync', lines: shareGenLines() });
     const box = $('#aiConfirm'); conn.send({ t: 'card', html: box.hidden ? '' : box.innerHTML, hidden: box.hidden });
     shareBroadcast(); renderShareDlg(); renderShareBtn();
   });
@@ -119,6 +120,7 @@ function shareState() {
   return {
     t: 'state', n: SHARE.guests.size + 1, eng: aiLabel(aiCfg()),
     lab: { st: LAB.state, prof: LAB.prof.id, reason: LAB.reason, run: !!LAB.run || !!ACAL.run },
+    rt: LAB.run ? { steps: LAB.run.plan.steps, dwell: LAB.run.plan.dwell_ms, loop: !!LAB.run.plan.loop, prof: LAB.run.plan.prof || LAB.prof.id, i: LAB.run.i, paused: LAB.run.paused, cycle: LAB.run.cycle, left: LAB.run.paused ? LAB.run.remain : Math.max(0, LAB.run.tNext - now()) } : null,
     link: S.mode,
     plc: { st: PLC.st, tx: PLC.cfg.transport, err: PLC.err, ok: PLC.ok, vals, edges: PLC.edges, g: plcGenSnap() },
   };
@@ -151,6 +153,20 @@ async function shareHostMsg(g, d) {
     estopFrom(who); return;
   }
   if (d.t === 'reset') { labReset('remote'); return; }
+  if (d.t === 'tx') { shareHostTx(g, d.l, reply); return; }
+  if (d.t === 'rearm') {
+    if (LAB.state === 'SAFE_STOP') { rearm(); if (LAB.state === 'IDLE') { audit('state', `Rearmado desde ${who}`, `Rearmed from ${who}`, { src: 'remote' }); toast(L(`Rearmado desde ${who}`, `Rearmed from ${who}`), 'info'); } }
+    return;
+  }
+  if (d.t === 'prof') { if (PROFILES[d.id]) { if (LAB.run) reply({ t: 'toast', text: errMsg('E_BUSY'), kind: 'warn' }); else setProfile(d.id); } return; }
+  if (d.t === 'rtpause') { pauseRoutine(); return; }
+  if (d.t === 'routine') {
+    const v = shareRoutineCheck(d.plan);
+    if (!v.ok) { reply({ t: 'toast', text: `${v.code}: ${errMsg(v.code, v.d)}`, kind: 'bad' }); return; }
+    if (LAB.state !== 'IDLE') { reply({ t: 'toast', text: LAB.state === 'RUNNING' ? errMsg('E_BUSY') : errMsg('E_LATCHED'), kind: 'warn' }); return; }
+    audit('routine', `Rutina pedida desde ${who}`, `Routine requested from ${who}`, { src: 'remote' });
+    startRoutine(v.plan, 'remote'); return;
+  }
   if (d.t === 'acalstop') { if (ACAL.run) ACAL.run.stop = true; return; }
   if (d.t === 'act') {
     const a = String(d.act || '');
@@ -225,10 +241,67 @@ function shareConnect() {
   if (SHARE.ended || !SHARE.peer || SHARE.peer.destroyed) return;
   clearTimeout(SHARE.retry);
   const conn = SHARE.conn = SHARE.peer.connect(SHARE.hostId, { reliable: true });
-  conn.on('open', () => { conn.send({ t: 'hello', name: shareDevice() }); renderGuestBar('connected'); });
+  conn.on('open', () => { conn.send({ t: 'hello', name: shareDevice() }); shareRemote(true); renderGuestBar('connected'); });
   conn.on('data', shareGuestMsg);
-  conn.on('close', () => { if (!SHARE.ended) { renderGuestBar('lost'); shareRetry(); } });
+  conn.on('close', () => { shareRemote(false); if (!SHARE.ended) { renderGuestBar('lost'); shareRetry(); } });
   conn.on('error', () => { if (!SHARE.ended) shareRetry(); });
+}
+// líneas de estado del generador (las mismas que respondería la ESP32 a GET)
+function shareGenLines() {
+  const o = [];
+  S.ch.forEach((c, i) => o.push(`V${i + 1}=${Math.round(c.sp * 1000)}${c.raw ? 'r' : ''}`, `E${i + 1}=${c.en ? 1 : 0}`, `C${i + 1}=${(+c.a).toFixed(5)},${(+c.b).toFixed(4)}`, `X${i + 1}=${(+c.vmax).toFixed(3)}`));
+  o.push(`K=${(+S.mod.m).toFixed(5)},${(+S.mod.c).toFixed(4)}`, `M=${S.discMode}`, `D=${S.delay}`);
+  return o;
+}
+// anfitrión: las respuestas de la ESP32 sobre el generador se retransmiten a los invitados
+const SHARE_RELAY = /^(V[1-3]=|E[1-3]=|C[1-3]=|X[1-3]=|K=|M=|D=)/;
+function shareRelay(l) {
+  if (!SHARE.guests.size || !SHARE_RELAY.test(l)) return;
+  SHARE.guests.forEach(g => { if (g.conn.open) { try { g.conn.send({ t: 'rx', l }); } catch (e) {} } });
+}
+// invitado: aplica una respuesta retransmitida como si viniera de su propia ESP32 (sin efectos de seguridad locales)
+function shareRx(l) { if (SHARE_RELAY.test(String(l))) handleLine(String(l)); }
+// invitado: los controles del generador mandan sus órdenes a la laptop
+function shareTx(cmd) {
+  if (!SHARE.guest) return;
+  log('tx', cmd + ' → laptop');
+  shareSend({ t: 'tx', l: cmd });
+}
+// anfitrión: valida y ejecuta una orden del generador pedida desde un invitado
+function shareHostTx(g, l, reply) {
+  const line = String(l || '').trim().toUpperCase(), resync = () => reply({ t: 'sync', lines: shareGenLines() });
+  if (line === 'STOP') { estopFrom(g.name); return; }
+  if (line === 'GET') { resync(); return; }
+  const m = /^([SRE])([1-3])=(-?\d+)$/.exec(line);
+  const no = msg => { reply({ t: 'toast', text: msg, kind: 'warn' }); resync(); };
+  if (!m) { no(L('Esa orden solo se puede dar desde la laptop.', 'That command can only be given on the laptop.')); return; }
+  if (!canSend()) { no(LAB.state === 'SAFE_STOP' ? errMsg('E_LATCHED') : errMsg('E_NO_LINK')); return; }
+  const k = m[1], i = +m[2] - 1, val = +m[3], c = S.ch[i], d = CH[i];
+  if ((LAB.run && i === (PROFILES[LAB.run.plan.prof] || LAB.prof).ch) || ACAL.run || GCAL.run) { no(errMsg('E_BUSY')); return; }
+  if (k === 'E' && val !== 0 && val !== 1) { no('E: 0/1'); return; }
+  if (k === 'S' && (val < Math.round(d.min * 1000) || val > Math.round(d.max * 1000))) { no(errMsg('E_OUT_OF_RANGE', { prof: 'AO' + d.id, what: fmt(val / 1000, 2) + ' V', lim: `${d.min} – ${d.max} V` })); return; }
+  if (k === 'R' && (val < 0 || val > Math.round(c.vmax * 1000) + 1)) { no(errMsg('E_HW_LIMIT', { lim: `0 – ${fmt(c.vmax, 2)} V` })); return; }
+  // se refleja también en la laptop (y, por la respuesta de la ESP32, en todos los demás)
+  if (k === 'E') c.en = val === 1;
+  else { c.sp = val / 1000; c.raw = k === 'R'; if (k === 'S') c.lastValid = c.sp; c.touched = 0; }
+  renderCh(i);
+  send(line, (k === 'E' ? 'E' : 'V') + d.id);
+}
+// anfitrión: revisa una rutina armada en un invitado antes de ejecutarla
+function shareRoutineCheck(pl) {
+  const p = pl && PROFILES[pl.prof];
+  if (!p || !Array.isArray(pl.steps) || !pl.steps.length || pl.steps.length > 400) return { ok: false, code: 'E_TOO_MANY_STEPS', d: { n: pl && pl.steps ? pl.steps.length : 0 } };
+  if (!(pl.dwell_ms >= 200 && pl.dwell_ms <= 3600000)) return { ok: false, code: 'E_INVALID_DWELL' };
+  const bad = pl.steps.find(r => !Number.isFinite(r) || r < p.min || r > p.max);
+  if (bad !== undefined) return { ok: false, code: 'E_OUT_OF_RANGE', d: { prof: p.label, what: fmtEng(p, bad), lim: `${fmtEng(p, p.min)} – ${fmtEng(p, p.max)}` } };
+  return { ok: true, plan: { kind: 'routine', prof: p.id, steps: pl.steps.map(Math.round), dwell_ms: Math.round(pl.dwell_ms), loop: !!pl.loop, pattern: pl.pattern } };
+}
+// invitado: con conexión, los controles del generador quedan activos y van a la laptop; sin conexión, bloqueados
+function shareRemote(on) {
+  S.mode = on ? 'remote' : 'idle';
+  document.body.dataset.mode = S.mode;
+  const hd = $('#hudDev'); if (hd) hd.textContent = on ? L('Sesión compartida', 'Shared session') : L('Sin enlace', 'No link');
+  renderAll();
 }
 function shareRetry() { clearTimeout(SHARE.retry); if (!SHARE.ended) SHARE.retry = setTimeout(shareConnect, 3000); }
 function shareSend(m) {
@@ -238,18 +311,23 @@ function shareSend(m) {
 function shareGuestMsg(d) {
   if (!d || typeof d !== 'object') return;
   SHARE.last = Date.now();
-  if (d.t === 'full') { SHARE.ended = true; renderGuestBar('full'); return; }
-  if (d.t === 'bye') { SHARE.ended = true; renderGuestBar('ended'); PLC.st = 'off'; renderPlc(); return; }
+  if (d.t === 'full') { SHARE.ended = true; shareRemote(false); renderGuestBar('full'); return; }
+  if (d.t === 'bye') { SHARE.ended = true; shareRemote(false); renderGuestBar('ended'); PLC.st = 'off'; renderPlc(); return; }
   if (d.t === 'welcome') return;
   if (d.t === 'toast') { toast(String(d.text || ''), ['ok', 'bad', 'warn', 'info'].includes(d.kind) ? d.kind : 'info', 4200); return; }
   if (d.t === 'result') { setLive(String(d.live || ''), 'ok'); if (Array.isArray(d.say)) speak(String(d.say[0] || ''), String(d.say[1] || '')); return; }
   if (d.t === 'map' && Array.isArray(d.map)) { PLC.map = d.map; renderPlc(); return; }
+  if (d.t === 'rx') { shareRx(d.l); return; }
+  if (d.t === 'sync' && Array.isArray(d.lines)) { S.ch.forEach(c => { c.touched = 0; }); d.lines.forEach(shareRx); renderAll(); return; }
   if (d.t === 'card') { shareShowCard(d); return; }
   if (d.t === 'state') {
     const l = d.lab || {}, prev = LAB.state + LAB.prof.id;
     if (STATES.includes(l.st)) { LAB.state = l.st; LAB.reason = l.reason || null; }
-    if (PROFILES[l.prof]) LAB.prof = PROFILES[l.prof];
+    if (PROFILES[l.prof] && LAB.prof.id !== l.prof) { LAB.prof = PROFILES[l.prof]; fillRoutineDefaults(); previewRoutine(); }   // como en la laptop: la rutina toma los valores de esa salida
     if (prev !== LAB.state + LAB.prof.id) renderLab();
+    const rt = d.rt;                                                // la rutina corre en la laptop; aquí se refleja el avance
+    LAB.run = rt ? { plan: { kind: 'routine', steps: rt.steps, dwell_ms: rt.dwell, loop: rt.loop, prof: rt.prof }, i: rt.i, paused: rt.paused, cycle: rt.cycle, remain: rt.left, tNext: performance.now() + rt.left, mirror: true } : null;
+    renderRoutineProgress();
     const p = d.plc || {}, vals = {}, snap = {}, now = Date.now();
     Object.entries(p.vals || {}).forEach(([k, v]) => { vals[k] = { raw: v[0], eng: v[1] == null ? NaN : v[1], t: now }; snap[k] = vals[k].eng; });
     const was = PLC.st;
@@ -309,12 +387,12 @@ async function renderShareDlg() {
     ${on ? `<div class="sh-on">
         <div class="sh-qr" id="shQr" aria-label="${L('Código QR para unirse', 'QR code to join')}"><span>${L('Cargando código…', 'Loading code…')}</span></div>
         <div class="sh-side">
-          <p>${L('Escanea el código con la cámara del celular (o abre el enlace). Puede usar la cámara con Gemini Vision, dictar comandos y ver las lecturas en vivo; todo se ejecuta en esta laptop y se confirma igual que aquí.', 'Scan the code with the phone camera (or open the link). It can use the camera with Gemini Vision, dictate commands and see the live readings; everything runs on this laptop and is confirmed the same way as here.')}</p>
+          <p>${L('Escanea el código con la cámara del celular (o abre el enlace). Puede mover los deslizadores y las salidas, correr rutinas, usar la cámara con Gemini Vision, dictar comandos y ver las lecturas en vivo; todo se valida y se ejecuta en esta laptop.', 'Scan the code with the phone camera (or open the link). It can move the sliders and outputs, run routines, use the camera with Gemini Vision, dictate commands and see the live readings; everything is validated and runs on this laptop.')}</p>
           <div class="sh-link"><input id="shLink" readonly value="${escAttr(shareLink())}"><button class="btn sm" id="shCopy" type="button">${L('Copiar', 'Copy')}</button></div>
           <div class="sh-list" id="shList"></div>
           <button class="btn sm warnb" id="shStop" type="button">${L('Terminar sesión', 'End session')}</button>
         </div></div>`
-      : `<p>${L(`Comparte esta laptop (ESP32 y PLC) con hasta ${SHARE_MAX} celulares, tablets u otras computadoras. Ellos ven las lecturas en vivo, usan su cámara para Gemini Vision y mandan comandos por voz; todo se valida y se confirma igual que aquí. El PARO TOTAL funciona desde cualquier dispositivo; Rearmar, solo en la laptop.`, `Share this laptop (ESP32 and PLC) with up to ${SHARE_MAX} phones, tablets or other computers. They see the live readings, use their camera for Gemini Vision and send voice commands; everything is validated and confirmed the same way as here. TOTAL STOP works from any device; Rearm only on the laptop.`)}</p>
+      : `<p>${L(`Comparte esta laptop (ESP32 y PLC) con hasta ${SHARE_MAX} celulares, tablets u otras computadoras. Ellos mueven las salidas con los mismos controles, corren rutinas, ven las lecturas en vivo, usan su cámara para Gemini Vision y mandan comandos por voz; todo se valida en esta laptop con el mismo latch de seguridad. El PARO TOTAL funciona desde cualquier dispositivo.`, `Share this laptop (ESP32 and PLC) with up to ${SHARE_MAX} phones, tablets or other computers. They move the outputs with the same controls, run routines, see the live readings, use their camera for Gemini Vision and send voice commands; everything is validated on this laptop with the same safety latch. TOTAL STOP works from any device.`)}</p>
         <button class="btn primary" id="shStart" type="button" ${starting ? 'disabled' : ''}>${starting ? L('Iniciando…', 'Starting…') : L('Iniciar sesión compartida', 'Start shared session')}</button>`}
     <small class="sh-priv">${L('Conexión directa y cifrada entre dispositivos (WebRTC). El servidor público de PeerJS solo los presenta; las lecturas, fotos y comandos no pasan por él. Funciona mejor con todos en la misma red Wi-Fi. La key de Gemini se queda en esta laptop.', 'Direct, encrypted connection between devices (WebRTC). The public PeerJS server only introduces them; readings, photos and commands do not go through it. Works best with everyone on the same Wi-Fi. The Gemini key stays on this laptop.')}</small>`;
   $('#shClose').addEventListener('click', () => dlg.close());
@@ -378,7 +456,8 @@ function buildShare() {
   if (controls && !$('#shareGuest')) {
     const bar = document.createElement('section'); bar.className = 'card share-guest'; bar.id = 'shareGuest'; bar.dataset.noi18n = '';
     bar.innerHTML = `<div class="sg-row"><i></i><span class="sg-txt"></span><button class="btn sm ghost" id="sgLeave" type="button">${L('Salir', 'Leave')}</button></div>`;
-    controls.insertBefore(bar, controls.firstChild);
+    const lay = $('.layout'), stage = $('#stage');                 // arriba de todo, antes del visor 3D
+    if (lay && stage) lay.insertBefore(bar, stage); else controls.insertBefore(bar, controls.firstChild);
     bar.querySelector('#sgLeave').addEventListener('click', () => { SHARE.ended = true; try { SHARE.conn && SHARE.conn.close(); SHARE.peer && SHARE.peer.destroy(); } catch (e) {} location.href = location.pathname; });
   }
   const s = shareQS.get('s');

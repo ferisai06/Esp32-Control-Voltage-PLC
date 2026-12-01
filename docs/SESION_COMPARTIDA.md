@@ -22,14 +22,17 @@ La barra del celular indica el estado: conectado (con el número de dispositivos
 | Ver el estado del comandante (PARO TOTAL / LISTO / EJECUTANDO) | ✓ | ✓ |
 | **PARO TOTAL** | ✓ | ✓, inmediato |
 | Reset (salidas al mínimo) | ✓ | ✓ |
-| **Rearmar** después de un PARO | ✓ | — (solo en la laptop) |
+| **Rearmar** después de un PARO | ✓ | ✓, con confirmación en el celular |
+| **Deslizadores, atajos, ON/OFF y 4–20 mA** de las 3 salidas | ✓ | ✓: el comando viaja a la laptop, que lo valida y lo envía a la ESP32 |
+| Elegir la salida activa | ✓ | ✓ |
+| **Rutinas** (perfil, pasos, tiempo, ciclo, pausa) | ✓ | ✓: la laptop la ejecuta y el avance se ve en todos |
 | Comandos por voz o texto | ✓ | ✓: se interpretan **en la laptop** con su motor de IA |
 | **Foto del tablero con Gemini Vision** | ✓ | ✓: la foto va a la laptop y se revisa **con la key de la laptop** |
 | Confirmar o cancelar la tarjeta de un comando | ✓ | ✓: la tarjeta aparece en todos los dispositivos |
 | Escribir bobinas o registros del PLC | ✓ | ✓: la laptop valida antes de escribir |
-| Mover salidas a mano, rutinas, calibración, conexión de ESP32 y PLC, mapa de registros | ✓ | — |
+| Calibración, conexión de ESP32 y PLC, mapa de registros, ajustes y keys | ✓ | — |
 
-Todo lo que pide un invitado pasa por **el mismo validador y la misma confirmación** que en la laptop. Por ejemplo, si hay PARO TOTAL, una escritura pedida desde el celular se rechaza con `E_LATCHED`.
+Todo lo que pide un invitado pasa por **el mismo validador y la misma confirmación** que en la laptop. Por ejemplo, si hay PARO TOTAL, una escritura pedida desde el celular se rechaza con `E_LATCHED` y un deslizador movido en el celular no cambia la salida. Si dos personas mueven la misma salida, gana el último comando y todos ven el valor real que confirmó la ESP32.
 
 ## Cómo funciona
 
@@ -38,6 +41,8 @@ Todo lo que pide un invitado pasa por **el mismo validador y la misma confirmaci
 - **La laptop envía el estado dos veces por segundo**, solo cuando hay alguien conectado: latch, salida activa, lecturas del PLC, pulsos y la referencia del generador. El mapa de registros y la tarjeta de confirmación se envían cuando cambian.
 - **El celular manda un latido cada 3 s.** La laptop descarta a un dispositivo que no responde en 20 s.
 - **Identificador de la sesión:** es aleatorio de 12 caracteres (`plcsl-…`) y solo se comparte por el QR o el enlace. Se conserva mientras la pestaña de la laptop esté abierta.
+- **Controles del invitado:** el celular no habla con la ESP32. Cada deslizador o botón manda el comando (`S1=…`, `R3=…`, `E2=…`) a la laptop, que revisa el formato, el PARO, el rango de la salida y que no haya una rutina usando ese canal; si pasa, lo envía. Las respuestas de la ESP32 (`V1=…`, `E1=…`, `K=…`) se reenvían a todos, así cada pantalla muestra lo que de verdad aplicó la placa. Al unirse, el celular recibe el estado completo de las salidas.
+- **Rutinas:** el plan (perfil, pasos, tiempo y ciclo) se valida en la laptop y se ejecuta ahí; los invitados ven el paso actual y pueden pausarla o detenerla.
 - **Contenido recibido:** el celular quita scripts y atributos de eventos del HTML de la tarjeta antes de mostrarlo.
 
 ## Requisitos y límites
@@ -45,8 +50,8 @@ Todo lo que pide un invitado pasa por **el mismo validador y la misma confirmaci
 - Funciona mejor con todos los dispositivos en **la misma red Wi-Fi**. Entre redes distintas (por ejemplo, celular con datos móviles) puede fallar si la red bloquea conexiones directas, porque la app no usa un servidor de retransmisión (TURN).
 - Necesita internet para descargar PeerJS y para el servidor que presenta a los dispositivos. Para una red sin internet se puede levantar un servidor PeerJS propio y abrir la app con `?peer=IP:puerto`.
 - Máximo **5 invitados**; el sexto recibe «sesión llena».
-- La pantalla del celular oculta el visor 3D y las tarjetas que no puede usar, para ahorrar batería y evitar confusiones.
+- La pantalla del celular oculta solo lo que no puede usar (conexión de la ESP32 y del PLC, ajustes, mapa de registros, calibración y registro).
 
 ## Pruebas
 
-`tests/t09_sesion_compartida.js` levanta un servidor PeerJS local y abre una laptop y un celular emulado. Comprueba la conexión, las lecturas en vivo, un comando confirmado desde el celular, una foto revisada con Gemini Vision (simulado), una escritura al PLC, PARO desde el celular, el rechazo con PARO activo, el límite de 6 dispositivos y el fin de la sesión. Ver [PRUEBAS.md](PRUEBAS.md).
+`tests/t09_sesion_compartida.js` levanta un servidor PeerJS local y abre una laptop y un celular emulado. Comprueba la conexión, las lecturas en vivo, un comando confirmado desde el celular, una foto revisada con Gemini Vision (simulado), una escritura al PLC, atajo y deslizador desde el celular aplicados en la laptop, un cambio de la laptop visto en el celular, una rutina iniciada desde el celular, PARO desde el celular, el rechazo con PARO activo (escritura y deslizador), Rearmar desde el celular, el límite de 6 dispositivos y el fin de la sesión (24 comprobaciones). Ver [PRUEBAS.md](PRUEBAS.md).

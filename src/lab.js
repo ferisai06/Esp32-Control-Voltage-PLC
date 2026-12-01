@@ -20,7 +20,7 @@ const LAB = {
   run: null, pending: null, audit: store.get('audit', []), tts: store.get('tts', true),
   hist: [], target: null,
 };
-const linkUp = () => S.mode === 'connected' || S.mode === 'demo';
+const linkUp = () => S.mode === 'connected' || S.mode === 'demo' || S.mode === 'remote';
 const unitOf = p => (p.kind === 'V' ? 'V' : 'mA');
 const rawToEng = (p, raw) => raw / 1000;                         // mV → V · µA → mA
 const fmtEng = (p, raw, d) => fmt(rawToEng(p, raw), d === undefined ? (p.kind === 'V' ? 2 : 2) : d) + ' ' + unitOf(p);
@@ -789,6 +789,10 @@ function labSafeStop(reasonEs, reasonEn, src) {
   if (V3.ok && V3.labFlash) V3.labFlash();
 }
 function rearm() {
+  if (SHARE.guest) {                                             // invitado: rearma la laptop, con confirmación aquí
+    if (LAB.state === 'SAFE_STOP' && confirm(L('¿Rearmar el banco desde este dispositivo? La laptop saldrá de PARO TOTAL y las salidas se podrán mover.', 'Rearm the bench from this device? The laptop will leave TOTAL STOP and the outputs can move.'))) shareSend({ t: 'rearm' });
+    return;
+  }
   if (!linkUp()) { toast(errMsg('E_NO_LINK'), 'warn'); return; }
   if (LAB.state !== 'SAFE_STOP') return;
   setLab('IDLE', 'rearme manual', 'manual rearm');
@@ -824,6 +828,7 @@ function useOutput(id, src) {                                   // cambia la sal
   return true;
 }
 function setProfile(id) {
+  if (SHARE.guest) { shareSend({ t: 'prof', id }); return; }
   if (useOutput(id, 'ui')) { fillRoutineDefaults(); previewRoutine(); }
 }
 // los controles manuales también respetan el latch
@@ -1136,6 +1141,7 @@ function previewRoutine() {
   return v;
 }
 function startRoutine(plan, engine) {
+  if (SHARE.guest) { if (shareSend({ t: 'routine', plan: { prof: plan.prof || LAB.prof.id, steps: plan.steps, dwell_ms: plan.dwell_ms, loop: !!plan.loop, pattern: plan.pattern } })) toast(L('Rutina enviada a la laptop', 'Routine sent to the laptop'), 'info'); return; }
   if (LAB.state !== 'IDLE') { toast(LAB.state === 'RUNNING' ? errMsg('E_BUSY') : errMsg('E_LATCHED'), 'warn'); return; }
   if (plan.prof && !useOutput(plan.prof, 'ui')) return;
   if (!linkUp()) { toast(errMsg('E_NO_LINK'), 'warn'); return; }
@@ -1147,12 +1153,14 @@ function startRoutine(plan, engine) {
   renderRoutineProgress();
 }
 function pauseRoutine() {
+  if (SHARE.guest) { shareSend({ t: 'rtpause' }); return; }
   const r = LAB.run; if (!r) return;
   if (!r.paused) { r.paused = true; r.remain = Math.max(0, r.tNext - now()); audit('routine', 'Rutina en pausa', 'Routine paused', { src: 'ui' }); }
   else { r.paused = false; r.tNext = now() + r.remain; audit('routine', 'Rutina reanudada', 'Routine resumed', { src: 'ui' }); }
   renderRoutineProgress(); renderLab();
 }
 function routineTick() {
+  if (SHARE.guest) return;                                       // la rutina la ejecuta la laptop; aquí solo se refleja
   const r = LAB.run; if (!r) return;
   if (!linkUp()) { labSafeStop('Enlace perdido durante la rutina', 'Link lost during the routine'); return; }
   if (!r.paused && now() >= r.tNext) {

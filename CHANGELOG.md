@@ -1,5 +1,17 @@
 # Historial de cambios
 
+## [3.7] · 2026-12-01
+
+### Agregado
+- **Los invitados de la sesión compartida controlan el generador:** deslizadores, atajos, ON/OFF y 4–20 mA de las 3 salidas, elegir la salida activa, iniciar, pausar y detener **rutinas**, y **Rearmar** (con confirmación).
+  - El celular no habla con la ESP32: manda el comando a la laptop, que valida formato, PARO, rango y canal ocupado antes de enviarlo.
+  - Las respuestas de la ESP32 se reenvían a todos, así cada pantalla muestra el valor real aplicado. Al unirse, el invitado recibe el estado completo.
+  - La rutina corre en la laptop y todos ven su avance.
+- `t09` amplía a 24 comprobaciones: 146 en total.
+
+### Cambiado
+- La vista del invitado ya no oculta las tarjetas de salidas ni de rutinas; la barra de estado de la sesión queda arriba de todo.
+
 ## [3.6] · 2026-12-01
 
 ### Corregido

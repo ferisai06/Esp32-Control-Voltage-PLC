@@ -2,7 +2,7 @@
 
 [← Volver al README](../README.md)
 
-El proyecto tiene **10 pruebas automáticas con 139 comprobaciones** que recorren la app en un navegador real (Chromium con Playwright), además de pruebas del firmware en Python. Todas pasan en la versión 3.4. Esta página explica cómo correrlas, qué cubre cada una y qué se ha validado con hardware real.
+El proyecto tiene **10 pruebas automáticas con 146 comprobaciones** que recorren la app en un navegador real (Chromium con Playwright), además de pruebas del firmware en Python. Todas pasan en la versión 3.7. Esta página explica cómo correrlas, qué cubre cada una y qué se ha validado con hardware real.
 
 ## Cómo correrlas
 
@@ -39,7 +39,7 @@ Las pruebas no necesitan la placa, el PLC ni keys de IA: usan el **modo demo** (
 | `t05_detectar_parametros.js` | 4 | *Detectar parámetros* encuentra RTU 9600 8E1 (la configuración real del PLC del autor), conecta y la guarda; sin respuesta indica que no llegó ningún byte |
 | `t06_graficas.js` | 23 | En tema oscuro y claro: tooltip con todas las señales, lecturas fuera de escala señaladas, errores absurdos acotados (> +999 %), sugerencia *Escala ×1000* con los valores reales (8925 y 3300), lectura en volts tras escalar, información al pasar el cursor por un texto, ventana de 30 s y pausa, tooltip de la señal en vivo, tooltip y chip del paso actual en la rutina, sin errores de JavaScript; en celular, sin desplazamiento horizontal |
 | `t07_mapa_registros.js` | 4 | Ningún campo de la tabla del mapa se sale de su celda a 1440, 1100, 820 y 390 px |
-| `t09_sesion_compartida.js` | 17 | Servidor PeerJS local + laptop y celular emulado: conexión por WebRTC, QR, lecturas en vivo (con el NTC), comando del celular interpretado por Gemini en la laptop y confirmado desde el celular, foto revisada con Gemini Vision con la key de la laptop, escritura al PLC, PARO desde el celular, rechazo con PARO activo, límite de 6 dispositivos y fin de la sesión |
+| `t09_sesion_compartida.js` | 24 | Servidor PeerJS local + laptop y celular emulado: conexión por WebRTC, QR, lecturas en vivo (con el NTC), comando del celular interpretado por Gemini en la laptop y confirmado desde el celular, foto revisada con Gemini Vision con la key de la laptop, escritura al PLC, atajo y deslizador del celular aplicados en la laptop, cambio de la laptop visto en el celular, rutina iniciada desde el celular con avance visible, PARO desde el celular, rechazo con PARO activo (escritura y deslizador), Rearmar desde el celular, límite de 6 dispositivos y fin de la sesión |
 | `t10_entradas_ntc_calibracion.js` | 25 | Pulsos de 200–250 ms en X1/X0 contados y **enclavamiento** (el último botón queda ON y apaga al otro); NTC en D1110 igual a la fórmula del VI (800 → 34.41 °C) y recálculo al cambiar β; «activa X1» → `E_PLC_RO`; «corrige la temperatura para que…» → ajuste del NTC sin PARO y guardado; «para» sola sí es PARO; «calibra la salida» → elegir PLC o multímetro; calibración **guiada** con 3 valores dictados (a 0.9967, b −0.013) y restauración de la salida; calibración por voz con 1 y 2 puntos, `E_CAL_RANGE`, `E_CAL_RES`; calibración automática con el PLC (ganancia ≈ 1.011 del error simulado), envío de `C1`, PLC = generador después de calibrar y cancelación con PARO |
 | `t08_tramas_modbus.js` | 6 | Tramas de `src/plc.js` contra vectores de referencia (ASCII `:01031456000290`, `:0106145C0BB8C6`; RTU `010300000001840A`), decodificación con signo y el firmware `modbus_gw.py` con un `machine` simulado (`tests/test_modbus_gw.py`, 8 casos) |
 
@@ -56,9 +56,9 @@ t05_detectar_parametros.js    4/4
 t06_graficas.js              23/23
 t07_mapa_registros.js         4/4
 t08_tramas_modbus.js          6/6
-t09_sesion_compartida.js     17/17
+t09_sesion_compartida.js     24/24
 t10_entradas_ntc_calibracion 25/25
-TODAS LAS PRUEBAS PASARON   (139/139)
+TODAS LAS PRUEBAS PASARON   (146/146)
 ```
 
 ## Validación con hardware real

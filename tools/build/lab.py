@@ -71,7 +71,9 @@ rep('''/* =====================================================================
 
 # ---------------------------------------------------------------- JS: compuerta del latch
 rep("const canSend = () => S.mode === 'connected' || S.mode === 'demo';",
-    "// enlace activo Y sin latch de PARO TOTAL: ningún comando de salida pasa sin esta compuerta\nconst canSend = () => (S.mode === 'connected' || S.mode === 'demo') && LAB.state !== 'SAFE_STOP';")
+    "// enlace activo Y sin latch de PARO TOTAL: ningún comando de salida pasa sin esta compuerta\n// («remote» = celular en sesión compartida: sus órdenes las vuelve a validar y ejecuta la laptop)\nconst canSend = () => (S.mode === 'connected' || S.mode === 'demo' || S.mode === 'remote') && LAB.state !== 'SAFE_STOP';")
+# sesión compartida: en el invitado send() va a la laptop; en el anfitrión las respuestas de la ESP32 se retransmiten
+rep("function send(cmd, key) {\n  if (S.mode === 'demo') {", "function send(cmd, key) {\n  if (S.mode === 'remote') { shareTx(cmd); return; }\n  if (S.mode === 'demo') {")
 n = h.count("toast('Conéctate a la ESP32 o activa el modo demo', 'warn')")
 h = h.replace("toast('Conéctate a la ESP32 o activa el modo demo', 'warn')", "toast(denyMsg(), 'warn')")
 print('deny toasts:', n)
@@ -156,7 +158,7 @@ rep("  if (!c.en) st = `<span class=\"badge offb\">SALIDA APAGADA → ${fmt(d.sa
 # ---------------------------------------------------------------- Modbus vía ESP32 (respuestas MBV / MBK / MBE) y simulador
 # el visor 3D no se dibuja mientras está fuera de pantalla (celular con la tarjeta del PLC a la vista)
 rep("  if (V3.ok) { try { V3.frame(dt, tNow / 1000);", "  if (V3.ok && V3.vis !== false) { try { V3.frame(dt, tNow / 1000);")
-rep("function handleLine(l) {\n  let m;", "function handleLine(l) {\n  if (/^MB[VKE],/.test(l) || (GW.pend && /^ERR/.test(l))) { plcOnLine(l); return; }\n  let m;")
+rep("function handleLine(l) {\n  let m;", "function handleLine(l) {\n  if (/^MB[VKE],/.test(l) || (GW.pend && /^ERR/.test(l))) { plcOnLine(l); return; }\n  if (SHARE.role === 'host') shareRelay(l);\n  let m;")
 rep("    const l = cmd.trim().toUpperCase(); let m;", "    const l = cmd.trim().toUpperCase(); let m;\n    if (/^MB[RW],/.test(l)) return simModbus(l);")
 
 # ---------------------------------------------------------------- JS: laboratorio
