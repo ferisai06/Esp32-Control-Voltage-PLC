@@ -25,7 +25,19 @@ Un navegador no puede abrir conexiones Modbus por red, así que la app ofrece tr
 3. En la tarjeta del PLC elige **USB / serie**, revisa **Parámetros de comunicación** y pulsa **Conectar PLC**.
 4. El navegador muestra la lista de puertos: elige el del PLC.
 
-Parámetros de fábrica de Delta, los mismos del VI: **Modbus ASCII · 9600 baudios · 7E1 · estación 1**. Si en ISPSoft cambiaste el puerto, usa esos valores (también hay RTU y 8N1/8E1/8O1/8N2).
+### Identificar el puerto COM correcto
+
+Web Serial no muestra el número de COM dentro de la página: el puerto se elige en la ventana de Edge, que muestra el nombre del dispositivo y su COM. Para saber cuál es cuál:
+
+1. Abre el **Administrador de dispositivos → Puertos (COM y LPT)** y desconecta/conecta cada cable: el COM que desaparece y vuelve es el de ese cable.
+2. O en PowerShell: `Get-CimInstance Win32_PnPEntity | ? Name -match '\(COM\d+\)' | select Name, DeviceID`.
+3. Una ESP32 suele aparecer como *Silicon Labs CP210x* o *USB-SERIAL CH340*. El cable USB del PLC Delta o un adaptador USB-RS485 aparece con otro nombre (por ejemplo FTDI o Prolific). Un CH340 también puede ser un adaptador RS-485.
+
+En la app, **la ESP32 se conecta por Bluetooth, no por un COM**. Si eliges el COM de la ESP32 como PLC, la app avisa antes de abrirlo, porque abrirlo reinicia la ESP32 y corta el Bluetooth.
+
+**Un puerto solo puede estar abierto en un programa.** Si ISPSoft está en línea con el PLC (o COMMGR tiene el puerto), Edge no puede abrirlo y la app muestra *el puerto está ocupado*. Pon ISPSoft *Offline* o ciérralo antes de conectar. Una vez conectado, la tarjeta muestra el chip USB (VID/PID) del puerto elegido.
+
+Parámetros de fábrica de Delta, los mismos del VI: **Modbus ASCII · 9600 baudios · 7E1 · estación 1**. Si en ISPSoft cambiaste el puerto, usa esos valores (también hay RTU, que exige 8 bits: 8E1/8O1/8N1/8N2; la app no deja elegir RTU con 7 bits). El tiempo de espera por respuesta es de 1 s por USB, 0.4 s en la ESP32 y 2.5 s de la app a la ESP32.
 
 ## Direccionamiento Modbus del DVP
 

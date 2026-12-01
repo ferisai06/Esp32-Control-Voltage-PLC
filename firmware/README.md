@@ -29,7 +29,7 @@ GND ──────────────────── GND ───�
 Por defecto usa el de fábrica de Delta, el mismo del VI de LabVIEW: **Modbus ASCII · 9600 · 7E1 · estación 1**. Si en ISPSoft cambiaste el formato del COM2 (registro D1120 y bandera de modo RTU), crea la pasarela con esos mismos valores:
 
 ```python
-gw = modbus_gw.Gateway(mode='rtu', baud=19200, parity=None)   # RTU 8N1
+gw = modbus_gw.Gateway(mode='rtu', baud=19200, fmt='8N1')   # misma notación que «Formato» en la app
 ```
 
 ## Integración con `plc_ble.py`

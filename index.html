@@ -4659,20 +4659,47 @@ function mbDecode(fc, qty, pdu) {
 const SER = { port: null, reader: null, rx: [], wait: null, loop: null, closing: false };
 const SER_RX_MAX = 2048;
 const FMT = { '7E1': [7, 'even', 1], '7O1': [7, 'odd', 1], '8E1': [8, 'even', 1], '8O1': [8, 'odd', 1], '8N1': [8, 'none', 1], '8N2': [8, 'none', 2] };
+// fabricantes USB-serie frecuentes (Web Serial no expone el nombre COMx; se identifica por VID/PID)
+const USB_VENDORS = { 0x10C4: 'Silicon Labs CP210x', 0x1A86: 'WCH CH340/CH9102', 0x0403: 'FTDI', 0x067B: 'Prolific PL2303', 0x303A: 'Espressif (USB nativo)', 0x2341: 'Arduino' };
+const ESP_LIKE = [0x10C4, 0x1A86, 0x303A];                       // chips típicos de las placas ESP32
+function serialDesc(port) {
+  let i = {}; try { i = port.getInfo() || {}; } catch (e) {}
+  if (!i.usbVendorId) return { txt: L('puerto serie (sin datos USB)', 'serial port (no USB data)'), vid: 0 };
+  const h = n => n.toString(16).toUpperCase().padStart(4, '0');
+  return { txt: `${USB_VENDORS[i.usbVendorId] || 'USB'} · VID ${h(i.usbVendorId)} PID ${h(i.usbProductId || 0)}`, vid: i.usbVendorId };
+}
+// combinación válida de modo y formato: Modbus RTU exige 8 bits de datos
+function plcFmtCheck() {
+  if (PLC.cfg.mode === 'rtu' && /^7/.test(PLC.cfg.fmt)) throw new Error(L('Modbus RTU necesita 8 bits de datos: elige 8E1, 8O1, 8N1 u 8N2 (el valor de fábrica de Delta es ASCII 7E1).', 'Modbus RTU needs 8 data bits: pick 8E1, 8O1, 8N1 or 8N2 (Delta factory default is ASCII 7E1).'));
+  if (!FMT[PLC.cfg.fmt]) throw new Error(L('formato de puerto no válido', 'invalid port format'));
+}
+function serialOpenError(e) {
+  const n = e && e.name, m = (e && e.message) || String(e);
+  if (n === 'NetworkError' || /failed to open/i.test(m)) return new Error(L('el puerto está ocupado o no se pudo abrir: cierra ISPSoft (o ponlo Offline), COMMGR, LabVIEW, el monitor serie o la otra pestaña que lo use, y vuelve a intentar', 'the port is busy or could not be opened: close ISPSoft (or set it Offline), COMMGR, LabVIEW, the serial monitor or the other tab using it, and try again'));
+  if (n === 'SecurityError') return new Error(L('el navegador bloqueó el acceso al puerto serie (revisa los permisos del sitio en Edge)', 'the browser blocked serial access (check the site permissions in Edge)'));
+  if (n === 'InvalidStateError') return new Error(L('el puerto sigue abierto por esta u otra pestaña: cierra la otra pestaña o desconecta y conecta el cable', 'the port is still open in this or another tab: close the other tab or unplug and replug the cable'));
+  return e;
+}
 async function serialOpen() {
   if (!('serial' in navigator)) throw new Error(L('este navegador no tiene Web Serial (usa Chrome o Edge en la laptop, o el transporte vía ESP32)', 'this browser has no Web Serial (use Chrome or Edge on a laptop, or the via-ESP32 transport)'));
+  plcFmtCheck();
   if (SER.port) await serialClose();                             // restos de una conexión anterior
-  const port = await navigator.serial.requestPort();
-  const [dataBits, parity, stopBits] = FMT[PLC.cfg.fmt] || FMT['7E1'];
+  const port = await navigator.serial.requestPort();             // NotFoundError = el usuario cerró el selector
+  const d = serialDesc(port);
+  if (ESP_LIKE.includes(d.vid) && !confirm(L(
+    `El puerto elegido parece el USB de una placa ESP32 (${d.txt}), no el del PLC.\n\nSi es tu ESP32: al abrirlo se reinicia, se corta el Bluetooth y no responderá Modbus. Elige el puerto del PLC o de tu adaptador RS-485.\n\n¿Abrirlo de todos modos?`,
+    `The chosen port looks like the USB of an ESP32 board (${d.txt}), not the PLC.\n\nIf it is your ESP32: opening it resets it, drops Bluetooth and it will not answer Modbus. Pick the PLC or RS-485 adapter port.\n\nOpen it anyway?`))) {
+    const err = new Error(L('conexión cancelada: elige el puerto del PLC', 'connection cancelled: pick the PLC port')); err.name = 'AbortError'; throw err;
+  }
+  const [dataBits, parity, stopBits] = FMT[PLC.cfg.fmt];
   const opts = { baudRate: +PLC.cfg.baud, dataBits, parity, stopBits, flowControl: 'none', bufferSize: 4096 };
   try { await port.open(opts); }
   catch (e) {
-    if (e && e.name === 'InvalidStateError') {                   // quedó abierto (otra pestaña o cierre fallido): ciérralo y reabre
-      try { await port.close(); } catch (e2) { throw new Error(L('el puerto está ocupado por otro programa o pestaña (cierra ISPSoft, LabVIEW o la otra pestaña)', 'the port is busy in another program or tab (close ISPSoft, LabVIEW or the other tab)')); }
-      await port.open(opts);
-    } else throw e;
+    if (e && e.name === 'InvalidStateError') {                   // quedó abierto (cierre fallido): ciérralo y reabre
+      try { await port.close(); await port.open(opts); } catch (e2) { throw serialOpenError(e2); }
+    } else throw serialOpenError(e);
   }
-  SER.port = port; SER.rx = []; SER.closing = false;
+  SER.port = port; SER.rx = []; SER.closing = false; SER.desc = d.txt;
   SER.loop = serialReadLoop(port);
 }
 async function serialReadLoop(port) {
@@ -4708,6 +4735,11 @@ async function serialReadLoop(port) {
     await sleep(150);                                            // siempre ceder el hilo antes de reintentar
   }
 }
+if ('serial' in navigator && navigator.serial.addEventListener) navigator.serial.addEventListener('disconnect', ev => {
+  if (SER.port && ev.target === SER.port && plcLive()) plcLost(new Error(L('se desconectó el cable USB del PLC', 'the PLC USB cable was unplugged')));
+});
+// al cerrar o recargar la pestaña se libera el puerto (Windows lo deja libre para ISPSoft)
+window.addEventListener('pagehide', () => { if (!SER.port) return; SER.closing = true; try { SER.reader && SER.reader.cancel(); } catch (e) {} SER.port.close().catch(() => {}); });
 async function serialClose() {
   const port = SER.port; if (!port) return;
   SER.closing = true;
@@ -4729,7 +4761,12 @@ async function serialXfer(fc, addr, a2) {
     if (SER.closing) throw new Error(L('el puerto serie se cerró', 'the serial port was closed'));
     const r = mbParse(mode, unit, fc, Uint8Array.from(SER.rx));
     if (r) return r;
-    if (performance.now() - t0 > tmo) throw new Error(L('el PLC no respondió (revisa cable, baudios, formato y estación)', 'the PLC did not answer (check cable, baud, format and station)'));
+    if (performance.now() - t0 > tmo) {
+      const got = SER.rx.length, cfg = `${mode.toUpperCase()} ${PLC.cfg.baud} ${PLC.cfg.fmt} · ${L('estación', 'station')} ${unit}`;
+      throw new Error(got
+        ? L(`llegaron ${got} bytes que no son una respuesta Modbus válida con ${cfg}: revisa modo (ASCII/RTU), baudios, formato y estación`, `${got} bytes arrived that are not a valid Modbus answer with ${cfg}: check mode (ASCII/RTU), baud, format and station`)
+        : L(`el PLC no respondió en 1 s con ${cfg}: revisa que sea el puerto del PLC, el cable y que ISPSoft esté Offline`, `the PLC did not answer within 1 s with ${cfg}: check it is the PLC port, the cable and that ISPSoft is Offline`));
+    }
     await new Promise(res => { SER.wait = res; setTimeout(res, 30); });
   }
 }
@@ -4869,7 +4906,7 @@ async function plcConnect() {
     clearTimeout(PLC.timer); PLC.timer = null;
     PLC.st = 'off'; PLC.err = e.message || String(e);
     if (PLC.cfg.transport === 'serial') await serialClose();
-    if (e && e.name === 'NotFoundError') PLC.err = '';          // el usuario cerró el selector de puertos
+    if (e && (e.name === 'NotFoundError' || e.name === 'AbortError')) PLC.err = e.name === 'AbortError' ? PLC.err : '';          // el usuario cerró el selector de puertos
     else toast(L('No se pudo conectar al PLC: ', 'Could not connect to the PLC: ') + PLC.err, 'bad', 5200);
   }
   renderPlc();
@@ -4973,14 +5010,15 @@ function renderPlcStatus() {
   $('#plcConn').classList.toggle('on', plcLive());
   const age = PLC.lastOk ? ((Date.now() - PLC.lastOk) / 1000).toFixed(1) : '—';
   $('#plcInfo').textContent = plcLive()
-    ? L(`${plcTxName()} · ${PLC.cfg.mode.toUpperCase()} ${PLC.cfg.baud} ${PLC.cfg.fmt} · estación ${PLC.cfg.unit} · lecturas ${PLC.ok} · última hace ${age} s${PLC.err ? ' · ' + PLC.err : ''}`,
-        `${plcTxName()} · ${PLC.cfg.mode.toUpperCase()} ${PLC.cfg.baud} ${PLC.cfg.fmt} · station ${PLC.cfg.unit} · reads ${PLC.ok} · last ${age} s ago${PLC.err ? ' · ' + PLC.err : ''}`)
+    ? L(`${plcTxName()}${PLC.cfg.transport === 'serial' && SER.desc ? ' (' + SER.desc + ')' : ''} · ${PLC.cfg.mode.toUpperCase()} ${PLC.cfg.baud} ${PLC.cfg.fmt} · estación ${PLC.cfg.unit} · lecturas ${PLC.ok} · última hace ${age} s${PLC.err ? ' · ' + PLC.err : ''}`,
+        `${plcTxName()}${PLC.cfg.transport === 'serial' && SER.desc ? ' (' + SER.desc + ')' : ''} · ${PLC.cfg.mode.toUpperCase()} ${PLC.cfg.baud} ${PLC.cfg.fmt} · station ${PLC.cfg.unit} · reads ${PLC.ok} · last ${age} s ago${PLC.err ? ' · ' + PLC.err : ''}`)
     : PLC.err ? PLC.err : L('Elige el transporte y pulsa Conectar PLC.', 'Pick the transport and press Connect PLC.');
 }
 function renderPlc() {
   if (!$('#plcCard')) return;
   const txN = { serial: L('USB / serie', 'USB / serial'), esp32: L('Vía ESP32', 'Via ESP32'), sim: L('PLC simulado', 'Simulated PLC') };
   $$('#plcTx button').forEach(b => { b.textContent = txN[b.dataset.t]; b.classList.toggle('on', b.dataset.t === PLC.cfg.transport); b.disabled = plcLive() || PLC.st === 'connecting'; });
+  [...$('#plcFmt').options].forEach(o => { o.disabled = PLC.cfg.mode === 'rtu' && /^7/.test(o.value); });
   $('#plcMode').value = PLC.cfg.mode; $('#plcBaud').value = String(PLC.cfg.baud); $('#plcFmt').value = PLC.cfg.fmt; $('#plcUnit').value = PLC.cfg.unit; $('#plcPoll').value = PLC.cfg.poll;
   ['#plcMode', '#plcBaud', '#plcFmt', '#plcUnit'].forEach(s => { $(s).disabled = plcLive() || PLC.cfg.transport === 'sim'; });
   const txHint = { serial: L('Laptop con Chrome o Edge: cable USB del DVP-20SX2 (puerto virtual COM) o adaptador USB-RS485/232. Reemplaza al VI de LabVIEW.', 'Laptop with Chrome or Edge: DVP-20SX2 USB cable (virtual COM port) or a USB-RS485/232 adapter. Replaces the LabVIEW VI.'),
@@ -5089,7 +5127,9 @@ function savePlcMap() { PLC.map.forEach((e, k) => { if (!e.key) e.key = 'r' + Da
 function buildPlc() {
   $$('#plcTx button').forEach(b => b.addEventListener('click', () => { PLC.cfg.transport = b.dataset.t; store.set('plc_cfg', PLC.cfg); renderPlc(); }));
   [['#plcMode', 'mode'], ['#plcBaud', 'baud'], ['#plcFmt', 'fmt'], ['#plcUnit', 'unit'], ['#plcPoll', 'poll']].forEach(([s, k]) => $(s).addEventListener('change', () => {
-    PLC.cfg[k] = k === 'mode' || k === 'fmt' ? $(s).value : +$(s).value; store.set('plc_cfg', PLC.cfg);
+    PLC.cfg[k] = k === 'mode' || k === 'fmt' ? $(s).value : +$(s).value;
+    if (k === 'mode') PLC.cfg.fmt = PLC.cfg.mode === 'rtu' ? (/^7/.test(PLC.cfg.fmt) ? '8E1' : PLC.cfg.fmt) : (/^7/.test(PLC.cfg.fmt) ? PLC.cfg.fmt : '7E1');
+    store.set('plc_cfg', PLC.cfg); renderPlc();
     if (k === 'poll' && plcLive()) plcSchedule();
     renderPlcStatus();
   }));

@@ -1,5 +1,17 @@
 # Historial de cambios
 
+## [3.3.3] · 2026-12-01
+
+### Corregido
+- Errores claros al conectar por USB: puerto ocupado por ISPSoft, COMMGR, LabVIEW u otra pestaña; permiso bloqueado; PLC sin respuesta (con modo, baudios, formato y estación usados) o bytes que no son Modbus.
+- Aviso antes de abrir un puerto que parece el USB de una ESP32 (CP210x, CH340, Espressif), porque abrirlo la reinicia y corta el Bluetooth.
+- El puerto se libera al cerrar o recargar la pestaña, y la app se desconecta si se retira el cable USB.
+- RTU ya no se puede combinar con 7 bits de datos; al cambiar de modo, el formato se ajusta (ASCII 7E1, RTU 8E1).
+- `firmware/modbus_gw.py` usa la misma notación de formato que la app (`fmt='7E1'`) y rechaza RTU con 7 bits.
+
+### Agregado
+- La tarjeta del PLC muestra el chip USB (VID/PID) del puerto conectado. Guía para identificar el COM correcto en `docs/PLC_MODBUS.md`.
+
 ## [3.3.2] · 2026-12-01
 
 ### Corregido
