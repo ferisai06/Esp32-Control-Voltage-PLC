@@ -38,6 +38,10 @@ En la app, **la ESP32 se conecta por Bluetooth, no por un COM**. Si eliges un pu
 
 **Un puerto solo puede estar abierto en un programa.** Si ISPSoft está en línea con el PLC (o COMMGR tiene el puerto), Edge no puede abrirlo y la app muestra *el puerto está ocupado*. Pon ISPSoft *Offline* o ciérralo antes de conectar. Una vez conectado, la tarjeta muestra el chip USB (VID/PID) del puerto elegido.
 
+### Detectar parámetros
+
+Si el PLC no responde, el botón **Detectar parámetros** (transporte USB / serie) prueba en el puerto que elijas las velocidades 9600–115200 y 4800, Modbus ASCII y RTU con sus formatos, y la estación configurada y la 1. Se conecta con la primera combinación que responde y la guarda. Si nada responde, distingue dos casos: *no llegó ningún byte* (otro COM o cableado) o *llegaron bytes* (el cable funciona, pero la estación o el modo del puerto del PLC no coinciden). Se puede detener en cualquier momento.
+
 Parámetros de fábrica de Delta, los mismos del VI: **Modbus ASCII · 9600 baudios · 7E1 · estación 1**. Si en ISPSoft cambiaste el puerto, usa esos valores (también hay RTU, que exige 8 bits: 8E1/8O1/8N1/8N2; la app no deja elegir RTU con 7 bits). El tiempo de espera por respuesta es de 1 s por USB, 0.4 s en la ESP32 y 2.5 s de la app a la ESP32.
 
 ## Direccionamiento Modbus del DVP

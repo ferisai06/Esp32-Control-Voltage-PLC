@@ -682,6 +682,8 @@ html[data-theme=light] .lab-flow span.on,html[data-theme=light] .lang button.on{
 .cf-wire th,.cf-wire td{text-align:left;padding:6px 8px;white-space:normal} .cf-wire b{font-family:var(--mono);color:var(--cu)}
 html[data-theme=light] .plc-row,html[data-theme=light] .plc-cfg-grid select,html[data-theme=light] .plc-cfg-grid input,html[data-theme=light] .plc-map input,html[data-theme=light] .plc-map select,html[data-theme=light] .plc-w input{background:#F7F8FA}
 html[data-theme=light] .plcchip[data-s=on]{color:#1a7f37} html[data-theme=light] .plcchip[data-s=error]{color:#cf222e}
+
+.plc-btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 </style>
 </head>
 <body data-mode="idle">
@@ -809,7 +811,8 @@ html[data-theme=light] .plcchip[data-s=on]{color:#1a7f37} html[data-theme=light]
       <div class="sec-head"><h2>PLC Delta DVP-20SX2 · Modbus</h2><span class="plcchip" id="plcChip" data-s="off" data-noi18n><i></i><span>Desconectado</span></span></div>
       <div class="plc-top" data-noi18n>
         <div class="seg" id="plcTx"><button type="button" data-t="serial">USB / serie</button><button type="button" data-t="esp32">Vía ESP32</button><button type="button" data-t="sim">PLC simulado</button></div>
-        <button class="btn sm primary" id="plcConn" type="button">Conectar PLC</button>
+        <div class="plc-btns"><button class="btn sm" id="plcScan" type="button" hidden>Detectar parámetros</button>
+        <button class="btn sm primary" id="plcConn" type="button">Conectar PLC</button></div>
       </div>
       <p class="plc-hint" id="plcTxHint" data-noi18n></p>
       <details class="plc-cfg"><summary>Parámetros de comunicación</summary>
@@ -4682,9 +4685,8 @@ function serialOpenError(e) {
   if (n === 'InvalidStateError') return new Error(L('el puerto sigue abierto por esta u otra pestaña: cierra la otra pestaña o desconecta y conecta el cable', 'the port is still open in this or another tab: close the other tab or unplug and replug the cable'));
   return e;
 }
-async function serialOpen() {
+async function serialPick() {
   if (!('serial' in navigator)) throw new Error(L('este navegador no tiene Web Serial (usa Chrome o Edge en la laptop, o el transporte vía ESP32)', 'this browser has no Web Serial (use Chrome or Edge on a laptop, or the via-ESP32 transport)'));
-  plcFmtCheck();
   if (SER.port) await serialClose();                             // restos de una conexión anterior
   const port = await navigator.serial.requestPort();             // NotFoundError = el usuario cerró el selector
   const d = serialDesc(port);
@@ -4694,8 +4696,12 @@ async function serialOpen() {
     `The chosen port looks like the USB of an ESP32 board (${d.txt}), not the PLC.\n\nIf it is your ESP32: opening it resets it, drops Bluetooth and it will not answer Modbus. Pick the PLC or RS-485 adapter port.\n\nOpen it anyway?`))) {
     const err = new Error(L('conexión cancelada: elige el puerto del PLC', 'connection cancelled: pick the PLC port')); err.name = 'AbortError'; throw err;
   }
-  const [dataBits, parity, stopBits] = FMT[PLC.cfg.fmt];
-  const opts = { baudRate: +PLC.cfg.baud, dataBits, parity, stopBits, flowControl: 'none', bufferSize: 4096 };
+  SER.desc = d.txt;
+  return port;
+}
+async function serialOpenPort(port, cfg) {
+  const [dataBits, parity, stopBits] = FMT[cfg.fmt];
+  const opts = { baudRate: +cfg.baud, dataBits, parity, stopBits, flowControl: 'none', bufferSize: 4096 };
   const openT = () => {
     let to; const p = port.open(opts);
     return Promise.race([p, new Promise((_, rej) => { to = setTimeout(() => {
@@ -4709,8 +4715,13 @@ async function serialOpen() {
       try { await port.close(); await port.open(opts); } catch (e2) { throw serialOpenError(e2); }
     } else throw serialOpenError(e);
   }
-  SER.port = port; SER.rx = []; SER.closing = false; SER.desc = d.txt;
+  SER.port = port; SER.rx = []; SER.closing = false;
   SER.loop = serialReadLoop(port);
+}
+async function serialOpen(port) {
+  plcFmtCheck();
+  port = port || await serialPick();
+  await serialOpenPort(port, PLC.cfg);
 }
 async function serialReadLoop(port) {
   let empty = 0;
@@ -4758,24 +4769,27 @@ async function serialClose() {
   if (SER.loop) await Promise.race([SER.loop, sleep(1000)]);
   try { await port.close(); } catch (e) {}
   SER.port = null; SER.reader = null; SER.loop = null; SER.rx = []; SER.wait = null;
+  return port;
 }
-async function serialXfer(fc, addr, a2) {
+async function serialXfer(fc, addr, a2, tmoMs, cfg) {
   const port = SER.port;
   if (!port || SER.closing || !port.writable) throw new Error(L('el puerto serie está cerrado', 'the serial port is closed'));
-  const mode = PLC.cfg.mode, unit = +PLC.cfg.unit;
+  cfg = cfg || PLC.cfg;
+  const mode = cfg.mode, unit = +cfg.unit;
   SER.rx = [];
   const w = port.writable.getWriter();
   try { await w.write(mbFrame(mode, unit, mbPdu(fc, addr, a2))); } finally { w.releaseLock(); }
-  const t0 = performance.now(), tmo = 1000;
+  const t0 = performance.now(), tmo = tmoMs || 1000;
   for (;;) {
     if (SER.closing) throw new Error(L('el puerto serie se cerró', 'the serial port was closed'));
     const r = mbParse(mode, unit, fc, Uint8Array.from(SER.rx));
     if (r) return r;
     if (performance.now() - t0 > tmo) {
-      const got = SER.rx.length, cfg = `${mode.toUpperCase()} ${PLC.cfg.baud} ${PLC.cfg.fmt} · ${L('estación', 'station')} ${unit}`;
+      const got = SER.rx.length, cs = `${mode.toUpperCase()} ${cfg.baud} ${cfg.fmt} · ${L('estación', 'station')} ${unit}`;
+      SER.lastGot = got;
       throw new Error(got
-        ? L(`llegaron ${got} bytes que no son una respuesta Modbus válida con ${cfg}: revisa modo (ASCII/RTU), baudios, formato y estación`, `${got} bytes arrived that are not a valid Modbus answer with ${cfg}: check mode (ASCII/RTU), baud, format and station`)
-        : L(`el PLC no respondió en 1 s con ${cfg}: revisa que sea el puerto del PLC, el cable y que ISPSoft esté Offline`, `the PLC did not answer within 1 s with ${cfg}: check it is the PLC port, the cable and that ISPSoft is Offline`));
+        ? L(`llegaron ${got} bytes que no son una respuesta Modbus válida con ${cs}: el cable funciona pero los parámetros no coinciden; usa «Detectar parámetros»`, `${got} bytes arrived that are not a valid Modbus answer with ${cs}: the cable works but the settings do not match; use "Detect settings"`)
+        : L(`el PLC no respondió en 1 s con ${cs}: prueba «Detectar parámetros» o el otro puerto USB-SERIAL, y revisa el cable`, `the PLC did not answer within 1 s with ${cs}: try "Detect settings" or the other USB-SERIAL port, and check the cable`));
     }
     await new Promise(res => { SER.wait = res; setTimeout(res, 30); });
   }
@@ -4900,12 +4914,13 @@ function plcLost(e) {                                            // transporte p
   toast(L('PLC desconectado: ', 'PLC disconnected: ') + PLC.err, 'bad', 5200);
   plcDisconnect(true);
 }
-async function plcConnect() {
-  if (PLC.st === 'connecting') return;                           // evita dobles clics
+async function plcConnect(port) {
+  if (port instanceof Event) port = null;
+  if (PLC.st === 'connecting' || PLC.scan) return;               // evita dobles clics
   if (PLC.st === 'on' || PLC.st === 'error') { await plcDisconnect(); return; }
   PLC.st = 'connecting'; PLC.err = ''; PLC.fail = 0; PLC.ok = 0; renderPlc();
   try {
-    if (PLC.cfg.transport === 'serial') await serialOpen();
+    if (PLC.cfg.transport === 'serial') await serialOpen(port);
     if (PLC.cfg.transport === 'esp32' && !linkUp()) throw new Error(errMsg('E_NO_LINK'));
     PLC.st = 'on'; PLC.hist = []; PLC.vals = {}; PLC.lastOk = Date.now();
     await plcPoll(true);                                         // la primera lectura debe responder
@@ -4930,6 +4945,55 @@ async function plcDisconnect(quiet) {
   renderPlc();
   if (was !== 'off' && !quiet) audit('state', 'PLC desconectado', 'PLC disconnected', { src: 'ui' });
   else if (quiet) audit('state', `PLC desconectado: ${PLC.err}`, `PLC disconnected: ${PLC.err}`, { src: 'sys' });
+}
+// Prueba velocidades, modos y formatos en el puerto elegido y se conecta con el primero que responde.
+// Una excepción Modbus también cuenta: el PLC contestó, así que los parámetros son correctos.
+async function plcScan() {
+  if (PLC.scan) { PLC.scan.stop = true; return; }
+  if (plcLive() || PLC.st === 'connecting') return;
+  let port;
+  try { port = await serialPick(); }
+  catch (e) { if (e.name !== 'NotFoundError') toast(e.message, 'bad', 5200); return; }
+  const units = [...new Set([+PLC.cfg.unit || 1, 1])];
+  const fmts = [['ascii', '7E1'], ['rtu', '8E1'], ['rtu', '8N1'], ['ascii', '8E1'], ['ascii', '8N1'], ['rtu', '8N2'], ['ascii', '7O1'], ['rtu', '8O1'], ['ascii', '8O1'], ['ascii', '8N2']];
+  const bauds = [9600, 19200, 38400, 57600, 115200, 4800];
+  const tries = [];
+  tries.push({ mode: PLC.cfg.mode, baud: +PLC.cfg.baud, fmt: PLC.cfg.fmt, unit: +PLC.cfg.unit || 1 });
+  bauds.forEach(baud => fmts.forEach(([mode, fmt]) => units.forEach(unit => tries.push({ mode, baud, fmt, unit }))));
+  const seen = new Set(), list = tries.filter(t => { const k = `${t.mode}${t.baud}${t.fmt}${t.unit}`; if (seen.has(k)) return false; seen.add(k); return true; });
+  const d0 = PLC.map.find(e => e.area === 'D' && !Number.isNaN(plcAddr(e.area, e.index)));
+  const addr = d0 ? plcAddr('D', d0.index) : 0x1000;
+  PLC.scan = { stop: false }; PLC.err = ''; renderPlc();
+  let found = null, bytes = 0, k = 0, lastErr = '';
+  try {
+    for (const t of list) {
+      if (PLC.scan.stop) break;
+      k++;
+      $('#plcInfo').textContent = L(`Probando ${t.mode.toUpperCase()} ${t.baud} ${t.fmt} · estación ${t.unit} (${k}/${list.length})…`, `Trying ${t.mode.toUpperCase()} ${t.baud} ${t.fmt} · station ${t.unit} (${k}/${list.length})…`);
+      try { await serialOpenPort(port, t); }
+      catch (e) { lastErr = e.message; if (/ocupado|busy|6 s/.test(e.message)) throw e; continue; }
+      try { await serialXfer(3, addr, 1, Math.max(350, Math.round(4e6 / t.baud)), t); found = t; }
+      catch (e) { if (e.mbx) found = t; else bytes += SER.rx.length; }
+      await serialClose();
+      if (found) break;
+    }
+  } catch (e) { lastErr = e.message; try { await serialClose(); } catch (e2) {} }
+  const stopped = PLC.scan.stop; PLC.scan = null;
+  if (found) {
+    Object.assign(PLC.cfg, { mode: found.mode, baud: found.baud, fmt: found.fmt, unit: found.unit, transport: 'serial' });
+    store.set('plc_cfg', PLC.cfg);
+    audit('state', `PLC detectado: ${found.mode.toUpperCase()} ${found.baud} ${found.fmt} · estación ${found.unit}`, `PLC detected: ${found.mode.toUpperCase()} ${found.baud} ${found.fmt} · station ${found.unit}`, { src: 'ui' });
+    toast(L(`El PLC respondió con ${found.mode.toUpperCase()} ${found.baud} ${found.fmt} · estación ${found.unit}`, `The PLC answered with ${found.mode.toUpperCase()} ${found.baud} ${found.fmt} · station ${found.unit}`), 'ok', 5200);
+    renderPlc();
+    await plcConnect(port);
+    return;
+  }
+  PLC.err = stopped ? L('búsqueda detenida', 'search stopped')
+    : /ocupado|busy|6 s/.test(lastErr) ? lastErr
+    : bytes ? L(`ninguna combinación respondió, pero llegaron ${bytes} bytes: el cable recibe algo. Revisa la estación (D1121 en el PLC), que el puerto del PLC sea esclavo Modbus y no maestro (MODRW), y el sentido A/B del RS-485.`, `no combination answered, but ${bytes} bytes arrived: the cable receives something. Check the station (D1121 in the PLC), that the PLC port is a Modbus slave and not a master (MODRW), and the RS-485 A/B polarity.`)
+    : L(`ninguna combinación respondió y no llegó ningún byte: lo más probable es que ese COM no sea el del PLC (prueba el otro USB-SERIAL) o que el cable no esté bien (TX/RX en RS-232, A/B y GND en RS-485).`, `no combination answered and not a single byte arrived: most likely that COM is not the PLC (try the other USB-SERIAL) or the wiring is wrong (TX/RX on RS-232, A/B and GND on RS-485).`);
+  if (!stopped) toast(L('Detección sin respuesta: ', 'Detection without answer: ') + PLC.err, 'bad', 8000);
+  renderPlc();
 }
 const plcTxName = () => ({ serial: L('USB / serie', 'USB / serial'), esp32: L('vía ESP32', 'via ESP32'), sim: L('PLC simulado', 'simulated PLC') }[PLC.cfg.transport]);
 
@@ -5018,6 +5082,13 @@ function renderPlcStatus() {
   chip.querySelector('span').textContent = { off: L('Desconectado', 'Disconnected'), connecting: L('Conectando…', 'Connecting…'), on: L('En línea', 'Online'), error: L('Error', 'Error') }[PLC.st];
   $('#plcConn').textContent = plcLive() ? L('Desconectar', 'Disconnect') : L('Conectar PLC', 'Connect PLC');
   $('#plcConn').classList.toggle('on', plcLive());
+  const sc = $('#plcScan');
+  if (sc) {
+    sc.hidden = PLC.cfg.transport !== 'serial' || plcLive();
+    sc.textContent = PLC.scan ? L('Detener búsqueda', 'Stop search') : L('Detectar parámetros', 'Detect settings');
+    sc.title = L('Prueba velocidades, ASCII/RTU y formatos en el puerto que elijas y se conecta con el que responda', 'Tries baud rates, ASCII/RTU and formats on the port you pick and connects with the one that answers');
+  }
+  $('#plcConn').disabled = !!PLC.scan;
   const age = PLC.lastOk ? ((Date.now() - PLC.lastOk) / 1000).toFixed(1) : '—';
   $('#plcInfo').textContent = plcLive()
     ? L(`${plcTxName()}${PLC.cfg.transport === 'serial' && SER.desc ? ' (' + SER.desc + ')' : ''} · ${PLC.cfg.mode.toUpperCase()} ${PLC.cfg.baud} ${PLC.cfg.fmt} · estación ${PLC.cfg.unit} · lecturas ${PLC.ok} · última hace ${age} s${PLC.err ? ' · ' + PLC.err : ''}`,
@@ -5143,7 +5214,8 @@ function buildPlc() {
     if (k === 'poll' && plcLive()) plcSchedule();
     renderPlcStatus();
   }));
-  $('#plcConn').addEventListener('click', plcConnect);
+  $('#plcConn').addEventListener('click', () => plcConnect());
+  $('#plcScan').addEventListener('click', plcScan);
   $('#plcAdd').addEventListener('click', () => { PLC.map.push({ key: 'r' + Date.now(), name: L('Nuevo registro', 'New register'), area: 'D', index: 0, rmin: 0, rmax: 1000, emin: 0, emax: 1000, unit: '' }); savePlcMap(); renderPlc(); });
   $('#plcReset').addEventListener('click', () => { if (!confirm(L('¿Restaurar el mapa de registros de fábrica?', 'Restore the default register map?'))) return; PLC.map = JSON.parse(JSON.stringify(PLC_DEF_MAP)); savePlcMap(); renderPlc(); });
   $('#plcExport').addEventListener('click', () => {

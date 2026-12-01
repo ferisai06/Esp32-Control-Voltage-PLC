@@ -1,5 +1,10 @@
 # Historial de cambios
 
+## [3.3.5] · 2026-12-01
+
+### Agregado
+- **Detectar parámetros**: prueba velocidades, ASCII/RTU, formatos y estación en el puerto elegido, se conecta con la combinación que responde y la guarda; si ninguna responde, indica si llegaron bytes (parámetros) o no (puerto o cableado).
+
 ## [3.3.4] · 2026-12-01
 
 ### Corregido
