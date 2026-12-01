@@ -82,6 +82,11 @@ Cada fila del mapa define nombre, área (D, M, X, Y), número, rango crudo, rang
 
 ## Lecturas en vivo
 
+- La gráfica dibuja **un carril por señal** con su propio eje y unidad; la línea punteada es lo que manda el generador. Las bobinas se ven como franjas ON/OFF.
+- Al pasar el cursor (o tocar en el celular) aparece una **cruz con los valores de todas las señales** en ese instante, con la diferencia contra el generador.
+- **30 s / 1 min / 5 min** cambian la ventana, **Pausar** congela la gráfica para revisarla y **CSV** descarga los últimos 5 min.
+- Si una lectura queda fuera de la escala del mapa, se marca con ▲▼ en rojo y la fila ofrece **Escala ×10ⁿ** para corregirla con un clic (por ejemplo, si el PLC guarda milivolts).
+
 - Se lee cada 500 ms (ajustable). Cada fila muestra el valor en unidades de ingeniería, el valor crudo y, si está enlazada, el valor enviado por el generador con el **error en % de escala** (verde < 1 %, ámbar < 2.5 %, rojo).
 - La gráfica muestra los últimos 60 s de cada registro.
 - Si el PLC deja de responder, la tarjeta pasa a **Error** y lo anota en la bitácora.

@@ -552,9 +552,9 @@ body[data-lab=SAFE_STOP] #cards::before{content:attr(data-latched);display:block
 .rt-in input:disabled{opacity:.4}
 .rt-in em{font:700 12px var(--mono);color:var(--muted);font-style:normal}
 .rt-opts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;position:relative;z-index:1}
-.rt-preview{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px;align-items:center;margin-top:12px;padding:10px;border-radius:12px;background:#0D1117;border:1px solid var(--line);position:relative;z-index:1}
+.rt-preview{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-items:center;margin-top:12px;padding:10px;border-radius:12px;background:#0D1117;border:1px solid var(--line);position:relative;z-index:1}
 @media (max-width:520px){.rt-preview{grid-template-columns:1fr}}
-#rtMini{width:100%;height:90px;display:block}
+#rtMini{width:100%;height:180px;display:block;cursor:crosshair}
 .rt-sum{font-size:13px;color:var(--muted);line-height:1.5}
 .rt-sum b{color:var(--text);font-family:var(--mono)}
 .rt-list{margin-top:4px;font:600 11px/1.5 var(--mono);color:var(--dim);max-height:64px;overflow:auto}
@@ -651,7 +651,7 @@ html[data-theme=light] .lab-flow span.on,html[data-theme=light] .lang button.on{
 .pr-cmp{font-size:11.5px;color:var(--muted)} .pr-cmp b{font-family:var(--mono)}
 .plc-w{display:flex;gap:6px} .plc-w input{width:86px;height:32px;padding:0 8px;border-radius:9px;border:1px solid var(--line2);background:#0D1117;font:600 13px var(--mono)}
 .plc-sw{--cg:rgba(0,151,230,.3)}
-#plcChart{width:100%;height:150px;display:block;margin-top:10px;position:relative;z-index:1}
+#plcChart{width:100%;height:150px;display:block;margin-top:6px;position:relative;z-index:1;cursor:crosshair}
 .plc-map-wrap{overflow-x:auto;overflow-y:hidden;margin-top:8px;border:1px solid var(--line);border-radius:10px;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
 .plc-map{font-size:12px;border-collapse:separate;border-spacing:0;table-layout:fixed;width:max-content;min-width:100%}
 .plc-map th,.plc-map td{padding:6px;text-align:left;vertical-align:middle;white-space:nowrap;overflow:hidden}
@@ -684,6 +684,44 @@ html[data-theme=light] .plc-row,html[data-theme=light] .plc-cfg-grid select,html
 html[data-theme=light] .plcchip[data-s=on]{color:#1a7f37} html[data-theme=light] .plcchip[data-s=error]{color:#cf222e}
 
 .plc-btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+
+/* ---------- gráficas interactivas ---------- */
+#liveChart{cursor:crosshair}
+.vtip{position:fixed;z-index:10000;pointer-events:none;min-width:150px;max-width:340px;padding:8px 10px;border-radius:10px;background:var(--panel2);border:1px solid var(--line2);box-shadow:0 10px 28px rgba(0,0,0,.35);font:12px/1.35 var(--ui);color:var(--text)}
+.vtip[hidden]{display:none}
+.vt-h{font:600 10.5px var(--mono);color:var(--muted);letter-spacing:.02em;margin-bottom:5px}
+.vt-r{display:grid;grid-template-columns:16px auto 1fr;align-items:center;gap:7px;margin-top:3px}
+.vt-r i{display:block;width:14px;height:0;border-top:2px solid var(--c)}
+.vt-r i.dash{border-top-style:dashed}
+.vt-r b{font:700 12.5px var(--mono);color:var(--text);white-space:nowrap}
+.vt-r span{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vt-s{margin:1px 0 4px 23px;font-size:11px;color:var(--muted)}
+.vt-s em{font-style:normal;color:var(--bad)}
+.vt-txt{max-width:320px;color:var(--text)}
+[data-tip]{cursor:help}
+button[data-tip],.rt-st[data-tip]{cursor:pointer}
+.viz-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px;position:relative;z-index:1}
+.viz-bar .seg button{padding:5px 10px;font-size:12px}
+.viz-bar .btn.on{border-color:var(--cu);color:var(--cu)}
+.viz-leg{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.viz-leg i{display:inline-block;width:16px;height:0;border-top:2px solid var(--text)}
+.viz-leg i.lk-g{border-top:2px dashed var(--muted);margin-left:8px}
+.pr-cmp .plc-fix{margin-left:6px;padding:2px 8px;font-size:11px;height:auto;border-color:var(--cu);color:var(--cu)}
+.rt-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media (max-width:560px){.rt-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.rt-stat{padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.rt-stat small{display:block;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.rt-stat b{display:block;margin-top:2px;font:700 14px var(--mono);color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rt-stat em{font-style:normal;font-size:11px;color:var(--muted)}
+.rt-steps{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:8px;max-height:84px;overflow:auto}
+.rt-st{padding:3px 7px;border-radius:7px;border:1px solid var(--line2);font:600 11px var(--mono);color:var(--text);background:transparent;transition:background .15s,border-color .15s}
+.rt-st:hover,.rt-st:focus{border-color:var(--blue);outline:none}
+.rt-st.done{opacity:.45}
+.rt-st.cur{border-color:var(--cu);background:rgba(212,122,70,.16);color:var(--text)}
+.rt-steps em{font-style:normal;font-size:11px;color:var(--muted);margin-left:2px}
+html[data-theme=light] .vtip{box-shadow:0 10px 24px rgba(20,30,40,.18)}
+html[data-theme=light] .rt-stat{background:#fff}
+html[data-theme=light] .pr-val .pv{color:var(--text)}
 </style>
 </head>
 <body data-mode="idle">
@@ -790,7 +828,7 @@ html[data-theme=light] .plcchip[data-s=on]{color:#1a7f37} html[data-theme=light]
         <div class="seg" id="rtPattern"><button type="button" data-p="ramp_up">Subida lineal</button><button type="button" data-p="up_down">Ida y vuelta</button><button type="button" data-p="five_point">5 puntos 0–100 %</button></div>
         <div class="seg" id="rtLoop"><button type="button" data-l="0">Ciclo único</button><button type="button" data-l="1">Bucle</button></div>
       </div>
-      <div class="rt-preview"><canvas id="rtMini"></canvas><div class="rt-sum" id="rtSummary"></div></div>
+      <div class="rt-preview"><canvas id="rtMini"></canvas><div class="rt-sum" id="rtSummary" data-noi18n></div></div>
       <div class="rt-err" id="rtErr" hidden></div>
       <div class="rt-actions">
         <button class="btn sm primary" id="rtRun" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 5v14l11-7z" stroke-linejoin="round"/></svg><span>Ejecutar rutina</span></button>
@@ -826,6 +864,12 @@ html[data-theme=light] .plcchip[data-s=on]{color:#1a7f37} html[data-theme=light]
         <small class="plc-note">Fábrica Delta: ASCII · 9600 · 7E1 · estación 1 (como el VI de LabVIEW). Si en ISPSoft cambiaste el puerto, usa esos valores.</small>
       </details>
       <div class="plc-rows" id="plcRows" data-noi18n></div>
+      <div class="viz-bar" id="plcVizBar" data-noi18n>
+        <div class="seg" id="plcWin"><button type="button" data-w="30">30 s</button><button type="button" data-w="60">1 min</button><button type="button" data-w="300">5 min</button></div>
+        <button class="btn sm ghost" id="plcPause" type="button">Pausar</button>
+        <button class="btn sm ghost" id="plcCsv" type="button">CSV</button>
+        <span class="viz-leg" id="plcLeg" tabindex="0"><i class="lk-s"></i><span id="plcLegS">PLC</span><i class="lk-g"></i><span id="plcLegG">Generador</span></span>
+      </div>
       <canvas id="plcChart"></canvas>
       <p class="plc-info" id="plcInfo" data-noi18n></p>
       <details class="plc-mapbox"><summary>Mapa de registros (D · M · X · Y)</summary>
@@ -4358,30 +4402,15 @@ function renderRoutineControls() {
 function previewRoutine() {
   const v = validate(routineCmd()), err = $('#rtErr'), sum = $('#rtSummary');
   LAB.rtPlan = v.ok ? v.plan : null;
-  if (!v.ok) { err.hidden = false; err.innerHTML = `<b>${v.code}</b> ${escapeHtml(errMsg(v.code, v.d))}`; sum.innerHTML = ''; drawMini(null); }
+  if (!v.ok) { err.hidden = false; err.innerHTML = `<b>${v.code}</b> ${escapeHtml(errMsg(v.code, v.d))}`; sum.innerHTML = ''; drawMini(); }
   else {
     err.hidden = true;
     const p = LAB.prof, s = v.plan.steps, tot = s.length * v.plan.dwell_ms / 1000;
-    sum.innerHTML = `<b>${s.length}</b> ${L('pasos', 'steps')} · <b>${fmt(tot, 1)} s</b>${v.plan.loop ? ' · ' + L('bucle continuo', 'continuous loop') : ' · ' + L('ciclo único', 'single cycle')}
-      <div class="rt-list">${s.map(r => fmt(rawToEng(p, r), 2)).join(' · ')} ${unitOf(p)}</div>`;
-    drawMini(v.plan);
+    sum.innerHTML = rtSummaryHtml(v.plan); bindRtChips();
+    drawMini();
   }
   $('#rtRun').disabled = !v.ok || !!LAB.run;
   return v;
-}
-function drawMini(plan) {
-  const cv = $('#rtMini'), dpr = Math.min(2, window.devicePixelRatio || 1), w = cv.clientWidth || 300, h = cv.clientHeight || 90;
-  cv.width = w * dpr; cv.height = h * dpr;
-  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
-  const p = LAB.prof, cs = getComputedStyle(document.documentElement);
-  g.strokeStyle = cs.getPropertyValue('--line').trim() || '#262D36'; g.lineWidth = 1;
-  for (let k = 0; k <= 4; k++) { const y = 6 + (h - 12) * k / 4; g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
-  if (!plan) return;
-  const s = plan.steps, n = s.length, Y = r => 6 + (h - 12) * (1 - (r - p.min) / (p.max - p.min));
-  g.strokeStyle = cs.getPropertyValue('--blue').trim() || '#0097E6'; g.lineWidth = 2; g.beginPath();
-  s.forEach((r, k) => { const x0 = w * k / n, x1 = w * (k + 1) / n; if (k) g.lineTo(x0, Y(r)); else g.moveTo(x0, Y(r)); g.lineTo(x1, Y(r)); });
-  g.stroke();
-  if (LAB.run && LAB.run.plan === plan) { const x = w * (LAB.run.i + 0.5) / n; g.fillStyle = cs.getPropertyValue('--cu').trim() || '#D47A46'; g.beginPath(); g.arc(x, Y(s[LAB.run.i]), 4, 0, Math.PI * 2); g.fill(); }
 }
 function startRoutine(plan, engine) {
   if (LAB.state !== 'IDLE') { toast(LAB.state === 'RUNNING' ? errMsg('E_BUSY') : errMsg('E_LATCHED'), 'warn'); return; }
@@ -4424,8 +4453,8 @@ function routineTick() {
 function renderRoutineProgress() {
   const box = $('#rtProg'), r = LAB.run, p = LAB.prof;
   $('#rtPause').disabled = !r; $('#rtRun').disabled = !!r || !LAB.rtPlan;
-  if (!r) { box.hidden = true; if (V3.ok && V3.setLab) V3.setLab({ text: '', n: 0 }); return; }
-  box.hidden = false;
+  if (!r) { box.hidden = true; rtChips(); if (V3.ok && V3.setLab) V3.setLab({ text: '', n: 0 }); return; }
+  box.hidden = false; rtChips();
   const n = r.plan.steps.length, left = r.paused ? r.remain : Math.max(0, r.tNext - now());
   const frac = (r.i + 1 - left / r.plan.dwell_ms) / n;
   box.querySelector('i').style.width = (clamp(frac, 0, 1) * 100).toFixed(1) + '%';
@@ -4449,7 +4478,8 @@ function sampleLive() {
   $('#livePct').textContent = fmt(clamp(pctOf(p, v), -50, 150), 0) + ' %';
 }
 function drawLive() {
-  const cv = $('#liveChart'); if (!cv || !cv.clientWidth) return;
+  const cv = $('#liveChart'); if (!cv || !cv.clientWidth || document.hidden) return;
+  vzHover(cv);
   const dpr = Math.min(2, window.devicePixelRatio || 1), w = cv.clientWidth, h = cv.clientHeight;
   if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
   const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
@@ -4467,7 +4497,7 @@ function drawLive() {
   const div = p.kind === 'V' ? (hi > 6000 ? 2000 : 1000) : 4000;
   for (let v = 0; v <= hi; v += div) { const y = Y(v); g.beginPath(); g.moveTo(pad.l, y); g.lineTo(pad.l + W, y); g.stroke(); g.textAlign = 'right'; g.fillText(fmt(v / 1000, 0) + (p.kind === 'V' ? ' V' : ' mA'), pad.l - 6, y + 3); }
   g.textAlign = 'center';
-  for (let s = 0; s <= 60; s += 15) { const x = pad.l + W * (1 - s / 60); g.fillText(s ? `-${s} s` : L('ahora', 'now'), x, h - 6); }
+  for (let s = 0; s <= 60; s += 15) { const x = pad.l + W * (1 - s / 60); g.fillText(s ? `-${s} s` : L('ahora', 'now'), Math.min(x, pad.l + W - 16), h - 6); }
   const H2 = LAB.hist; if (H2.length < 2) return;
   // señal
   const blue = col('--blue') || '#0097E6';
@@ -4482,6 +4512,7 @@ function drawLive() {
   // marcas de SAFE_STOP
   g.fillStyle = 'rgba(248,81,73,.85)';
   H2.forEach((s, k) => { if (k && s.st === 'SAFE_STOP' && H2[k - 1].st !== 'SAFE_STOP') { const x = X(s.t); g.fillRect(x - 1, pad.t, 2, H); } });
+  liveHover(cv, g, { pad, W, H, X, Y, H2, p, ink: Object.assign(vzInk(), { blue }) });
 }
 
 /* ---------- render del comandante ---------- */
@@ -4562,7 +4593,7 @@ function buildLab() {
   fillRoutineDefaults(); renderRoutineControls(); previewRoutine(); renderAudit(); renderLab();
   setInterval(() => { sampleLive(); }, 200);
   setInterval(routineTick, 100);
-  (function anim() { drawLive(); setTimeout(() => requestAnimationFrame(anim), 90); })();
+  (function anim() { drawLive(); drawMini(); setTimeout(() => requestAnimationFrame(anim), 90); })();
   window.addEventListener('resize', () => previewRoutine());
 }
 
@@ -4884,7 +4915,7 @@ async function plcPoll(strict) {
       const v = await plcXfer(g.fc, g.a0, qty);
       g.items.forEach(it => { const raw = v[it.a - g.a0]; if (raw === undefined) return; const eng = plcEng(it.e, raw); PLC.vals[it.e.key] = { raw, eng, t: Date.now() }; snap[it.e.key] = eng; });
     }
-    PLC.hist.push({ t: performance.now(), v: snap }); const cut = performance.now() - 60000; while (PLC.hist.length && PLC.hist[0].t < cut) PLC.hist.shift();
+    PLC.hist.push({ t: performance.now(), v: snap, g: plcGenSnap() }); const cut = performance.now() - 300000; while (PLC.hist.length && PLC.hist[0].t < cut) PLC.hist.shift();
     const wasErr = PLC.st === 'error';
     PLC.lastOk = Date.now(); PLC.ok++; PLC.fail = 0; PLC.err = '';
     if (wasErr) { PLC.st = 'on'; renderPlcRows(); }
@@ -5075,7 +5106,6 @@ function localDiagnose() {
 }
 
 /* ---------- interfaz ---------- */
-const PLC_COLORS = ['#0097E6', '#E3B341', '#D47A46', '#3FB950', '#bc8cff', '#ff7b72'];
 function renderPlcStatus() {
   const chip = $('#plcChip'); if (!chip) return;
   chip.dataset.s = PLC.st;
@@ -5106,19 +5136,22 @@ function renderPlc() {
     esp32: L('Celular o laptop: la ESP32 hace de maestro Modbus por RS-485 (módulo MAX485 al COM2 del PLC) con firmware/modbus_gw.py.', 'Phone or laptop: the ESP32 acts as Modbus master over RS-485 (MAX485 module to PLC COM2) with firmware/modbus_gw.py.'),
     sim: L('DVP-20SX2 virtual con el programa de ISPSoft: mide las salidas del generador y las escala en D7003–D7005. Ideal para la demo.', 'Virtual DVP-20SX2 running the ISPSoft program: measures the generator outputs and scales them into D7003–D7005. Ideal for the demo.') }[PLC.cfg.transport];
   $('#plcTxHint').textContent = txHint;
-  renderPlcStatus(); renderPlcRows(); renderPlcVals(); renderPlcMap();
+  renderPlcStatus(); renderPlcRows(); renderPlcVals(); renderPlcMap(); renderPlcViz();
 }
 function renderPlcRows() {
   const box = $('#plcRows');
   box.innerHTML = PLC.map.map((e, k) => {
-    const addr = plcAddr(e.area, e.index), col = PLC_COLORS[k % PLC_COLORS.length];
+    const addr = plcAddr(e.area, e.index), col = seriesColor(k);
+    const how = e.area === 'D' ? (e.index < 4096 ? `4096 + ${e.index}` : `36864 + (${e.index} − 4096)`) : e.area === 'M' ? (e.index < 1536 ? `2048 + ${e.index}` : `45056 + (${e.index} − 1536)`) : `${e.area === 'X' ? 1024 : 1280} + ${e.index}₈`;
+    const fc = e.area === 'D' ? (e.write ? 'FC03 / FC06' : 'FC03') : e.area === 'X' ? 'FC02' : e.write ? 'FC01 / FC05' : 'FC01';
+    const tipA = L(`Dirección Modbus ${addr} = ${how} · ${fc}${e.write ? ' · se puede escribir (con validación)' : ' · solo lectura'}`, `Modbus address ${addr} = ${how} · ${fc}${e.write ? ' · writable (validated)' : ' · read only'}`);
     const ctl = !e.write ? '' : isCoil(e)
       ? `<label class="switch plc-sw" style="--c:${col}"><input type="checkbox" data-k="${e.key}"><span class="track"><span class="knob"></span></span></label>`
       : `<div class="plc-w"><input type="text" inputmode="decimal" data-k="${e.key}" placeholder="${e.wmin ?? e.emin}–${e.wmax ?? e.emax}"><button class="btn sm" type="button" data-k="${e.key}">${L('Escribir', 'Write')}</button></div>`;
     return `<div class="plc-row" data-k="${e.key}" style="--c:${col}">
-      <div class="pr-name"><i></i><b>${escapeHtml(e.name)}</b><small>${plcName(e)} · ${addr} · 0x${addr.toString(16).toUpperCase()}${e.write ? ' · ' + L('escritura', 'write') : ''}</small></div>
-      <div class="pr-val"><b class="pv">—</b><span class="pu">${isCoil(e) ? '' : escapeHtml(e.unit)}</span><small class="pr">raw —</small></div>
-      <div class="pr-cmp"></div>${ctl}</div>`;
+      <div class="pr-name"><i></i><b>${escapeHtml(e.name)}</b><small tabindex="0" data-tip="${escAttr(tipA)}">${plcName(e)} · ${addr} · 0x${addr.toString(16).toUpperCase()}${e.write ? ' · ' + L('escritura', 'write') : ''}</small></div>
+      <div class="pr-val" tabindex="0"><b class="pv">—</b><span class="pu">${isCoil(e) ? '' : escapeHtml(e.unit)}</span><small class="pr">raw —</small></div>
+      <div class="pr-cmp"><span class="cmp-t"></span><span class="cmp-fix"></span></div>${ctl}</div>`;
   }).join('');
   $$('#plcRows .plc-w button').forEach(b => b.addEventListener('click', () => {
     const inp = b.parentElement.querySelector('input'), e = PLC.map.find(x => x.key === b.dataset.k), val = parseNum(inp.value);
@@ -5132,7 +5165,17 @@ function renderPlcRows() {
     if (!v.ok) { c.checked = !c.checked; toast(`${v.code}: ${errMsg(v.code, v.d)}`, 'bad', 4200); return; }
     plcWrite(v.plan, 'ui');
   }));
+  $$('#plcRows .pr-cmp').forEach(cm => cm.addEventListener('click', ev => {   // sugerencia de escala (×10ⁿ)
+    const b = ev.target.closest('.plc-fix'); if (!b) return;
+    const e = PLC.map.find(x => x.key === b.dataset.k), f = +b.dataset.f; if (!e || !f) return;
+    e.rmin *= f; e.rmax *= f; savePlcMap();
+    audit('state', `Escala de ${plcName(e)}: RAW ${e.rmin}–${e.rmax} → ${e.emin}–${e.emax} ${e.unit}`, `Scale of ${plcName(e)}: RAW ${e.rmin}–${e.rmax} → ${e.emin}–${e.emax} ${e.unit}`, { src: 'ui' });
+    toast(L(`${plcName(e)}: RAW ${e.rmin}–${e.rmax} = ${e.emin}–${e.emax} ${e.unit}`, `${plcName(e)}: RAW ${e.rmin}–${e.rmax} = ${e.emin}–${e.emax} ${e.unit}`), 'ok');
+    PLC.vals[e.key] && (PLC.vals[e.key].eng = plcEng(e, PLC.vals[e.key].raw));
+    PLC.hist = []; renderPlc();
+  }));
 }
+const setHtml = (el, html) => { if (el._h !== html) { el.innerHTML = html; el._h = html; } };
 function renderPlcVals() {
   PLC.map.forEach(e => {
     const row = $(`#plcRows .plc-row[data-k="${e.key}"]`); if (!row) return;
@@ -5141,38 +5184,29 @@ function renderPlcVals() {
     row.querySelector('.pr').textContent = 'raw ' + (v ? v.raw : '—');
     row.classList.toggle('stale', !plcOn());
     const sw = row.querySelector('.plc-sw input'); if (sw && v && document.activeElement !== sw) sw.checked = !!v.raw;
-    const cmp = row.querySelector('.pr-cmp'), p = e.link && PROFILES[e.link];
+    const cmp = row.querySelector('.pr-cmp'), p = e.link && PROFILES[e.link], val = row.querySelector('.pr-val');
+    if (v && !isCoil(e)) val.dataset.tip = L(`raw ${v.raw} → ${e.emin} + (${v.raw} − ${e.rmin}) × (${e.emax} − ${e.emin}) / (${e.rmax} − ${e.rmin}) = ${fmt(v.eng, 3)} ${e.unit} · resolución ${fmt(plcRes(e), 4)} ${e.unit} por cuenta`, `raw ${v.raw} → ${e.emin} + (${v.raw} − ${e.rmin}) × (${e.emax} − ${e.emin}) / (${e.rmax} − ${e.rmin}) = ${fmt(v.eng, 3)} ${e.unit} · resolution ${fmt(plcRes(e), 4)} ${e.unit} per count`);
+    else if (v) val.dataset.tip = L(`Bobina ${plcName(e)}: ${v.raw ? 'activada (1)' : 'desactivada (0)'}`, `Coil ${plcName(e)}: ${v.raw ? 'on (1)' : 'off (0)'}`);
+    // valor muy fuera de la escala del mapa: sugiere multiplicar RAW MIN/MAX por 10ⁿ (un clic, el usuario decide)
+    let fix = '';
+    if (v && !isCoil(e)) {
+      const ref = Math.max(Math.abs(e.rmin), Math.abs(e.rmax)) || 1, ratio = Math.abs(v.raw) / ref;
+      if (ratio >= 5) {
+        const f = 10 ** Math.ceil(Math.log10(ratio) - 0.02);        // potencia de 10 que deja el valor dentro de la escala
+        fix = `<button class="btn xs plc-fix" type="button" data-k="${e.key}" data-f="${f}" data-tip="${escAttr(L(`El PLC manda valores unas ${f} veces mayores que la escala del mapa (RAW ${e.rmin}–${e.rmax}). Un clic cambia RAW a ${e.rmin * f}–${e.rmax * f} = ${e.emin}–${e.emax} ${e.unit}. Se puede revertir en el Mapa de registros.`, `The PLC sends values about ${f} times larger than the map scale (RAW ${e.rmin}–${e.rmax}). One click changes RAW to ${e.rmin * f}–${e.rmax * f} = ${e.emin}–${e.emax} ${e.unit}. It can be undone in the Register map.`))}">${L('Escala', 'Scale')} ×${f}</button>`;
+      }
+    }
     if (p && v) {
       const sent = p.kind === 'V' ? S.ch[p.ch].out : modMA(S.ch[p.ch].out), span = (p.max - p.min) / 1000, err = (v.eng - sent) / span * 100;
       const tol = plcRes(e) / 2 / span * 100 + 1;                // ±½ cuenta del registro + 1 %
-      cmp.innerHTML = `${L('generador', 'generator')} <b>${fmt(sent, 2)} ${p.kind === 'V' ? 'V' : 'mA'}</b> · <b class="${Math.abs(err) < tol ? 'e-ok' : Math.abs(err) < tol + 1.5 ? 'e-mid' : 'e-bad'}">${err >= 0 ? '+' : ''}${fmt(err, 1)} % FS</b>`;
-    } else cmp.textContent = '';
+      cmp.querySelector('.cmp-t').dataset.tip = L(`Diferencia entre lo que lee el PLC y lo que manda el generador (${p.label}), en % de la escala de la salida. Verde: dentro de ±½ cuenta del registro + 1 %.`, `Difference between what the PLC reads and what the generator sends (${p.label}), in % of the output scale. Green: within ±½ register count + 1 %.`);
+      setHtml(cmp.querySelector('.cmp-t'), `${L('generador', 'generator')} <b>${fmt(sent, 2)} ${p.kind === 'V' ? 'V' : 'mA'}</b> · <b class="${Math.abs(err) < tol ? 'e-ok' : Math.abs(err) < tol + 1.5 ? 'e-mid' : 'e-bad'}">${Math.abs(err) >= 1000 ? (err > 0 ? '>' : '<') + ' ' + (err > 0 ? '+' : '−') + '999' : (err >= 0 ? '+' : '') + fmt(err, 1)} % FS</b>`);
+    } else { delete cmp.querySelector('.cmp-t').dataset.tip; setHtml(cmp.querySelector('.cmp-t'), ''); }
+    setHtml(cmp.querySelector('.cmp-fix'), fix);
   });
   renderPlcStatus();
 }
 const PLC_VIS = { on: true };
-function drawPlc() {
-  const cv = $('#plcChart'); if (!cv || !PLC_VIS.on || document.hidden || !cv.clientWidth) return;
-  if (!PLC.hist.length && cv.dataset.drawn) return;              // sin datos: la cuadrícula ya está dibujada
-  cv.dataset.drawn = 1;
-  const dpr = Math.min(2, window.devicePixelRatio || 1), w = cv.clientWidth, h = cv.clientHeight;
-  if (cv.width !== Math.round(w * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
-  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
-  const cs = getComputedStyle(document.documentElement), col = n => cs.getPropertyValue(n).trim();
-  const pad = { l: 8, r: 8, t: 8, b: 18 }, W = w - pad.l - pad.r, H = h - pad.t - pad.b, tNow = performance.now();
-  g.strokeStyle = col('--line') || '#262D36'; g.lineWidth = 1;
-  for (let k = 0; k <= 4; k++) { const y = pad.t + H * k / 4; g.beginPath(); g.moveTo(pad.l, y); g.lineTo(pad.l + W, y); g.stroke(); }
-  g.fillStyle = col('--muted') || '#8B949E'; g.font = '600 10px ' + (col('--mono') || 'monospace'); g.textAlign = 'center';
-  for (let s = 0; s <= 60; s += 15) g.fillText(s ? `-${s} s` : L('ahora', 'now'), pad.l + W * (1 - s / 60), h - 4);
-  const H2 = PLC.hist; if (H2.length < 2) return;
-  PLC.map.forEach((e, k) => {
-    if (isCoil(e)) return;
-    const lo = Math.min(e.emin, e.emax), hi = Math.max(e.emin, e.emax), span = hi - lo || 1;
-    g.strokeStyle = PLC_COLORS[k % PLC_COLORS.length]; g.lineWidth = 2; g.beginPath(); let st = false;
-    H2.forEach(s => { const v = s.v[e.key]; if (v === undefined) return; const x = pad.l + W * (1 - (tNow - s.t) / 60000), y = pad.t + H * (1 - (v - lo) / span); if (st) g.lineTo(x, y); else { g.moveTo(x, y); st = true; } });
-    g.stroke();
-  });
-}
 function renderPlcMap() {
   const box = $('#plcMap'); if (!box) return;
   const A = ['D', 'M', 'X', 'Y'];
@@ -5232,9 +5266,315 @@ function buildPlc() {
   renderPlc();
   if ('IntersectionObserver' in window) new IntersectionObserver(en => { PLC_VIS.on = en[0].isIntersecting; }).observe($('#plcCard'));
   if ('IntersectionObserver' in window && $('#stage')) new IntersectionObserver(en => { V3.vis = en[0].isIntersecting; }).observe($('#stage'));
-  (function anim() { drawPlc(); setTimeout(() => requestAnimationFrame(anim), plcLive() ? 150 : 1000); })();
+  buildViz();
+  (function anim() { drawPlc(); setTimeout(() => requestAnimationFrame(anim), plcLive() || $('#plcChart')._hx != null ? 120 : 1000); })();
   setInterval(() => { if (plcLive()) renderPlcStatus(); }, 1000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden && plcLive() && !PLC.busy) plcSchedule(); });
+}
+
+/* =====================================================================
+   Gráficas interactivas
+   · tooltip único para gráficas (cruz que sigue al cursor) y para textos con data-tip
+   · PLC: un carril por señal con su propio eje y unidad (nunca dos escalas en un eje),
+     referencia del generador punteada, franjas ON/OFF para las bobinas, ventanas de tiempo,
+     pausa y exportación CSV
+   · Señal en vivo y rutina: cruz con valores
+   Paleta categórica validada (daltonismo, contraste) para el tema claro y el oscuro.
+   ===================================================================== */
+const VZ_PAL = {
+  dark: ['#338ced', '#e76624', '#00a888', '#d28e05', '#e24d8b', '#9887ef', '#0aac23', '#eb6263'],
+  light: ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac', '#6a4ce2', '#008a17', '#ec4647'],
+};
+const vzLight = () => document.documentElement.dataset.theme === 'light';
+const seriesColor = k => (vzLight() ? VZ_PAL.light : VZ_PAL.dark)[k % 8];
+const escAttr = s => escapeHtml(s).replace(/"/g, '&quot;');
+function vzInk() {
+  const cs = getComputedStyle(document.documentElement), v = (n, d) => cs.getPropertyValue(n).trim() || d;
+  return {
+    text: v('--text', '#E6EDF3'), muted: v('--muted', '#8B949E'), line: v('--line', '#262D36'), panel: v('--panel', '#161B22'),
+    bad: v('--bad', '#F85149'), cu: v('--cu', '#D47A46'), blue: v('--blue', '#0097E6'), ok: v('--ok', '#3FB950'),
+    mono: v('--mono', 'monospace'), ui: v('--ui', 'system-ui, sans-serif'),
+  };
+}
+function vzCanvas(cv, hCss) {
+  if (hCss && cv.style.height !== hCss + 'px') cv.style.height = hCss + 'px';
+  const dpr = Math.min(2, window.devicePixelRatio || 1), w = cv.clientWidth, h = cv.clientHeight;
+  if (!w || !h) return null;
+  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+  return { g, w, h };
+}
+const vzDec = span => (span >= 100 ? 0 : span >= 10 ? 1 : 2);
+const vzNice = (range, maxTicks) => [0.1, 0.2, 0.25, 0.5, 1, 2, 2.5, 5, 10, 15, 20, 30, 60, 120, 300, 600, 1200, 3600].find(c => range / c <= maxTicks) || 3600;
+const vzAgo = s => (s < 0.05 ? L('ahora', 'now') : s >= 60 ? L(`hace ${fmt(s / 60, 1)} min`, `${fmt(s / 60, 1)} min ago`) : L(`hace ${fmt(s, 1)} s`, `${fmt(s, 1)} s ago`));
+function vzDot(g, x, y, col, ring, r) { g.fillStyle = ring; g.beginPath(); g.arc(x, y, (r || 4) + 2, 0, Math.PI * 2); g.fill(); g.fillStyle = col; g.beginPath(); g.arc(x, y, r || 4, 0, Math.PI * 2); g.fill(); }
+function vzTri(g, x, y, up, col) { g.fillStyle = col; g.beginPath(); g.moveTo(x, y + (up ? 0 : 0)); g.lineTo(x - 4, y + (up ? 6 : -6)); g.lineTo(x + 4, y + (up ? 6 : -6)); g.closePath(); g.fill(); }
+
+/* ---------- tooltip único ---------- */
+function vtipEl() {
+  let t = document.getElementById('vtip');
+  if (!t) { t = document.createElement('div'); t.id = 'vtip'; t.className = 'vtip'; t.setAttribute('role', 'tooltip'); t.hidden = true; document.body.appendChild(t); }
+  return t;
+}
+function tipShow(cx, cy, html) {
+  const t = vtipEl();
+  if (t._html !== html) { t.innerHTML = html; t._html = html; }
+  t.hidden = false;
+  const r = t.getBoundingClientRect(), W = window.innerWidth, H = window.innerHeight;
+  let x = cx + 16, y = cy + 16;
+  if (x + r.width > W - 8) x = cx - r.width - 16;
+  if (y + r.height > H - 8) y = cy - r.height - 14;
+  t.style.left = Math.max(8, x) + 'px'; t.style.top = Math.max(8, y) + 'px';
+}
+function tipHide() { const t = document.getElementById('vtip'); if (t) t.hidden = true; }
+// textos con data-tip: cursor, toque o foco del teclado
+let vzTipEl = null;
+function tipFor(el) { vzTipEl = el; const r = el.getBoundingClientRect(); tipShow(r.left - 16, r.bottom - 10, `<div class="vt-txt">${escapeHtml(el.dataset.tip)}</div>`); }
+document.addEventListener('pointerover', e => {
+  const el = e.target && e.target.closest ? e.target.closest('[data-tip]') : null;
+  if (el) { if (el !== vzTipEl) tipFor(el); }
+  else if (vzTipEl) { vzTipEl = null; tipHide(); }
+});
+document.addEventListener('focusin', e => { const el = e.target && e.target.closest ? e.target.closest('[data-tip]') : null; if (el) tipFor(el); });
+document.addEventListener('focusout', () => { if (vzTipEl) { vzTipEl = null; tipHide(); } });
+window.addEventListener('scroll', () => { if (vzTipEl) { vzTipEl = null; tipHide(); } }, { passive: true, capture: true });
+
+// cruz sobre un canvas: guarda la posición del cursor; la gráfica la dibuja en cada cuadro
+function vzHover(cv) {
+  if (cv._vz) return; cv._vz = true;
+  cv.style.touchAction = 'pan-y';
+  const set = ev => { const r = cv.getBoundingClientRect(); cv._hx = ev.clientX - r.left; cv._hy = ev.clientY - r.top; cv._cx = ev.clientX; cv._cy = ev.clientY; };
+  cv.addEventListener('pointermove', set);
+  cv.addEventListener('pointerdown', set);
+  cv.addEventListener('pointerleave', () => { cv._hx = null; tipHide(); });
+}
+const vzRow = (col, val, name, sub, dashed) => `<div class="vt-r"><i class="${dashed ? 'dash' : ''}" style="--c:${col}"></i><b>${val}</b><span>${escapeHtml(name)}</span></div>${sub ? `<div class="vt-s">${sub}</div>` : ''}`;
+
+/* =====================================================================
+   PLC · carriles
+   ===================================================================== */
+const PLC_VIEW = Object.assign({ win: 60 }, store.get('plc_view', {}), { paused: false, tFreeze: 0 });
+function plcGenSnap() {
+  const g = {};
+  PLC.map.forEach(e => { const p = e.link && PROFILES[e.link]; if (p && !isCoil(e)) g[e.key] = p.kind === 'V' ? S.ch[p.ch].out : modMA(S.ch[p.ch].out); });
+  return g;
+}
+const fmtErr = err => (Math.abs(err) >= 1000 ? (err > 0 ? '> +999' : '< −999') : (err >= 0 ? '+' : '') + fmt(err, 1));
+function plcErrPct(e, eng, sent) { const p = e.link && PROFILES[e.link]; if (!p || sent == null) return null; return (eng - sent) / ((p.max - p.min) / 1000) * 100; }
+function drawPlc() {
+  const cv = $('#plcChart'); if (!cv || !PLC_VIS.on || document.hidden) return;
+  vzHover(cv);
+  const A = [], C = [];
+  PLC.map.forEach((e, k) => (isCoil(e) ? C : A).push({ e, k }));
+  const LH = 86, CH = 32, AX = 22;
+  const c = vzCanvas(cv, Math.max(110, 6 + A.length * LH + C.length * CH + AX)); if (!c) return;
+  const { g, w, h } = c, ink = vzInk(), ring = ink.panel;
+  const pad = { l: 56, r: 14 }, W = Math.max(40, w - pad.l - pad.r);
+  const win = PLC_VIEW.win * 1000, tNow = PLC_VIEW.paused ? PLC_VIEW.tFreeze : performance.now();
+  const X = t => pad.l + W * (1 - (tNow - t) / win);
+  const H2 = PLC.hist.filter(s => s.t >= tNow - win - 1500 && s.t <= tNow + 1);
+  // muestra bajo el cursor
+  let hi = -1;
+  if (cv._hx != null && cv._hx >= pad.l - 8 && cv._hx <= pad.l + W + 8 && H2.length) {
+    const th = tNow - (1 - (cv._hx - pad.l) / W) * win; let best = Infinity;
+    H2.forEach((s, i) => { const d = Math.abs(s.t - th); if (d < best) { best = d; hi = i; } });
+  }
+  const rows = [];
+  let y = 6;
+  A.forEach(({ e, k }) => {
+    const col = seriesColor(k), lo0 = Math.min(e.emin, e.emax), hi0 = Math.max(e.emin, e.emax), span = (hi0 - lo0) || 1, dec = vzDec(span);
+    const lo = lo0 - span * 0.06, hiV = hi0 + span * 0.06;
+    const top = y + 22, bot = y + LH - 10, Y = v => bot - (bot - top) * (clamp(v, lo, hiV) - lo) / (hiV - lo);
+    const cur = PLC.vals[e.key], over = v => v > hi0 + span * 0.002, under = v => v < lo0 - span * 0.002;
+    const outNow = cur && (over(cur.eng) || under(cur.eng));
+    // encabezado: nombre · registro · unidad  |  valor actual
+    g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+    g.font = `600 12.5px ${ink.ui}`; g.fillStyle = ink.text; g.fillText(e.name, pad.l, y + 12);
+    const nw = g.measureText(e.name).width;
+    g.font = `500 10.5px ${ink.mono}`; g.fillStyle = ink.muted; g.fillText(`${plcName(e)} · ${e.unit}`, pad.l + nw + 8, y + 12);
+    g.fillStyle = col; g.fillRect(pad.l - 12, y + 4, 4, 10);
+    g.textAlign = 'right'; g.font = `700 12.5px ${ink.mono}`; g.fillStyle = outNow ? ink.bad : ink.text;
+    const vtxt = cur ? `${fmt(cur.eng, dec)} ${e.unit}` : '—'; g.fillText(vtxt, pad.l + W, y + 12);
+    if (outNow) { const vw = g.measureText(vtxt).width; g.font = `600 10.5px ${ink.ui}`; g.fillText(L('fuera de escala', 'out of scale') + (over(cur.eng) ? ' ▲' : ' ▼'), pad.l + W - vw - 10, y + 12); }
+    // rejilla y eje
+    g.strokeStyle = ink.line; g.lineWidth = 1; g.font = `500 10px ${ink.mono}`; g.fillStyle = ink.muted; g.textAlign = 'right';
+    [lo0, (lo0 + hi0) / 2, hi0].forEach(v => { const yy = Math.round(Y(v)) + 0.5; g.beginPath(); g.moveTo(pad.l, yy); g.lineTo(pad.l + W, yy); g.stroke(); g.fillText(fmt(v, dec), pad.l - 8, yy + 3.5); });
+    if (!H2.length) { g.textAlign = 'center'; g.fillStyle = ink.muted; g.font = `500 11px ${ink.ui}`; g.fillText(L('sin lecturas en esta ventana', 'no readings in this window'), pad.l + W / 2, (top + bot) / 2 + 4); y += LH; return; }
+    g.save(); g.beginPath(); g.rect(pad.l, top - 6, W, bot - top + 12); g.clip();
+    // referencia del generador (misma unidad, mismo eje)
+    g.strokeStyle = ink.muted; g.lineWidth = 1.5; g.setLineDash([5, 4]); g.beginPath(); let st = false, prev = null;
+    H2.forEach(s => { const v = s.g && s.g[e.key]; if (v == null) { st = false; return; } const xx = X(s.t); if (!st) { g.moveTo(xx, Y(v)); st = true; } else { g.lineTo(xx, Y(prev)); g.lineTo(xx, Y(v)); } prev = v; });
+    g.stroke(); g.setLineDash([]);
+    // señal del PLC
+    g.strokeStyle = col; g.lineWidth = 2; g.lineJoin = 'round'; g.beginPath(); st = false;
+    H2.forEach(s => { const v = s.v[e.key]; if (v === undefined) { st = false; return; } const xx = X(s.t), yy = Y(v); if (st) g.lineTo(xx, yy); else { g.moveTo(xx, yy); st = true; } });
+    g.stroke();
+    // marcas fuera de escala en el borde
+    let lastTri = -1e9;                                          // como máximo una marca cada 14 px
+    H2.forEach(s => { const v = s.v[e.key]; if (v === undefined || !(over(v) || under(v))) return; const xx = X(s.t); if (xx - lastTri < 14) return; lastTri = xx; if (over(v)) vzTri(g, xx, top - 4, true, ink.bad); else vzTri(g, xx, bot + 4, false, ink.bad); });
+    const last = H2[H2.length - 1]; if (last && last.v[e.key] !== undefined) vzDot(g, X(last.t), Y(last.v[e.key]), col, ring, 3);
+    g.restore();
+    if (hi >= 0 && H2[hi].v[e.key] !== undefined) vzDot(g, X(H2[hi].t), Y(H2[hi].v[e.key]), col, ring, 4);
+    if (hi >= 0) {
+      const s = H2[hi], v = s.v[e.key], sent = s.g ? s.g[e.key] : null, err = v === undefined ? null : plcErrPct(e, v, sent);
+      const bad = v !== undefined && (over(v) || under(v));
+      let sub = sent != null ? `${L('generador', 'generator')} ${fmt(sent, 2)} ${escapeHtml(e.unit)}${err != null ? ` · ${fmtErr(err)} % FS` : ''}` : '';
+      if (bad) sub = `<em>${L('fuera de escala', 'out of scale')} (${fmt(lo0, dec)}–${fmt(hi0, dec)} ${escapeHtml(e.unit)})</em>${sub ? ' · ' + sub : ''}`;
+      rows.push(vzRow(col, v === undefined ? '—' : `${fmt(v, dec)} ${escapeHtml(e.unit)}`, `${e.name} · ${plcName(e)}`, sub));
+    }
+    y += LH;
+  });
+  C.forEach(({ e, k }) => {
+    const col = seriesColor(k), cur = PLC.vals[e.key];
+    g.textAlign = 'left'; g.font = `600 12px ${ink.ui}`; g.fillStyle = ink.text; g.fillText(e.name, pad.l, y + 11);
+    const nw = g.measureText(e.name).width;
+    g.font = `500 10.5px ${ink.mono}`; g.fillStyle = ink.muted; g.fillText(plcName(e), pad.l + nw + 8, y + 11);
+    g.fillStyle = col; g.fillRect(pad.l - 12, y + 3, 4, 10);
+    g.textAlign = 'right'; g.font = `700 12px ${ink.mono}`; g.fillStyle = cur && cur.raw ? col : ink.muted; g.fillText(cur ? (cur.raw ? 'ON' : 'OFF') : '—', pad.l + W, y + 11);
+    const sy = y + 17;
+    g.fillStyle = ink.line; g.fillRect(pad.l, sy + 5, W, 1);
+    H2.forEach((s, i) => {
+      if (!s.v[e.key]) return;
+      const x0 = Math.max(pad.l, X(s.t)), x1 = Math.min(pad.l + W, X(i + 1 < H2.length ? H2[i + 1].t : tNow));
+      if (x1 > x0) { g.fillStyle = col; g.fillRect(x0, sy, x1 - x0, 10); }
+    });
+    if (hi >= 0) { const v = H2[hi].v[e.key]; rows.push(vzRow(col, v === undefined ? '—' : v ? 'ON' : 'OFF', `${e.name} · ${plcName(e)}`)); }
+    y += CH;
+  });
+  // eje de tiempo
+  const sec = PLC_VIEW.win, stp = sec <= 30 ? 5 : sec <= 60 ? 15 : 60;
+  g.textAlign = 'center'; g.font = `500 10px ${ink.mono}`; g.fillStyle = ink.muted;
+  for (let s = 0; s <= sec; s += stp) {
+    const x = pad.l + W * (1 - s / sec);
+    g.fillText(s === 0 ? (PLC_VIEW.paused ? L('pausa', 'paused') : L('ahora', 'now')) : sec >= 120 ? `-${s / 60} min` : `-${s} s`, Math.min(Math.max(x, pad.l + 14), pad.l + W - 14), h - 6);
+  }
+  // cruz + tooltip con todas las señales
+  if (hi >= 0) {
+    const s = H2[hi], x = Math.round(X(s.t)) + 0.5;
+    g.strokeStyle = ink.muted; g.lineWidth = 1; g.beginPath(); g.moveTo(x, 4); g.lineTo(x, h - AX); g.stroke();
+    tipShow(cv._cx, cv._cy, `<div class="vt-h">${vzAgo((tNow - s.t) / 1000)}${PLC_VIEW.paused ? ' · ' + L('en pausa', 'paused') : ''}</div>${rows.join('')}`);
+  }
+}
+function plcCsv() {
+  if (!PLC.hist.length) { toast(L('Aún no hay lecturas para exportar', 'No readings to export yet'), 'warn'); return; }
+  const keys = PLC.map.map(e => e.key), t0 = PLC.hist[0].t, wall = Date.now() - performance.now();
+  const head = ['fecha_hora', 't_s', ...PLC.map.map(e => `${plcName(e)} ${e.name}${isCoil(e) ? '' : ' (' + e.unit + ')'}`), ...PLC.map.filter(e => e.link && !isCoil(e)).map(e => `generador ${plcName(e)} (${e.unit})`)];
+  const q = v => `"${String(v).replace(/"/g, '""')}"`;
+  const lines = [head.map(q).join(',')].concat(PLC.hist.map(s => [new Date(wall + s.t).toISOString(), fmt((s.t - t0) / 1000, 2), ...keys.map(k => (s.v[k] === undefined ? '' : s.v[k])), ...PLC.map.filter(e => e.link && !isCoil(e)).map(e => (s.g && s.g[e.key] != null ? fmt(s.g[e.key], 3) : ''))].join(',')));
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv' }));
+  a.download = 'lecturas_plc.csv'; document.body.appendChild(a); a.click(); a.remove();
+}
+function renderPlcViz() {
+  const bar = $('#plcVizBar'); if (!bar) return;
+  $$('#plcWin button').forEach(b => b.classList.toggle('on', +b.dataset.w === PLC_VIEW.win));
+  $('#plcPause').textContent = PLC_VIEW.paused ? L('Reanudar', 'Resume') : L('Pausar', 'Pause');
+  $('#plcPause').classList.toggle('on', PLC_VIEW.paused);
+  $('#plcPause').dataset.tip = L('Congela la gráfica para revisarla con el cursor; las lecturas siguen guardándose.', 'Freezes the chart to inspect it with the cursor; readings keep being stored.');
+  $('#plcCsv').dataset.tip = L('Descarga las lecturas de los últimos 5 min (PLC y generador) en CSV.', 'Downloads the last 5 min of readings (PLC and generator) as CSV.');
+  $('#plcLegS').textContent = L('PLC', 'PLC'); $('#plcLegG').textContent = L('Generador', 'Generator');
+  $('#plcLeg').dataset.tip = L('Línea continua: lo que lee el PLC. Punteada: lo que manda el generador a esa entrada. ▲▼ en rojo: lectura fuera de la escala del mapa.', 'Solid line: what the PLC reads. Dashed: what the generator sends to that input. Red ▲▼: reading outside the map scale.');
+}
+function buildViz() {
+  $$('#plcWin button').forEach(b => b.addEventListener('click', () => { PLC_VIEW.win = +b.dataset.w; store.set('plc_view', { win: PLC_VIEW.win }); renderPlcViz(); }));
+  $('#plcPause').addEventListener('click', () => { PLC_VIEW.paused = !PLC_VIEW.paused; PLC_VIEW.tFreeze = performance.now(); renderPlcViz(); });
+  $('#plcCsv').addEventListener('click', plcCsv);
+  renderPlcViz();
+  // los colores de las series siguen al tema
+  new MutationObserver(() => { renderPlcRows(); renderPlcVals(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+}
+
+/* =====================================================================
+   Rutina · vista previa interactiva
+   ===================================================================== */
+function drawMini() {
+  const cv = $('#rtMini'); if (!cv) return;
+  vzHover(cv);
+  const c = vzCanvas(cv); if (!c) return;
+  const { g, w, h } = c, ink = vzInk(), ring = ink.panel;
+  const run = LAB.run, plan = run ? run.plan : LAB.rtPlan, p = LAB.prof;
+  const pad = { l: 50, r: 12, t: 12, b: 24 }, W = w - pad.l - pad.r, H = h - pad.t - pad.b;
+  const span = p.max - p.min, lo = p.min - span * 0.08, hiV = p.max + span * 0.08, Y = r => pad.t + H * (1 - (r - lo) / (hiV - lo));
+  const u = unitOf(p);
+  // banda de la salida y eje Y
+  g.fillStyle = vzLight() ? 'rgba(37,125,224,.06)' : 'rgba(51,140,237,.07)'; g.fillRect(pad.l, Y(p.max), W, Y(p.min) - Y(p.max));
+  const stepY = vzNice(span / 1000, 4) * 1000;
+  g.strokeStyle = ink.line; g.lineWidth = 1; g.font = `500 10px ${ink.mono}`; g.fillStyle = ink.muted; g.textAlign = 'right';
+  for (let v = Math.ceil(p.min / stepY) * stepY; v <= p.max + 1; v += stepY) { const yy = Math.round(Y(v)) + 0.5; g.beginPath(); g.moveTo(pad.l, yy); g.lineTo(pad.l + W, yy); g.stroke(); g.fillText(`${fmt(v / 1000, (stepY / 1000) % 1 ? (((stepY / 100) % 1) ? 2 : 1) : 0)} ${u}`, pad.l - 7, yy + 3.5); }
+  if (!plan) { g.textAlign = 'center'; g.font = `500 11px ${ink.ui}`; g.fillText(L('Corrige los datos de la rutina para ver la vista previa', 'Fix the routine values to see the preview'), pad.l + W / 2, pad.t + H / 2); return; }
+  const s = plan.steps, n = s.length, dw = plan.dwell_ms / 1000, tot = n * dw, X = t => pad.l + W * t / tot;
+  // eje X en segundos
+  const stX = vzNice(tot, 6); g.textAlign = 'center';
+  for (let t = 0; t <= tot + 1e-6; t += stX) g.fillText(t >= 120 ? `${fmt(t / 60, 1)} min` : `${fmt(t, t % 1 ? 1 : 0)} s`, Math.min(Math.max(X(t), pad.l + 10), pad.l + W - 12), h - 7);
+  // progreso
+  let cur = -1, frac = 0;
+  if (run) { const left = run.paused ? run.remain : Math.max(0, run.tNext - now()); cur = run.i; frac = clamp((run.i + 1 - left / plan.dwell_ms) / n, 0, 1); }
+  // paso bajo el cursor (o el resaltado desde los chips)
+  let hk = cv._hiStep != null ? cv._hiStep : -1;
+  if (cv._hx != null && cv._hx >= pad.l && cv._hx <= pad.l + W) hk = clamp(Math.floor((cv._hx - pad.l) / W * n), 0, n - 1);
+  if (hk >= 0) { g.fillStyle = vzLight() ? 'rgba(0,0,0,.05)' : 'rgba(255,255,255,.06)'; g.fillRect(X(hk * dw), pad.t, X((hk + 1) * dw) - X(hk * dw), H); }
+  const col = seriesColor(0);
+  const path = (from, to) => { g.beginPath(); for (let k = from; k <= to; k++) { const x0 = X(k * dw), x1 = X((k + 1) * dw), yy = Y(s[k]); if (k === from) g.moveTo(x0, yy); else g.lineTo(x0, yy); g.lineTo(x1, yy); } g.stroke(); };
+  g.lineWidth = 2; g.lineJoin = 'round';
+  if (run) {
+    g.strokeStyle = col; g.globalAlpha = 0.35; path(0, n - 1); g.globalAlpha = 1;
+    g.save(); g.beginPath(); g.rect(pad.l, 0, W * frac, h); g.clip(); g.strokeStyle = col; path(0, n - 1); g.restore();
+  } else { g.strokeStyle = col; path(0, n - 1); }
+  s.forEach((r, k) => { if (n <= 60 || k === hk || k === cur) vzDot(g, X(k * dw), Y(r), k === cur ? ink.cu : col, ring, k === hk || k === cur ? 4.5 : 2.5); });
+  if (run) {
+    const x = Math.round(pad.l + W * frac) + 0.5;
+    g.strokeStyle = ink.cu; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x, pad.t); g.lineTo(x, pad.t + H); g.stroke();
+  }
+  if (hk >= 0 && cv._hx != null) {
+    const r = s[hk], state = !run ? '' : hk < cur ? L('completado', 'done') : hk === cur ? (run.paused ? L('en pausa', 'paused') : L('en curso', 'running')) : L('pendiente', 'pending');
+    tipShow(cv._cx, cv._cy, `<div class="vt-h">${L('Paso', 'Step')} ${hk + 1} ${L('de', 'of')} ${n}${state ? ' · ' + state : ''}</div>`
+      + vzRow(col, `${fmt(rawToEng(p, r), 2)} ${u}`, `${fmt(pctOf(p, r), 0)} % ${L('de la salida', 'of the output')} ${p.label}`)
+      + `<div class="vt-s">${L('de', 'from')} ${fmt(hk * dw, 1)} s ${L('a', 'to')} ${fmt((hk + 1) * dw, 1)} s · ${L('dura', 'lasts')} ${fmt(dw, 1)} s</div>`);
+  }
+}
+function rtSummaryHtml(plan) {
+  const p = LAB.prof, s = plan.steps, dw = plan.dwell_ms / 1000, tot = s.length * dw, u = unitOf(p);
+  const tile = (lab, val, tip, sub) => `<div class="rt-stat" tabindex="0" data-tip="${escAttr(tip)}"><small>${lab}</small><b>${val}</b>${sub ? `<em>${sub}</em>` : ''}</div>`;
+  const mn = Math.min(...s), mx = Math.max(...s);
+  return `<div class="rt-stats">
+    ${tile(L('Pasos', 'Steps'), s.length, L('Número de valores que recorre la rutina.', 'Number of values the routine goes through.'))}
+    ${tile(L('Duración', 'Duration'), `${fmt(tot, 1)} s`, L(`Pasos × tiempo entre saltos (${fmt(dw, 1)} s).`, `Steps × dwell time (${fmt(dw, 1)} s).`), plan.loop ? L('bucle', 'loop') : L('ciclo único', 'single cycle'))}
+    ${tile(L('Recorrido', 'Span'), `${fmt(rawToEng(p, s[0]), 2)} → ${fmt(rawToEng(p, s[s.length - 1]), 2)} ${u}`, L(`Mínimo ${fmt(rawToEng(p, mn), 2)} ${u} · máximo ${fmt(rawToEng(p, mx), 2)} ${u}.`, `Minimum ${fmt(rawToEng(p, mn), 2)} ${u} · maximum ${fmt(rawToEng(p, mx), 2)} ${u}.`))}
+    ${tile(L('Salida', 'Output'), p.label, L('Salida del generador que mueve la rutina; se cambia en el Comandante de seguridad o por voz.', 'Generator output the routine drives; change it in the Safety commander or by voice.'))}
+  </div>
+  <div class="rt-steps" id="rtSteps">${s.map((r, k) => `<span class="rt-st" tabindex="0" data-k="${k}" data-tip="${escAttr(L(`Paso ${k + 1}: ${fmt(rawToEng(p, r), 2)} ${u} (${fmt(pctOf(p, r), 0)} %) · de ${fmt(k * dw, 1)} a ${fmt((k + 1) * dw, 1)} s`, `Step ${k + 1}: ${fmt(rawToEng(p, r), 2)} ${u} (${fmt(pctOf(p, r), 0)} %) · from ${fmt(k * dw, 1)} to ${fmt((k + 1) * dw, 1)} s`))}">${fmt(rawToEng(p, r), 2)}</span>`).join('')}<em>${u}</em></div>`;
+}
+function rtChips() {
+  const r = LAB.run;
+  $$('#rtSteps .rt-st').forEach(el => { const k = +el.dataset.k; el.classList.toggle('done', !!r && k < r.i); el.classList.toggle('cur', !!r && k === r.i); });
+}
+function bindRtChips() {
+  const cv = $('#rtMini');
+  $$('#rtSteps .rt-st').forEach(el => {
+    el.addEventListener('pointerenter', () => { cv._hiStep = +el.dataset.k; });
+    el.addEventListener('pointerleave', () => { cv._hiStep = null; });
+    el.addEventListener('focus', () => { cv._hiStep = +el.dataset.k; });
+    el.addEventListener('blur', () => { cv._hiStep = null; });
+  });
+  rtChips();
+}
+
+/* =====================================================================
+   Señal en vivo · cruz con valores
+   ===================================================================== */
+function liveHover(cv, g, ctx) {
+  const { pad, W, H, X, Y, H2, p, ink } = ctx;
+  if (cv._hx == null || cv._hx < pad.l - 6 || cv._hx > pad.l + W + 6 || H2.length < 2) return;
+  const tNow = now(), th = tNow - (1 - (cv._hx - pad.l) / W) * 60000;
+  let best = Infinity, s = null; H2.forEach(x => { const d = Math.abs(x.t - th); if (d < best) { best = d; s = x; } });
+  if (!s) return;
+  const x = Math.round(X(s.t)) + 0.5;
+  g.strokeStyle = ink.muted; g.lineWidth = 1; g.beginPath(); g.moveTo(x, pad.t); g.lineTo(x, pad.t + H); g.stroke();
+  vzDot(g, X(s.t), Y(s.v), ink.blue, ink.panel, 4);
+  if (s.tg != null) vzDot(g, X(s.t), Y(s.tg), ink.cu, ink.panel, 3);
+  const u = unitOf(p);
+  tipShow(cv._cx, cv._cy, `<div class="vt-h">${vzAgo((tNow - s.t) / 1000)} · ${escapeHtml(stTxt(s.st))}</div>`
+    + vzRow(ink.blue, `${fmt(rawToEng(p, s.v), 2)} ${u}`, L('Señal', 'Signal'), `${fmt(pctOf(p, s.v), 1)} % ${L('de', 'of')} ${p.label}`)
+    + (s.tg != null ? vzRow(ink.cu, `${fmt(rawToEng(p, s.tg), 2)} ${u}`, L('Objetivo', 'Target'), `${L('diferencia', 'difference')} ${fmt(rawToEng(p, s.v - s.tg), 2)} ${u}`, true) : ''));
 }
 
 /* enlace con el resto de la app */

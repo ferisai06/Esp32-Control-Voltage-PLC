@@ -1,5 +1,17 @@
 # Historial de cambios
 
+## [3.4] · 2026-12-01
+
+### Agregado
+- **Gráfica del PLC interactiva**: un carril por señal con su propio eje y unidad, referencia del generador punteada, franjas ON/OFF para las bobinas, cruz con tooltip de todas las señales, ventanas de 30 s / 1 min / 5 min, pausa y exportación a CSV (historial de 5 min).
+- Los valores fuera de la escala del mapa ya no se salen de la gráfica: se marcan en el borde (▲▼) y la fila sugiere con un clic la escala correcta (por ejemplo *Escala ×1000* si el PLC manda mV).
+- **Señal en vivo** con cruz y tooltip (señal, objetivo, % de la salida y estado).
+- **Rutinas**: vista previa más grande con ejes en unidades y segundos, tooltip por paso, cursor de progreso, tarjetas de resumen (pasos, duración, recorrido, salida) y chips de pasos que se resaltan durante la ejecución.
+- Textos con información al pasar el cursor: dirección Modbus de cada registro, fórmula de escalado, % de error y tarjetas de la rutina.
+
+### Cambiado
+- Paleta de las series del PLC validada para daltonismo y contraste en tema claro y oscuro.
+
 ## [3.3.5] · 2026-12-01
 
 ### Agregado
